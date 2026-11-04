@@ -83,7 +83,7 @@ export function CapitalEquipmentView({
               style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}
             >
               <Link
-                href="/medtrade"
+                href={t("downloadCatalogHref")}
                 style={{
                   fontSize: 14,
                   fontWeight: 500,
@@ -108,6 +108,7 @@ export function CapitalEquipmentView({
               onSelect={setActive}
               allLabel={t("categories.All")}
               moreLabel={t("moreCategories")}
+              moreHref={t("moreCategoriesHref")}
             />
           </Reveal>
         )}
@@ -190,7 +191,7 @@ export function CapitalEquipmentView({
                   marginTop: 44,
                 }}
               >
-                <CtaButton href="/medtrade" variant="primary">
+                <CtaButton href={t("seeMoreHref")} variant="primary">
                   {t("seeMore")} <Arrow />
                 </CtaButton>
               </div>
@@ -252,12 +253,14 @@ function FilterPills({
   onSelect,
   allLabel,
   moreLabel,
+  moreHref,
 }: {
   tops: TopCat[];
   active: string;
   onSelect: (slug: string) => void;
   allLabel: string;
   moreLabel: string;
+  moreHref: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLDivElement>(null);
@@ -342,7 +345,7 @@ function FilterPills({
           </button>
         ))}
         {hasMore && (
-          <Link href="/medtrade" style={morePillStyle}>
+          <Link href={moreHref} style={morePillStyle}>
             {moreLabel} <Arrow />
           </Link>
         )}

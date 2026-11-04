@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { MarketplaceProductListing } from "@/components/marketplace/product-listing";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   listProducts,
   getProductFacets,
@@ -19,7 +20,7 @@ import {
 import { listWishlistProductIds } from "@/lib/repositories/wishlist.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { localize } from "@/lib/schemas/localized";
-import { kartCategoryHero } from "@/lib/site-content/heroes";
+import { kartCategoryHero, kartCategorySlot } from "@/lib/site-content/heroes";
 import { toMinor } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
@@ -155,11 +156,13 @@ export default async function MarketplaceCategory({
   };
 
   return (
-    <>
+    <PageSections page="kart/category/:slug">
       <PageHeader
+        key="header"
         title={localize(cat.name, l)}
         description={cat.description ? localize(cat.description, l) : undefined}
         image={await kartCategoryHero(slug, cat.image)}
+        imageSlot={kartCategorySlot(slug, cat.image)}
         imageAlt={localize(cat.name, l)}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
@@ -167,7 +170,7 @@ export default async function MarketplaceCategory({
           { label: localize(cat.name, l) },
         ]}
       />
-      <Section py="clamp(40px, 5vw, 80px)">
+      <Section key="listing" py="clamp(40px, 5vw, 80px)">
         <Container style={{ maxWidth: "none" }}>
           <MarketplaceProductListing
             locale={l}
@@ -185,6 +188,6 @@ export default async function MarketplaceCategory({
           />
         </Container>
       </Section>
-    </>
+    </PageSections>
   );
 }

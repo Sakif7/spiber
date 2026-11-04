@@ -21,6 +21,7 @@ import {
 } from "@/components/marketplace/kart/sections";
 import { KartPromo } from "@/components/marketplace/kart/promo";
 import { KartNewsletter } from "@/components/marketplace/kart/newsletter";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   listProducts,
   listFeaturedProducts,
@@ -219,13 +220,14 @@ export default async function KartHome({
   );
 
   return (
-    <>
-      <KartShopNav categories={navCats} />
-      <KartHeroCarousel banners={heroSlides} />
+    <PageSections page="kart">
+      <KartShopNav key="shopNav" categories={navCats} />
+      <KartHeroCarousel key="hero" banners={heroSlides} />
 
       {/* Top brands (logo wall) */}
       {brandTiles.length > 0 && (
         <Section
+          key="brands"
           py="clamp(36px, 4.5vw, 64px)"
           style={{ background: "var(--color-surface-2)" }}
         >
@@ -238,56 +240,57 @@ export default async function KartHome({
       {/* Limited-time promo (full-width band, admin Deal banner) */}
       {deal && (
         <KartPromo
+          key="promo"
           title={localize(deal.title, l)}
           note={deal.subtitle ? localize(deal.subtitle, l) : undefined}
           cta={deal.cta ? localize(deal.cta, l) : undefined}
-          href={deal.href || "/kart/shop"}
+          href={deal.href || undefined}
           images={dealImages}
           endsAt={deal.endsAt ? new Date(deal.endsAt).toISOString() : null}
         />
       )}
 
-      {hasProducts ? (
-        <>
-          {/* Best sellers (grid) */}
-          {bestSellers.length > 0 && (
-            <Section
-              py="clamp(40px, 5vw, 72px)"
-              style={{ background: "var(--color-surface-2)" }}
-            >
-              <Container>
-                <Head
-                  title={tBest("title")}
-                  href="/kart/shop?sort=rating_desc"
-                  cta={tBest("viewAll")}
-                />
-                <CardGrid columns={5}>{bestSellers.map(rail)}</CardGrid>
-              </Container>
-            </Section>
-          )}
+      {/* Best sellers (grid) */}
+      {hasProducts && bestSellers.length > 0 && (
+        <Section
+          key="bestSellers"
+          py="clamp(40px, 5vw, 72px)"
+          style={{ background: "var(--color-surface-2)" }}
+        >
+          <Container>
+            <Head
+              title={tBest("title")}
+              href={tBest("viewAllHref")}
+              cta={tBest("viewAll")}
+            />
+            <CardGrid columns={5}>{bestSellers.map(rail)}</CardGrid>
+          </Container>
+        </Section>
+      )}
 
-          {/* Great value (horizontal scroll rail) */}
-          {cheapest.length > 0 && (
-            <Section py="clamp(40px, 5vw, 72px)">
-              <Container>
-                <Head
-                  title={tPrice("title")}
-                  href="/kart/shop?sort=price_asc"
-                  cta={tPrice("viewAll")}
-                />
-                <div className="kart-rail">
-                  {cheapest.map((p) => (
-                    <div key={String(p._id)} className="kart-rail-item">
-                      {rail(p)}
-                    </div>
-                  ))}
+      {/* Great value (horizontal scroll rail) */}
+      {hasProducts && cheapest.length > 0 && (
+        <Section key="priceCheck" py="clamp(40px, 5vw, 72px)">
+          <Container>
+            <Head
+              title={tPrice("title")}
+              href={tPrice("viewAllHref")}
+              cta={tPrice("viewAll")}
+            />
+            <div className="kart-rail">
+              {cheapest.map((p) => (
+                <div key={String(p._id)} className="kart-rail-item">
+                  {rail(p)}
                 </div>
-              </Container>
-            </Section>
-          )}
-        </>
-      ) : (
+              ))}
+            </div>
+          </Container>
+        </Section>
+      )}
+
+      {!hasProducts && (
         <ComingSoon
+          key="comingSoon"
           eyebrow={tm("eyebrow")}
           title={tm("comingSoonTitle")}
           description={tm("comingSoonNote")}
@@ -296,6 +299,7 @@ export default async function KartHome({
 
       {/* Help & services (asymmetric bento) */}
       <Section
+        key="help"
         py="clamp(40px, 5vw, 72px)"
         style={{ background: "var(--color-surface-2)" }}
       >
@@ -305,7 +309,7 @@ export default async function KartHome({
       </Section>
 
       {/* Newsletter (scroll-expanding CTA banner; own section) */}
-      <KartNewsletter />
-    </>
+      <KartNewsletter key="newsletter" />
+    </PageSections>
   );
 }

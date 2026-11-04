@@ -21,7 +21,6 @@ const MotionLink = motion.create(Link);
 
 type PillarStatic = {
   n: string;
-  ctaHref: string;
   slot: SiteImageSlot;
   crop: string;
 };
@@ -33,31 +32,28 @@ type PillarText = {
   metric: string;
   metricLabel: string;
   ctaLabel: string;
+  ctaHref: string;
   imageAlt: string;
 };
 
 const ITEMS: PillarStatic[] = [
   {
     n: "01",
-    ctaHref: "/tourism",
     slot: "home.pillars.1",
     crop: "center 30%",
   },
   {
     n: "02",
-    ctaHref: "/medtrade",
     slot: "home.pillars.2",
     crop: "center center",
   },
   {
     n: "03",
-    ctaHref: "/company/about",
     slot: "home.pillars.3",
     crop: "center center",
   },
   {
     n: "04",
-    ctaHref: "/contact",
     slot: "home.pillars.4",
     crop: "center center",
   },
@@ -107,7 +103,7 @@ export function Pillars() {
             />
             <Reveal delay={200}>
               <Link
-                href="/contact"
+                href={t("exploreServicesHref")}
                 style={{
                   background: "var(--color-surface)",
                   color: "var(--color-text-strong)",
@@ -152,7 +148,7 @@ export function Pillars() {
               <ScrollStackItem key={it.n} itemClassName={CARD_CLASS}>
                 <PillarCardContent
                   n={it.n}
-                  ctaHref={it.ctaHref}
+                  slot={it.slot}
                   image={images[idx]}
                   imagePosition={slotPosition(it.slot, images[idx], it.crop)}
                   {...itemsText[idx]}
@@ -179,6 +175,7 @@ export function Pillars() {
 
 function PillarCardContent({
   n,
+  slot,
   category,
   title,
   body,
@@ -191,7 +188,7 @@ function PillarCardContent({
   imagePosition,
   pillarLabel,
   total,
-}: Pick<PillarStatic, "n" | "ctaHref"> &
+}: Pick<PillarStatic, "n" | "slot"> &
   PillarText & {
     image: string;
     imagePosition: string;
@@ -221,6 +218,7 @@ function PillarCardContent({
       >
         <Image
           src={image}
+          data-site-slot={slot}
           alt={imageAlt}
           fill
           sizes="(max-width: 720px) 0px, (max-width: 1240px) 38vw, 540px"

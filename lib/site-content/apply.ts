@@ -1,6 +1,5 @@
 import { getAt, setAt } from "./paths";
 import type { CompanyDetails } from "./company";
-import type { HomeSectionSetting } from "./home-sections";
 import type { SiteImageSlot } from "./images";
 
 /** What an edit stored, in the same shape as the `site_content` collection. */
@@ -15,14 +14,31 @@ export type SiteData = {
   /** A list, not a map: next-intl refuses dots in keys, and slots have them. */
   images: { slot: SiteImageSlot; src: string }[];
   company?: CompanyDetails;
-  homeSections?: HomeSectionSetting[];
 };
 
 export type SiteMessages = Record<string, unknown> & { __site?: SiteData };
 
 export const IMAGE_KEY_PREFIX = "image:";
 export const COMPANY_KEY = "data:company";
-export const HOME_SECTIONS_KEY = "data:homeSections";
+export const TEAM_KEY = "data:team";
+
+/** A page's stored section order. Home keeps the key it first shipped with. */
+export function sectionsKey(pageId: string): string {
+  return pageId === "home" ? "data:homeSections" : `data:sections:${pageId}`;
+}
+
+/** What the editor's preview reads: drafts over the published rows. */
+export function withDrafts(
+  rows: SiteContentRow[],
+  drafts: SiteContentRow[],
+): SiteContentRow[] {
+  const out = new Map(rows.map((r) => [r.key, r]));
+  for (const d of drafts) {
+    if (d.value === null || d.value === undefined) out.delete(d.key);
+    else out.set(d.key, { key: d.key, kind: d.kind, value: d.value });
+  }
+  return [...out.values()];
+}
 
 /**
  * Lay the edits over one locale's catalogue. Pure, so it can be tested without a
@@ -66,8 +82,6 @@ export function applyRows(
       });
     } else if (row.key === COMPANY_KEY) {
       site.company = row.value as CompanyDetails;
-    } else if (row.key === HOME_SECTIONS_KEY) {
-      site.homeSections = row.value as HomeSectionSetting[];
     }
   }
   return { ...out, __site: site };

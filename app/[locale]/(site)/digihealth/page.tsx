@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ComingSoon } from "@/components/ui/coming-soon";
 import { CardGrid } from "@/components/ui/card-grid";
 import { CtaButton } from "@/components/ui/cta-button";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { SoftwareCard } from "@/components/systems/software-card";
 import { listSoftwareProducts } from "@/lib/repositories/software.repo";
 import { getSiteImage } from "@/lib/site-content/site-data";
@@ -43,12 +44,14 @@ export default async function SystemsHub({
   }
 
   return (
-    <>
+    <PageSections page="digihealth">
       <PageHeader
+        key="header"
         eyebrow={hub("eyebrow")}
         title={t("hub.title")}
         description={t("hub.lede")}
         image={await getSiteImage("digihealth.hero")}
+        imageSlot="digihealth.hero"
         imageAlt={t("hub.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
@@ -56,9 +59,12 @@ export default async function SystemsHub({
         ]}
       />
       {items.length === 0 ? (
-        <ComingSoon />
+        <ComingSoon key="featured" />
       ) : (
-        <section style={{ paddingBlock: "clamp(48px, 6vw, 96px)" }}>
+        <section
+          key="featured"
+          style={{ paddingBlock: "clamp(48px, 6vw, 96px)" }}
+        >
           <Container
             style={{
               display: "flex",
@@ -83,7 +89,7 @@ export default async function SystemsHub({
               >
                 {t("hub.featured")}
               </h2>
-              <CtaButton href="/digihealth/products" variant="ghost">
+              <CtaButton href={t("hub.browseAllHref")} variant="ghost">
                 {t("hub.browseAll")}
               </CtaButton>
             </div>
@@ -98,6 +104,7 @@ export default async function SystemsHub({
 
       {/* Custom-solution lead band */}
       <section
+        key="custom"
         style={{
           background: "var(--color-surface-2)",
           paddingBlock: "clamp(40px, 5vw, 80px)",
@@ -129,11 +136,11 @@ export default async function SystemsHub({
           >
             {t("hub.customLede")}
           </p>
-          <CtaButton href="/digihealth/custom">
+          <CtaButton href={t("hub.requestSolutionHref")}>
             {t("hub.requestSolution")}
           </CtaButton>
         </Container>
       </section>
-    </>
+    </PageSections>
   );
 }

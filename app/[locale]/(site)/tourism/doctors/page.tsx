@@ -8,6 +8,7 @@ import { ComingSoon } from "@/components/ui/coming-soon";
 import { CardGrid } from "@/components/ui/card-grid";
 import { CatalogCard } from "@/components/ui/catalog-card";
 import { LiveSearch } from "@/components/ui/live-search";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { listDoctors } from "@/lib/repositories/doctors.repo";
 import { localize } from "@/lib/schemas/localized";
 import { getSiteImage } from "@/lib/site-content/site-data";
@@ -80,24 +81,26 @@ export default async function DoctorsPage({
     : `/tourism/doctors?online=1${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
-    <>
+    <PageSections page="tourism/doctors">
       <PageHeader
+        key="header"
         eyebrow={t("hub.findDoctor")}
         title={t("sections.doctors.title")}
         description={t("sections.doctors.lede")}
         image={await getSiteImage("tourism.section.doctors")}
         imageAlt={t("sections.doctors.title")}
+        imageSlot="tourism.section.doctors"
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: nav("tourism"), href: "/tourism" },
           { label: t("sections.doctors.title") },
         ]}
       />
-      <TourismTabs />
+      <TourismTabs key="tabs" />
       {result.total === 0 && !hasFilter ? (
-        <ComingSoon />
+        <ComingSoon key="list" />
       ) : (
-        <Section>
+        <Section key="list">
           <Container style={{ display: "grid", gap: "var(--s-6)" }}>
             <div
               style={{
@@ -152,6 +155,7 @@ export default async function DoctorsPage({
                     title={d.name}
                     subLabel={
                       <span
+                        key="specialty"
                         style={{
                           color: "var(--color-text-muted)",
                           fontSize: 13,
@@ -168,6 +172,6 @@ export default async function DoctorsPage({
           </Container>
         </Section>
       )}
-    </>
+    </PageSections>
   );
 }

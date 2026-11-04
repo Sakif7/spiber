@@ -12,12 +12,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
-const META: Record<string, { code: string; label: string }> = {
-  en: { code: "EN", label: "English" },
-  bn: { code: "BN", label: "বাংলা" },
-  ja: { code: "JA", label: "日本語" },
-};
-
 /**
  * Language dropdown: shows the current locale's flag + code (EN = UK flag,
  * BN = Bangladesh flag). Opens a small menu to switch, preserving the path via
@@ -54,8 +48,6 @@ export function LocaleSwitcher({ style }: { style?: CSSProperties }) {
     startTransition(() => router.replace(pathname, { locale: l }));
   }
 
-  const cur = META[locale] ?? { code: locale.toUpperCase(), label: locale };
-
   return (
     <div ref={ref} style={{ position: "relative", ...style }}>
       <button
@@ -81,7 +73,7 @@ export function LocaleSwitcher({ style }: { style?: CSSProperties }) {
         }}
       >
         <Flag locale={locale} />
-        {cur.code}
+        {t(`languages.${locale}.code`)}
         <svg
           width="10"
           height="10"
@@ -121,7 +113,6 @@ export function LocaleSwitcher({ style }: { style?: CSSProperties }) {
           }}
         >
           {routing.locales.map((l) => {
-            const m = META[l] ?? { code: l.toUpperCase(), label: l };
             const active = l === locale;
             return (
               <button
@@ -153,7 +144,7 @@ export function LocaleSwitcher({ style }: { style?: CSSProperties }) {
                 }}
               >
                 <Flag locale={l} />
-                <span style={{ flex: 1 }}>{m.label}</span>
+                <span style={{ flex: 1 }}>{t(`languages.${l}.label`)}</span>
                 <span
                   style={{
                     fontFamily: "var(--font-mono)",
@@ -161,7 +152,7 @@ export function LocaleSwitcher({ style }: { style?: CSSProperties }) {
                     color: "var(--color-text-muted)",
                   }}
                 >
-                  {m.code}
+                  {t(`languages.${l}.code`)}
                 </span>
               </button>
             );

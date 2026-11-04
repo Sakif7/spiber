@@ -122,6 +122,7 @@ export function TeamCard({ member }: { member: TeamMemberView }) {
   return (
     <motion.div
       ref={ref}
+      data-site-team={member.id}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}

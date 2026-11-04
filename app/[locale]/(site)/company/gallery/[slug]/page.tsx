@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
 import { GalleryLightbox } from "@/components/company/gallery/lightbox";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { getPublishedAlbumBySlug } from "@/lib/repositories/gallery.repo";
 import { localize } from "@/lib/schemas/localized";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -50,18 +51,17 @@ export default async function AlbumDetail({
   const album = await getPublishedAlbumBySlug(slug).catch(() => null);
   if (!album) notFound();
 
-  const cover =
-    album.coverImage ||
-    album.images?.[0]?.url ||
-    (await getSiteImage("gallery.hero"));
+  const ownCover = album.coverImage || album.images?.[0]?.url;
+  const cover = ownCover || (await getSiteImage("gallery.hero"));
   const images = (album.images ?? []).map((im) => ({
     url: im.url,
     caption: im.caption ? localize(im.caption, l) : undefined,
   }));
 
   return (
-    <>
+    <PageSections page="company/gallery/:slug">
       <PageHeader
+        key="header"
         eyebrow={
           album.date
             ? new Date(album.date).toLocaleDateString(l, {
@@ -76,16 +76,17 @@ export default async function AlbumDetail({
         }
         image={cover}
         imageAlt={localize(album.title, l)}
+        imageSlot={ownCover ? undefined : "gallery.hero"}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: t("hero.breadcrumb"), href: "/company/gallery" },
           { label: localize(album.title, l) },
         ]}
       />
-      <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
+      <section key="photos" style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
         <Container style={{ display: "grid", gap: "var(--s-6)" }}>
           <Link
-            href="/company/gallery"
+            href={t("backHref")}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -136,6 +137,6 @@ export default async function AlbumDetail({
           )}
         </Container>
       </section>
-    </>
+    </PageSections>
   );
 }

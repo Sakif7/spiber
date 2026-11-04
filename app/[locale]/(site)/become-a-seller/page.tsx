@@ -7,6 +7,7 @@ import { Section } from "@/components/ui/section";
 import { CardGrid } from "@/components/ui/card-grid";
 import { CtaButton } from "@/components/ui/cta-button";
 import { SellerApplyForm } from "@/components/seller/seller-apply-form";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { getSellerByUserId } from "@/lib/repositories/sellers.repo";
 import { getOpenApplicationByUser } from "@/lib/repositories/seller-applications.repo";
@@ -15,6 +16,9 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
+
+/** By position: the cards are a list in the catalogue, the icons are not. */
+const BENEFIT_ICONS = [Store, LayoutGrid, Banknote];
 
 export async function generateMetadata({
   params,
@@ -55,27 +59,15 @@ export default async function BecomeASellerPage({
       ? await findUserById(user.sub).catch(() => null)
       : null;
 
-  const benefits = [
-    {
-      icon: Store,
-      title: t("benefits.reachTitle"),
-      note: t("benefits.reachNote"),
-    },
-    {
-      icon: LayoutGrid,
-      title: t("benefits.easyTitle"),
-      note: t("benefits.easyNote"),
-    },
-    {
-      icon: Banknote,
-      title: t("benefits.payoutsTitle"),
-      note: t("benefits.payoutsNote"),
-    },
-  ];
+  const benefits = t.raw("benefits.items") as {
+    title: string;
+    note: string;
+  }[];
 
   return (
-    <>
+    <PageSections page="become-a-seller">
       <PageHeader
+        key="header"
         eyebrow={t("hero.eyebrow")}
         title={t("hero.title")}
         description={t("hero.lede")}
@@ -85,7 +77,7 @@ export default async function BecomeASellerPage({
         ]}
       />
 
-      <Section py="clamp(40px, 5vw, 80px)">
+      <Section key="benefits" py="clamp(40px, 5vw, 80px)">
         <Container>
           <h2
             style={{
@@ -99,49 +91,53 @@ export default async function BecomeASellerPage({
             {t("benefits.title")}
           </h2>
           <CardGrid columns={3}>
-            {benefits.map(({ icon: Icon, title, note }) => (
-              <div
-                key={title}
-                style={{
-                  display: "grid",
-                  gap: 12,
-                  padding: "var(--s-6)",
-                  border: "1px solid var(--color-border)",
-                  borderRadius: "var(--r-lg)",
-                  background: "var(--color-surface)",
-                }}
-              >
-                <span
+            {benefits.map(({ title, note }, i) => {
+              const Icon = BENEFIT_ICONS[i % BENEFIT_ICONS.length];
+              return (
+                <div
+                  key={i}
                   style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: 44,
-                    height: 44,
-                    borderRadius: "var(--r-md)",
-                    background:
-                      "color-mix(in srgb, var(--color-brand) 12%, transparent)",
-                    color: "var(--color-brand-deep)",
+                    display: "grid",
+                    gap: 12,
+                    padding: "var(--s-6)",
+                    border: "1px solid var(--color-border)",
+                    borderRadius: "var(--r-lg)",
+                    background: "var(--color-surface)",
                   }}
                 >
-                  <Icon size={22} strokeWidth={1.75} aria-hidden />
-                </span>
-                <h3
-                  style={{
-                    fontSize: "var(--fs-h5)",
-                    color: "var(--color-text-strong)",
-                  }}
-                >
-                  {title}
-                </h3>
-                <p style={{ color: "var(--color-text-muted)" }}>{note}</p>
-              </div>
-            ))}
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: 44,
+                      height: 44,
+                      borderRadius: "var(--r-md)",
+                      background:
+                        "color-mix(in srgb, var(--color-brand) 12%, transparent)",
+                      color: "var(--color-brand-deep)",
+                    }}
+                  >
+                    <Icon size={22} strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <h3
+                    style={{
+                      fontSize: "var(--fs-h5)",
+                      color: "var(--color-text-strong)",
+                    }}
+                  >
+                    {title}
+                  </h3>
+                  <p style={{ color: "var(--color-text-muted)" }}>{note}</p>
+                </div>
+              );
+            })}
           </CardGrid>
         </Container>
       </Section>
 
       <Section
+        key="apply"
         py="clamp(40px, 5vw, 80px)"
         style={{ background: "var(--color-surface-2)" }}
       >
@@ -198,7 +194,9 @@ export default async function BecomeASellerPage({
                       textTransform: "capitalize",
                     }}
                   >
-                    {openApplication.status}
+                    {t.has(`form.statuses.${openApplication.status}`)
+                      ? t(`form.statuses.${openApplication.status}`)
+                      : openApplication.status}
                   </strong>
                 </span>
               </div>
@@ -211,7 +209,7 @@ export default async function BecomeASellerPage({
           )}
         </Container>
       </Section>
-    </>
+    </PageSections>
   );
 }
 

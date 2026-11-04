@@ -8,6 +8,7 @@ import { ComingSoon } from "@/components/ui/coming-soon";
 import { CardGrid } from "@/components/ui/card-grid";
 import { CatalogCard } from "@/components/ui/catalog-card";
 import { LiveSearch } from "@/components/ui/live-search";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { listPackages } from "@/lib/repositories/packages.repo";
 import { localize } from "@/lib/schemas/localized";
 import { costRangeLabel } from "@/lib/tourism/format";
@@ -98,24 +99,26 @@ export default async function PackagesPage({
   };
 
   return (
-    <>
+    <PageSections page="tourism/packages">
       <PageHeader
+        key="header"
         eyebrow={nav("tourism")}
         title={t("sections.packages.title")}
         description={t("sections.packages.lede")}
         image={await getSiteImage("tourism.section.packages")}
         imageAlt={t("sections.packages.title")}
+        imageSlot="tourism.section.packages"
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: nav("tourism"), href: "/tourism" },
           { label: t("sections.packages.title") },
         ]}
       />
-      <TourismTabs />
+      <TourismTabs key="tabs" />
       {result.total === 0 && !hasFilter ? (
-        <ComingSoon />
+        <ComingSoon key="list" />
       ) : (
-        <Section>
+        <Section key="list">
           <Container style={{ display: "grid", gap: "var(--s-6)" }}>
             <LiveSearch
               placeholder={t("sections.packages.title")}
@@ -165,7 +168,7 @@ export default async function PackagesPage({
           </Container>
         </Section>
       )}
-    </>
+    </PageSections>
   );
 }
 

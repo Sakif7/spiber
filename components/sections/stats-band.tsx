@@ -10,6 +10,7 @@ import {
   Section,
 } from "@/components/ui";
 import { useCountUp } from "@/hooks";
+import { stripMarks } from "@/lib/site-content/marks";
 
 const RING_R = 54;
 const RING_C = 2 * Math.PI * RING_R;
@@ -27,7 +28,8 @@ function Stat({
   sub: string;
 }) {
   // A whole number counts up; anything else was edited in and shows as typed.
-  const target = /^\d+$/.test(value) ? Number(value) : null;
+  const plain = stripMarks(value);
+  const target = /^\d+$/.test(plain) ? Number(plain) : null;
   const [ref, val] = useCountUp(target ?? 0, 1500);
   const rawId = useId();
   const gid = "ring" + rawId.replace(/[^a-z0-9]/gi, "");
@@ -85,6 +87,7 @@ function Stat({
           }}
         >
           <div
+            data-site-text={value}
             style={{
               fontFamily: "var(--font-display)",
               fontWeight: 500,

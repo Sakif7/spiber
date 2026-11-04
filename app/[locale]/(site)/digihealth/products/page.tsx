@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ComingSoon } from "@/components/ui/coming-soon";
 import { CardGrid } from "@/components/ui/card-grid";
 import { LiveSearch } from "@/components/ui/live-search";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { SoftwareCard } from "@/components/systems/software-card";
 import { listSoftwareProducts } from "@/lib/repositories/software.repo";
 import { getSiteImage } from "@/lib/site-content/site-data";
@@ -64,12 +65,14 @@ export default async function SoftwareCatalog({
   const emptyCatalog = total === 0 && !q;
 
   return (
-    <>
+    <PageSections page="digihealth/products">
       <PageHeader
+        key="header"
         eyebrow={t("hub.title")}
         title={t("catalog.title")}
         description={t("catalog.lede")}
         image={await getSiteImage("digihealth.hero")}
+        imageSlot="digihealth.hero"
         imageAlt={t("catalog.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
@@ -78,9 +81,12 @@ export default async function SoftwareCatalog({
         ]}
       />
       {emptyCatalog ? (
-        <ComingSoon />
+        <ComingSoon key="listing" />
       ) : (
-        <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
+        <section
+          key="listing"
+          style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}
+        >
           <Container style={{ display: "grid", gap: "var(--s-6)" }}>
             <LiveSearch
               placeholder={t("catalog.searchPlaceholder")}
@@ -119,6 +125,6 @@ export default async function SoftwareCatalog({
           </Container>
         </section>
       )}
-    </>
+    </PageSections>
   );
 }

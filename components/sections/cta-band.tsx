@@ -88,7 +88,7 @@ export function CTABand() {
               }}
             >
               <Link
-                href="/contact"
+                href={t("requestQuoteHref")}
                 ref={cta}
                 style={{
                   background: "var(--color-brand)",
@@ -108,7 +108,7 @@ export function CTABand() {
                 {t("requestQuote")} <Arrow size={16} />
               </Link>
               <Link
-                href="/contact"
+                href={t("scheduleCallHref")}
                 style={{
                   background: "transparent",
                   color: "white",

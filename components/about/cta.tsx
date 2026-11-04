@@ -180,10 +180,10 @@ export function AboutCta() {
                 justifyContent: "center",
               }}
             >
-              <Link href="/contact" style={outlineBtn}>
+              <Link href={t("contactHref")} style={outlineBtn}>
                 {t("contact")}
               </Link>
-              <Link href="/medtrade" style={orangeBtn}>
+              <Link href={t("quoteHref")} style={orangeBtn}>
                 {t("quote")} <Arrow size={16} />
               </Link>
             </div>

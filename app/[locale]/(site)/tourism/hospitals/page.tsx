@@ -7,6 +7,7 @@ import { ComingSoon } from "@/components/ui/coming-soon";
 import { CardGrid } from "@/components/ui/card-grid";
 import { CatalogCard } from "@/components/ui/catalog-card";
 import { LiveSearch } from "@/components/ui/live-search";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { listHospitals } from "@/lib/repositories/hospitals.repo";
 import { localize } from "@/lib/schemas/localized";
 import { getSiteImage } from "@/lib/site-content/site-data";
@@ -68,24 +69,26 @@ export default async function HospitalsPage({
   }
 
   return (
-    <>
+    <PageSections page="tourism/hospitals">
       <PageHeader
+        key="header"
         eyebrow={t("hub.findHospital")}
         title={t("sections.hospitals.title")}
         description={t("sections.hospitals.lede")}
         image={await getSiteImage("tourism.section.hospitals")}
         imageAlt={t("sections.hospitals.title")}
+        imageSlot="tourism.section.hospitals"
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: nav("tourism"), href: "/tourism" },
           { label: t("sections.hospitals.title") },
         ]}
       />
-      <TourismTabs />
+      <TourismTabs key="tabs" />
       {result.total === 0 && !q ? (
-        <ComingSoon />
+        <ComingSoon key="list" />
       ) : (
-        <Section>
+        <Section key="list">
           <Container style={{ display: "grid", gap: "var(--s-6)" }}>
             <LiveSearch
               placeholder={t("hub.searchHospitals")}
@@ -110,6 +113,7 @@ export default async function HospitalsPage({
                     subLabel={
                       h.accreditations?.length ? (
                         <span
+                          key="accreditations"
                           style={{
                             color: "var(--color-text-muted)",
                             fontSize: 13,
@@ -127,6 +131,6 @@ export default async function HospitalsPage({
           </Container>
         </Section>
       )}
-    </>
+    </PageSections>
   );
 }

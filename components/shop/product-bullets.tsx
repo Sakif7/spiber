@@ -1,4 +1,5 @@
 import { localize } from "@/lib/schemas/localized";
+import { stripMarks } from "@/lib/site-content/marks";
 import type { Locale } from "@/i18n/routing";
 import type { Lean } from "@/lib/models/_shared";
 import type { IProduct } from "@/lib/models/product";
@@ -59,8 +60,10 @@ export function buildProductBullets(
   // Fillers only pad up to the 5-line target; real specs may run to `max`.
   for (const f of fillers) {
     if (bullets.length >= 5) break;
-    // Don't duplicate a spec that already covers the same label.
-    if (bullets.some((b) => b.label.toLowerCase() === f.label.toLowerCase()))
+    // Don't duplicate a spec that already covers the same label. The filler's
+    // label is catalogue text, which carries marks in the editor's preview.
+    const same = stripMarks(f.label).toLowerCase();
+    if (bullets.some((b) => stripMarks(b.label).toLowerCase() === same))
       continue;
     bullets.push(f);
   }

@@ -404,24 +404,37 @@ These are the things the owner has had to repeat. Treat them as hard rules.
   Blog › Ads (`adsense`); the publisher ID alone serves `/ads.txt`. Never on
   shops, checkout or accounts; the label may only read "Advertisements" (or
   "Sponsored links"). Auto ads stay off in AdSense. Log 2026-10-27.
-- **Website content is data laid over code** (Company › Website, super admins
-  only; an edit is live at once, logged and undoable). Anything a visitor reads
-  is a catalogue string (`messages/*.json`), a photo slot
-  (`lib/site-content/images.ts`), company details
-  (`lib/site-content/company.ts`) or a record (the Managing body is
-  `TeamMember`; `lib/team.ts` holds the built-ins, copied in on the first admin
-  open) — **never a literal in a public component**. `site_content` rows are laid
-  over the catalogue in `i18n/request.ts` (`siteMessages`, memo on `globalThis`
-  because route handlers and pages are separate bundles; a write bumps its
-  generation). Text is checked with ICU (`validate.ts`: no slot the original
-  lacks). A list can change length only if it is in `RESIZABLE_LISTS`; the others
-  are index-aligned with code. **Edit on the live site** is Next's `draftMode()`
-  cookie, set only for a super admin and role-checked again (`canEditSite`): every
-  string then carries its path in invisible characters (`stega.ts`), read back
-  off the DOM by `components/site-editor/site-edit-overlay.tsx`; photos are matched
-  by address. A visitor never receives the marks. Not editable there: layout,
-  colours, page and menu structure, link targets, the user guide, chat replies,
-  legal and bank details.
+- **Website content is data laid over code**, edited in **one full-screen page**,
+  `/admin/company/website` (super admins only): the real site in a frame on the left,
+  controls for what is clicked on the right. Anything a visitor reads is a catalogue
+  string (`messages/*.json`), a photo slot (`lib/site-content/images.ts`), company
+  details (`company.ts`) or a record — **never a literal in a public component**.
+  **Every editor write is a draft** (`site_content_drafts`; value null = back to the
+  original). The preview reads drafts over published rows (`withDrafts`); visitors read
+  `site_content` only, which changes on **Publish** alone (each draft through `commit`,
+  a revision with a shared `publishId`, removed conditionally on `updatedAt`). Undo
+  restores a publish and is itself one. Drafts are not audited; publish, undo and discard
+  are. Layers: `site_content` rows over the catalogue in `i18n/request.ts`
+  (`siteMessages`, memos on `globalThis` because route handlers and pages are separate
+  bundles). Text is checked with ICU (`validate.ts`: no slot the original lacks).
+  **Preview:** Next's `draftMode()` cookie, role-checked again (`canEditSite`: the
+  cookie alone shows nothing); every string carries its path in invisible characters
+  (`stega.ts`, `marks.ts`), read off the DOM by `preview-bridge.tsx`, which talks to the
+  panel by `postMessage`. A keystroke patches the frame's text at once, only where the
+  page holds exactly the old text; 500 ms later the draft saves and the frame
+  `router.refresh()`es. **The preview sends nothing**: the bridge stops every write
+  except session refresh and the editor's own cart, wishlist and quote list (coupon and
+  shipping checks still run), and proposal answers and pay-link starts refuse
+  `canEditSite` on the server, since the record behind a page there can be a real
+  customer's. Owner-only pages (order, case, invoice, purchase, enrollment) open for
+  `canEditSite` so their words can be seen. **A new public page:** an entry in
+  `lib/site-content/pages/<area>.ts` (with `sample` and `records` where it shows a record),
+  top-level blocks through `<PageSections page="id">` with `key` = section id,
+  `data-site-slot` on slot photos, CTA targets in the catalogue beside their label (`href`
+  or `…Href`, same in all languages). A list can change length only if declared
+  (`<AREA>_LISTS` or `RESIZABLE_LISTS`), so nothing reads it by position. The managing body is
+  one value, `data:team` (then `team_members` rows from before, then `lib/team.ts`). Not
+  editable: fonts, colours, spacing, new pages or blocks, emails, chat replies, legal and bank.
 - **Medtrade sells two ways.** Buying online needs a price **and** stock; anything
   else is a **proposal request** (one header cart, two lists; a `Quotation`, shown
   in **Sales › Requests**, super admins only; the old typed quote is gone). **Staff
@@ -475,7 +488,7 @@ Code at repo root, `@/* → ./*`.
 | Pluggable seams | `lib/payments` · `lib/storage` · `lib/video` · `lib/mailer` · `lib/travel` · `lib/chat` · `lib/fulfillment`                                                                                                                                                                                             |
 | Payroll         | periods `lib/hr/cycles.ts` · `lib/services/hr/{payroll,pay-schedule,payout}.service.ts` · pages `(ops)/company/people/{payroll,payouts}` · portal `(staff)/me/payslips`                                                                                                                                 |
 | Documents       | `lib/documents/{types,extensions,chrome,pager,render}.ts` · `lib/documents/print/*` (Chromium) · `lib/services/documents/*` · editor `components/admin/documents/*` · fonts `public/fonts/docs` · dashboard loader `lib/services/company-dashboard.service.ts`                                          |
-| Website editor  | `lib/site-content/*` · `lib/services/{site-content,team}.service.ts` · pages `(ops)/company/website/*` · forms `components/admin/website/*` · live overlay `components/site-editor/*`                                                                                                                   |
+| Website editor  | `lib/site-content/*` (`pages/*` page registry, `catalogue.ts` lists, `images.ts` slots, `marks.ts`) · `lib/services/{site-content,site-pages,team}.service.ts` · page `(ops)/company/website` · panel and frame bridge `components/site-editor/*`                                                       |
 | Requests        | `lib/services/{sales-request,proposal-response}.service.ts` · pages `(ops)/company/sales/requests/*` · customer page `(site)/proposal/[token]` · cart `components/shop/medtrade-cart.tsx`                                                                                                               |
 | i18n            | `messages/{en,bn,ja}.json`, `i18n/routing.ts` is the locale source of truth                                                                                                                                                                                                                             |
 | Tests           | `tests/*.test.ts` (vitest, serial; **gitignored** along with `e2e/`)                                                                                                                                                                                                                                    |
@@ -748,8 +761,19 @@ tests`, `npm test`, and the browser pass above. Then `git status`.
   350 KB holding every marked text. Walking the DOM without skipping `script`
   froze the tab ("All text here", 2026-11-04). And `elementsFromPoint` misses
   anything with `pointer-events: none` (many photos under a scrim) and returns what
-  an opaque card hides: the overlay turns pointer events on for images while
-  editing and stops at the first opaque background.
+  an opaque card hides: the bridge turns pointer events on for images while
+  editing and stops at the first opaque background. A draggable rail captures the
+  pointer, so its clicks name the rail: read `elementFromPoint`, not `e.target`.
+- **In the preview every catalogue string ends in marks**, so never compare, parse or
+  look up by one (`Number(t("n"))`, `MAP[t("x")]`): it works for visitors and breaks only
+  in the editor. Decide with an identifier field (`key`, `id`, `kind`, `icon`, `tone`,
+  `slug` on a list entry stay unmarked) or `stripMarks` first. A component that splits or
+  animates a string away puts `data-site-text={raw}` on its element, or a click finds nothing.
+- **Renaming a catalogue key orphans what was published under it**: `applyRows` ignores the
+  row and the site shows the original. `listOrphans` lists them in the editor's Changes
+  tab; retype and clear them there.
+- The `guide` namespace never reaches a client (`app/[locale]/layout.tsx` removes it, 16 KB
+  on every page): read it on the server, pass props.
 
 **CSS / layout**
 

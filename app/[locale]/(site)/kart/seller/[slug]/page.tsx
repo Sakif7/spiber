@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { CardGrid } from "@/components/ui/card-grid";
 import { ProductCard } from "@/components/shop/product-card";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { getSellerBySlug } from "@/lib/repositories/sellers.repo";
 import { listProducts } from "@/lib/repositories/products.repo";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -64,8 +65,9 @@ export default async function SellerStorePage({
   });
 
   return (
-    <>
+    <PageSections page="kart/seller/:slug">
       <PageHeader
+        key="header"
         eyebrow={t("eyebrow")}
         title={seller.displayName}
         image={seller.logo || undefined}
@@ -77,7 +79,7 @@ export default async function SellerStorePage({
         ]}
       />
 
-      <Section py="clamp(40px, 5vw, 80px)">
+      <Section key="store" py="clamp(40px, 5vw, 80px)">
         <Container>
           {/* Store profile strip — bio + trust facts. */}
           <div
@@ -169,7 +171,7 @@ export default async function SellerStorePage({
           )}
         </Container>
       </Section>
-    </>
+    </PageSections>
   );
 }
 

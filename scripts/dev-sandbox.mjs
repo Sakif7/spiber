@@ -442,6 +442,15 @@ await db.collection("orders").insertMany(
       paidAt: daysAgo(n * 5),
       raw: null,
     },
+    // Required on a real order: the order and invoice pages read it unguarded.
+    shippingAddress: {
+      label: "Office",
+      line1: "House 12, Road 4",
+      city: "Dhaka",
+      district: "Dhaka",
+      postalCode: "1212",
+      phone: "01700000000",
+    },
     timeline: [],
     deletedAt: null,
     createdAt: daysAgo(n * 5),

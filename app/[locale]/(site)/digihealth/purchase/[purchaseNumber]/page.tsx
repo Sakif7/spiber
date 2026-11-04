@@ -5,6 +5,7 @@ import { CtaButton } from "@/components/ui/cta-button";
 import { getPurchaseByNumber } from "@/lib/repositories/purchases.repo";
 import { getLicenseByPurchaseId } from "@/lib/repositories/licenses.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
+import { canEditSite } from "@/lib/site-content/edit-mode";
 import { localize } from "@/lib/schemas/localized";
 import { formatBDT } from "@/lib/money";
 import type { Locale } from "@/i18n/routing";
@@ -37,7 +38,14 @@ export default async function PurchasePage({
   }
 
   const purchase = await getPurchaseByNumber(purchaseNumber);
-  if (!purchase || String(purchase.userId) !== user.sub) notFound();
+  // The website editor's preview opens this page on someone's purchase to show its
+  // words: a super admin, who can read any purchase in the admin anyway.
+  if (
+    !purchase ||
+    (String(purchase.userId) !== user.sub && !(await canEditSite()))
+  ) {
+    notFound();
+  }
 
   const paid = purchase.status === "paid";
   // Our own software can be paid online; an external app stays offline.

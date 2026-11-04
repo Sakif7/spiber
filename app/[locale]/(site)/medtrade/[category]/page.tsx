@@ -10,6 +10,7 @@ import { ViewToggle } from "@/components/shop/view-toggle";
 import { ListingGrid, ListingRows } from "@/components/shop/listing-grid";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductListRow } from "@/components/shop/product-list-row";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   listProducts,
   getProductFacets,
@@ -25,7 +26,10 @@ import {
 import { listWishlistProductIds } from "@/lib/repositories/wishlist.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { localize } from "@/lib/schemas/localized";
-import { medtradeCategoryHero } from "@/lib/site-content/heroes";
+import {
+  medtradeCategoryHero,
+  medtradeCategorySlot,
+} from "@/lib/site-content/heroes";
 import { toMinor } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
@@ -225,10 +229,12 @@ export default async function CategoryListing({
   };
 
   return (
-    <>
+    <PageSections page="medtrade/:category">
       <PageHeader
+        key="header"
         title={localize(cat.name, l)}
         image={await medtradeCategoryHero(category, cat.image)}
+        imageSlot={medtradeCategorySlot(category, cat.image)}
         imageAlt={localize(cat.name, l)}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
@@ -237,6 +243,7 @@ export default async function CategoryListing({
         ]}
       />
       <section
+        key="listing"
         id="listing"
         style={{
           paddingBlock: "clamp(40px, 5vw, 80px)",
@@ -440,6 +447,6 @@ export default async function CategoryListing({
           </div>
         </Container>
       </section>
-    </>
+    </PageSections>
   );
 }

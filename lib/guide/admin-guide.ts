@@ -426,45 +426,41 @@ export const ADMIN_GUIDE: Guide = {
     {
       id: "website",
       title: "The website",
-      lede: "Company › Website. What the public site says and shows, without touching code. Changes are live as soon as they are saved.",
+      lede: "Company › Website editor. The real site on the left, the controls on the right. Everything you type saves as a draft and shows in the preview at once; visitors see nothing until you press Publish.",
       blocks: [
         {
           kind: "definitions",
           items: [
             {
-              term: "Edit on the live site",
-              def: "On the Text page. Opens the home page in edit mode for your browser only: click any text or photo to change it, use Browse to follow links to another page, and All text here for anything a click cannot reach. Press Done to leave.",
+              term: "Change something",
+              def: "Click any text, photo or section in the preview. Its fields open on the right, in English, Bangla and Japanese, with its link and photo beside them. Use Browse to follow links or open a menu or dialog, then go back to Edit.",
             },
             {
-              term: "Text",
-              def: "Every word on the site, in English, Bangla and Japanese. Type the words you can see on the page to find them. Change the English and the other languages keep their old text until you update their tabs too.",
+              term: "Top bar",
+              def: "The page picker reaches every public page, including pages that show a record. Switch the language and the size of the preview here. The buttons on the right show how many changes wait, and publish them.",
             },
             {
-              term: "Photos",
-              def: "The photos the pages draw themselves. A product, blog post or team photo is changed on that record.",
+              term: "This page",
+              def: "Show, hide or move the page's sections, change its title in the browser tab and in search results, and find any text on it.",
             },
             {
-              term: "Managing body",
-              def: "Everyone on the Managing Body page, with their photo, title and bio. Turn on Show on the landing page for those who also appear on the home page. A photo can be zoomed and moved to frame the face.",
+              term: "Site",
+              def: "What belongs to every page: find any text by searching for the words, the header menu, the footer, all photos, company details and the managing body.",
             },
             {
-              term: "Company details",
-              def: "Phone numbers, emails, offices and social profile links. Registration and bank details print on invoices and stay in the code.",
+              term: "Changes",
+              def: "What is waiting to be published, with Discard, and everything published before, with Undo. Undo goes live at once and can itself be undone.",
             },
             {
-              term: "Homepage sections",
-              def: "Hide or reorder the sections of the home page.",
-            },
-            {
-              term: "Change history",
-              def: "Everything anyone changed, with Undo. An undo is listed too, so it can be undone.",
+              term: "Records",
+              def: "Products, blog posts, doctors, courses and other records keep their own pages in the admin. Clicking one in the preview offers a link to them.",
             },
           ],
         },
         {
           kind: "callout",
           tone: "note",
-          body: "A text with something like {count} in it must keep it: the site fills that in. A list can only grow where a new entry would work; the others can be reworded but not added to. Layout, colours and the page structure stay in the code.",
+          body: "A text with something like {count} in it must keep it: the site fills that in. A list can only grow where a new entry would work; the others can be reworded but not added to. Fonts, colours and spacing stay as designed, and bank and registration details stay out of the editor because they print on invoices.",
         },
       ],
     },

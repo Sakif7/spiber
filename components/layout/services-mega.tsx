@@ -153,9 +153,9 @@ export function ServicesMega({
           {cur?.title}
         </span>
         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {links.map((l) => (
+          {links.map((l, i) => (
             <Link
-              key={l.href + l.label}
+              key={i}
               href={l.href}
               role="menuitem"
               onClick={onNavigate}

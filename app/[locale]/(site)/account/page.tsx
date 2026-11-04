@@ -18,6 +18,7 @@ import {
   type ProfileInitial,
 } from "@/components/account/profile-form";
 import { PasswordForm } from "@/components/account/password-form";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { formatBDT } from "@/lib/money";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { findUserById } from "@/lib/repositories/users.repo";
@@ -114,177 +115,184 @@ export default async function AccountPage({
 
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        breadcrumbs={[{ label: t("breadcrumb") }]}
-      />
+      <PageSections page="account">
+        <PageHeader
+          key="header"
+          title={t("title")}
+          breadcrumbs={[{ label: t("breadcrumb") }]}
+        />
+      </PageSections>
       <Section py="clamp(48px, 6vw, 80px)">
         <Container>
           <div className="equal-2col" style={{ alignItems: "start" }}>
             <div style={{ display: "grid", gap: "var(--s-5)" }}>
-              <div style={card}>
-                <h2 style={cardTitle}>{t("profileTitle")}</h2>
-                <ProfileForm initial={initial} />
-              </div>
-              <div style={card}>
-                <h2 style={cardTitle}>{t("securityTitle")}</h2>
-                <PasswordForm />
-              </div>
+              <PageSections page="account">
+                <div key="profile" style={card}>
+                  <h2 style={cardTitle}>{t("profileTitle")}</h2>
+                  <ProfileForm initial={initial} />
+                </div>
+                <div key="security" style={card}>
+                  <h2 style={cardTitle}>{t("securityTitle")}</h2>
+                  <PasswordForm />
+                </div>
+              </PageSections>
             </div>
 
             <div style={{ display: "grid", gap: "var(--s-5)" }}>
-              {/* Medtrade credit facility — status, or a way in. */}
-              <div style={card}>
-                <h2 style={cardTitle}>{t("credit.title")}</h2>
-                {creditAccount && creditAccount.status === "active" ? (
-                  <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    {t("credit.active", { days: creditAccount.termsDays })}
-                  </p>
-                ) : creditAccount ? (
-                  <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    {t("credit.onHold")}
-                  </p>
-                ) : (
-                  <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    {t.rich("credit.pitch", {
-                      link: (chunks) => (
-                        <Link
-                          href="/medtrade/credit-facility"
-                          style={{
-                            color: "var(--color-brand-deep)",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {chunks}
-                        </Link>
-                      ),
-                    })}
-                  </p>
-                )}
-              </div>
-
-              <div style={card}>
-                <h2 style={cardTitle}>{t("linksTitle")}</h2>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: "var(--s-3)",
-                  }}
-                >
-                  {QUICK_LINKS.map(({ href, label, icon: Icon }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
-                        padding: "var(--s-3) var(--s-4)",
-                        border: "1px solid var(--color-border)",
-                        borderRadius: "var(--r-md)",
-                        color: "var(--color-text-strong)",
-                        textDecoration: "none",
-                        fontSize: "var(--fs-body-sm)",
-                        fontWeight: 600,
-                        background: "var(--color-surface)",
-                      }}
-                    >
-                      <Icon
-                        size={17}
-                        strokeWidth={2}
-                        style={{ color: "var(--color-brand)" }}
-                        aria-hidden
-                      />
-                      {t(`links.${label}`)}
-                    </Link>
-                  ))}
+              <PageSections page="account">
+                {/* Medtrade credit facility — status, or a way in. */}
+                <div key="credit" style={card}>
+                  <h2 style={cardTitle}>{t("credit.title")}</h2>
+                  {creditAccount && creditAccount.status === "active" ? (
+                    <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
+                      {t("credit.active", { days: creditAccount.termsDays })}
+                    </p>
+                  ) : creditAccount ? (
+                    <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
+                      {t("credit.onHold")}
+                    </p>
+                  ) : (
+                    <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
+                      {t.rich("credit.pitch", {
+                        link: (chunks) => (
+                          <Link
+                            href={t("credit.pitchHref")}
+                            style={{
+                              color: "var(--color-brand-deep)",
+                              fontWeight: 600,
+                            }}
+                          >
+                            {chunks}
+                          </Link>
+                        ),
+                      })}
+                    </p>
+                  )}
                 </div>
-              </div>
 
-              <div style={card}>
-                <h2 style={cardTitle}>{t("recent.title")}</h2>
-                {recent.length === 0 ? (
-                  <p
+                <div key="links" style={card}>
+                  <h2 style={cardTitle}>{t("linksTitle")}</h2>
+                  <div
                     style={{
-                      margin: 0,
-                      color: "var(--color-text-muted)",
-                      fontSize: "var(--fs-body-sm)",
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: "var(--s-3)",
                     }}
                   >
-                    {t("recent.empty")}{" "}
-                    <Link
-                      href="/kart"
-                      style={{ color: "var(--color-brand-deep)" }}
-                    >
-                      {t("recent.shop")}
-                    </Link>
-                  </p>
-                ) : (
-                  <div style={{ display: "grid", gap: "var(--s-2)" }}>
-                    {recent.map((o) => (
+                    {QUICK_LINKS.map(({ href, label, icon: Icon }) => (
                       <Link
-                        key={o.orderNumber}
-                        href={`/account/orders/${o.orderNumber}`}
+                        key={href}
+                        href={href}
                         style={{
                           display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "baseline",
-                          gap: "var(--s-3)",
-                          padding: "var(--s-2) 0",
-                          borderBottom: "1px solid var(--color-hairline)",
+                          alignItems: "center",
+                          gap: 10,
+                          padding: "var(--s-3) var(--s-4)",
+                          border: "1px solid var(--color-border)",
+                          borderRadius: "var(--r-md)",
+                          color: "var(--color-text-strong)",
                           textDecoration: "none",
+                          fontSize: "var(--fs-body-sm)",
+                          fontWeight: 600,
+                          background: "var(--color-surface)",
                         }}
                       >
-                        <span
-                          style={{
-                            fontFamily: "var(--font-mono)",
-                            fontSize: "var(--fs-caption)",
-                            color: "var(--color-brand-deep)",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {o.orderNumber}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: "var(--fs-caption)",
-                            color: "var(--color-text-muted)",
-                            textTransform: "capitalize",
-                          }}
-                        >
-                          {t.has(`orderStatus.${o.status}`)
-                            ? t(`orderStatus.${o.status}`)
-                            : o.status}
-                          {o.createdAt
-                            ? ` · ${dateFmt.format(new Date(o.createdAt))}`
-                            : ""}
-                        </span>
-                        <span
-                          style={{
-                            fontFamily: "var(--font-mono)",
-                            fontSize: "var(--fs-caption)",
-                            color: "var(--color-text-strong)",
-                          }}
-                        >
-                          {formatBDT(o.totalMinor, activeLocale)}
-                        </span>
+                        <Icon
+                          size={17}
+                          strokeWidth={2}
+                          style={{ color: "var(--color-brand)" }}
+                          aria-hidden
+                        />
+                        {t(`links.${label}`)}
                       </Link>
                     ))}
-                    <Link
-                      href="/account/orders"
+                  </div>
+                </div>
+
+                <div key="recent" style={card}>
+                  <h2 style={cardTitle}>{t("recent.title")}</h2>
+                  {recent.length === 0 ? (
+                    <p
                       style={{
-                        marginTop: "var(--s-2)",
+                        margin: 0,
+                        color: "var(--color-text-muted)",
                         fontSize: "var(--fs-body-sm)",
-                        fontWeight: 600,
-                        color: "var(--color-brand-deep)",
                       }}
                     >
-                      {t("recent.viewAll")}
-                    </Link>
-                  </div>
-                )}
-              </div>
+                      {t("recent.empty")}{" "}
+                      <Link
+                        href={t("recent.shopHref")}
+                        style={{ color: "var(--color-brand-deep)" }}
+                      >
+                        {t("recent.shop")}
+                      </Link>
+                    </p>
+                  ) : (
+                    <div style={{ display: "grid", gap: "var(--s-2)" }}>
+                      {recent.map((o) => (
+                        <Link
+                          key={o.orderNumber}
+                          href={`/account/orders/${o.orderNumber}`}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "baseline",
+                            gap: "var(--s-3)",
+                            padding: "var(--s-2) 0",
+                            borderBottom: "1px solid var(--color-hairline)",
+                            textDecoration: "none",
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "var(--fs-caption)",
+                              color: "var(--color-brand-deep)",
+                              fontWeight: 600,
+                            }}
+                          >
+                            {o.orderNumber}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: "var(--fs-caption)",
+                              color: "var(--color-text-muted)",
+                              textTransform: "capitalize",
+                            }}
+                          >
+                            {t.has(`orderStatus.${o.status}`)
+                              ? t(`orderStatus.${o.status}`)
+                              : o.status}
+                            {o.createdAt
+                              ? ` · ${dateFmt.format(new Date(o.createdAt))}`
+                              : ""}
+                          </span>
+                          <span
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "var(--fs-caption)",
+                              color: "var(--color-text-strong)",
+                            }}
+                          >
+                            {formatBDT(o.totalMinor, activeLocale)}
+                          </span>
+                        </Link>
+                      ))}
+                      <Link
+                        href="/account/orders"
+                        style={{
+                          marginTop: "var(--s-2)",
+                          fontSize: "var(--fs-body-sm)",
+                          fontWeight: 600,
+                          color: "var(--color-brand-deep)",
+                        }}
+                      >
+                        {t("recent.viewAll")}
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </PageSections>
             </div>
           </div>
         </Container>

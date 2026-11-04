@@ -14,6 +14,7 @@ import {
   BadgePercent,
   HeartPulse,
   LifeBuoy,
+  type LucideIcon,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { CatalogSearch } from "@/components/search/catalog-search";
@@ -23,6 +24,20 @@ export type KartNavCategory = {
   name: string;
   slug: string;
   children: { id: string; name: string; slug: string }[];
+};
+
+type QuickLink = { label: string; href: string; icon?: string };
+
+/** The `icon` a quick link names in the catalogue; a new one gets the tag. */
+const QUICK_LINK_ICONS: Record<string, LucideIcon> = {
+  flame: Flame,
+  sparkles: Sparkles,
+  "badge-percent": BadgePercent,
+  tag: Tag,
+  "package-search": PackageSearch,
+  "heart-pulse": HeartPulse,
+  store: Store,
+  "life-buoy": LifeBuoy,
 };
 
 /**
@@ -36,31 +51,7 @@ export type KartNavCategory = {
 export function KartShopNav({ categories }: { categories: KartNavCategory[] }) {
   const t = useTranslations("marketplace.shopNav");
   const hasCategories = categories.length > 0;
-
-  const quickLinks = [
-    {
-      href: "/kart/shop?sort=rating_desc",
-      label: t("bestSellers"),
-      Icon: Flame,
-    },
-    { href: "/kart/shop?sort=newest", label: t("newArrivals"), Icon: Sparkles },
-    {
-      // Real deals: products with a genuine compare-at discount (deal=1),
-      // biggest catalog first — not the old price-asc stand-in.
-      href: "/kart/shop?deal=1",
-      label: t("offerZone"),
-      Icon: BadgePercent,
-    },
-    { href: "/kart/brands", label: t("brands"), Icon: Tag },
-    {
-      href: "/kart/request-product",
-      label: t("requestProduct"),
-      Icon: PackageSearch,
-    },
-    { href: "/health-corner", label: t("healthCorner"), Icon: HeartPulse },
-    { href: "/become-a-seller", label: t("becomeSeller"), Icon: Store },
-    { href: "/contact", label: t("support"), Icon: LifeBuoy },
-  ];
+  const quickLinks = t.raw("quickLinks") as QuickLink[];
 
   return (
     <nav className="kart-shopnav" aria-label={t("shopByCategory")}>
@@ -80,14 +71,17 @@ export function KartShopNav({ categories }: { categories: KartNavCategory[] }) {
       {/* Tier 2: quick links */}
       <div className="kart-shopnav-inner kart-shopnav-row2">
         <ul className="kart-shopnav-links">
-          {quickLinks.map(({ href, label, Icon }) => (
-            <li key={href} className="kart-shopnav-link-item">
-              <Link href={href} className="kart-shopnav-link">
-                <Icon size={15} strokeWidth={1.7} aria-hidden />
-                <span>{label}</span>
-              </Link>
-            </li>
-          ))}
+          {quickLinks.map(({ href, label, icon }, i) => {
+            const Icon = (icon && QUICK_LINK_ICONS[icon]) || Tag;
+            return (
+              <li key={i} className="kart-shopnav-link-item">
+                <Link href={href} className="kart-shopnav-link">
+                  <Icon size={15} strokeWidth={1.7} aria-hidden />
+                  <span>{label}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </nav>

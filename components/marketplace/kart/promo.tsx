@@ -21,7 +21,7 @@ export function KartPromo({
   title,
   note,
   cta,
-  href = "/kart/shop",
+  href,
   images = [],
   endsAt,
 }: {
@@ -90,7 +90,7 @@ export function KartPromo({
               ))}
             </div>
           )}
-          <Link href={href} className="kart-promo-cta">
+          <Link href={href || t("ctaHref")} className="kart-promo-cta">
             {cta || t("cta")}
             <ArrowRight size={16} aria-hidden />
           </Link>

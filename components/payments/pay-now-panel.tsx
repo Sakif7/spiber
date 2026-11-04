@@ -161,7 +161,7 @@ export function PayNowPanel({
                 autoComplete="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="01XXXXXXXXX"
+                placeholder={t("phonePlaceholder")}
               />
             </div>
           ) : null}

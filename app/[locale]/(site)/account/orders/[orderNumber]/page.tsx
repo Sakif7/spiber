@@ -3,7 +3,9 @@ import { redirect, notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { getSessionUser } from "@/lib/auth/current-user";
+import { canEditSite } from "@/lib/site-content/edit-mode";
 import { getOrderByNumber } from "@/lib/repositories/orders.repo";
 import { formatBDT } from "@/lib/money";
 import { localize } from "@/lib/schemas/localized";
@@ -69,7 +71,12 @@ export default async function AccountOrderDetailPage({
     order = null;
   }
 
-  if (!order || String(order.userId ?? "") !== user.sub) {
+  // The website editor's preview opens this page on someone's order to show its
+  // words: a super admin, who can read any order in the admin anyway.
+  if (
+    !order ||
+    (String(order.userId ?? "") !== user.sub && !(await canEditSite()))
+  ) {
     notFound();
   }
 
@@ -97,15 +104,18 @@ export default async function AccountOrderDetailPage({
 
   return (
     <>
-      <PageHeader
-        title={`#${o.orderNumber}`}
-        eyebrow={t("order.placed", { date: formatDate(o.createdAt, loc) })}
-        breadcrumbs={[
-          { label: t("breadcrumb"), href: "/account" },
-          { label: t("orders.breadcrumb"), href: "/account/orders" },
-          { label: `#${o.orderNumber}` },
-        ]}
-      />
+      <PageSections page="account/orders/:orderNumber">
+        <PageHeader
+          key="header"
+          title={`#${o.orderNumber}`}
+          eyebrow={t("order.placed", { date: formatDate(o.createdAt, loc) })}
+          breadcrumbs={[
+            { label: t("breadcrumb"), href: "/account" },
+            { label: t("orders.breadcrumb"), href: "/account/orders" },
+            { label: `#${o.orderNumber}` },
+          ]}
+        />
+      </PageSections>
 
       <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
         <Container narrow>
@@ -116,344 +126,350 @@ export default async function AccountOrderDetailPage({
               gap: "var(--s-8)",
             }}
           >
-            {/* Status */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "var(--s-3)",
-                flexWrap: "wrap",
-              }}
-            >
-              <span
+            <PageSections page="account/orders/:orderNumber">
+              {/* Status */}
+              <div
+                key="status"
                 style={{
-                  fontSize: "var(--fs-small)",
-                  color: "var(--color-text-muted)",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.06em",
-                }}
-              >
-                {t("status")}
-              </span>
-              <span
-                style={{
-                  display: "inline-flex",
+                  display: "flex",
                   alignItems: "center",
-                  padding: "var(--s-1) var(--s-3)",
-                  borderRadius: "var(--r-sm)",
-                  border: `1px solid ${statusColor}`,
-                  color: statusColor,
-                  fontSize: "var(--fs-small)",
-                  fontWeight: 600,
-                  textTransform: "capitalize",
+                  gap: "var(--s-3)",
+                  flexWrap: "wrap",
                 }}
               >
-                {statusLabel(o.status)}
-              </span>
-              {o.trackingNumber && (
                 <span
                   style={{
                     fontSize: "var(--fs-small)",
                     color: "var(--color-text-muted)",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
                   }}
                 >
-                  {t("order.tracking")}{" "}
+                  {t("status")}
+                </span>
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    padding: "var(--s-1) var(--s-3)",
+                    borderRadius: "var(--r-sm)",
+                    border: `1px solid ${statusColor}`,
+                    color: statusColor,
+                    fontSize: "var(--fs-small)",
+                    fontWeight: 600,
+                    textTransform: "capitalize",
+                  }}
+                >
+                  {statusLabel(o.status)}
+                </span>
+                {o.trackingNumber && (
                   <span
                     style={{
-                      fontFamily: "var(--font-mono)",
-                      color: "var(--color-text)",
+                      fontSize: "var(--fs-small)",
+                      color: "var(--color-text-muted)",
                     }}
                   >
-                    {o.trackingNumber}
-                  </span>
-                </span>
-              )}
-            </div>
-
-            {payState.awaiting || payNow ? (
-              <OrderPayAgain
-                orderNumber={o.orderNumber}
-                due={payNow}
-                canPayAgain={payState.canPayAgain}
-                holdUntil={payState.holdUntil}
-                attemptsLeft={payState.attemptsLeft}
-              />
-            ) : null}
-
-            {/* Items */}
-            <div style={cardStyle}>
-              <h2 style={sectionTitleStyle}>{t("order.items")}</h2>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "var(--s-3)",
-                }}
-              >
-                {o.items.map((item, i) => (
-                  <div
-                    key={`${item.productSnapshot.sku}-${i}`}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: "var(--s-4)",
-                      paddingBottom: "var(--s-3)",
-                      borderBottom:
-                        i < o.items.length - 1
-                          ? "1px solid var(--color-border)"
-                          : "none",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "var(--s-1)",
-                      }}
-                    >
-                      <span style={{ color: "var(--color-text-strong)" }}>
-                        {localize(item.productSnapshot.name, loc)}
-                      </span>
-                      {(item.productSnapshot.variantOptions?.length ?? 0) >
-                        0 && (
-                        <span
-                          style={{
-                            fontSize: "var(--fs-small)",
-                            color: "var(--color-text)",
-                          }}
-                        >
-                          {item.productSnapshot
-                            .variantOptions!.map(
-                              (opt) => `${opt.name}: ${opt.value}`,
-                            )
-                            .join(" · ")}
-                        </span>
-                      )}
-                      <span
-                        style={{
-                          fontSize: "var(--fs-small)",
-                          color: "var(--color-text-muted)",
-                        }}
-                      >
-                        <span style={{ fontFamily: "var(--font-mono)" }}>
-                          {item.productSnapshot.sku}
-                        </span>
-                        {"  ·  "}
-                        {formatBDT(item.productSnapshot.priceMinor, loc)} ×{" "}
-                        {item.qty}
-                      </span>
-                    </div>
+                    {t("order.tracking")}{" "}
                     <span
                       style={{
+                        fontFamily: "var(--font-mono)",
                         color: "var(--color-text)",
-                        whiteSpace: "nowrap",
-                        fontVariantNumeric: "tabular-nums",
                       }}
                     >
-                      {formatBDT(item.lineTotalMinor, loc)}
+                      {o.trackingNumber}
                     </span>
-                  </div>
-                ))}
+                  </span>
+                )}
               </div>
-            </div>
 
-            {/* Totals */}
-            <div style={cardStyle}>
-              <h2 style={sectionTitleStyle}>{t("order.summary")}</h2>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "var(--s-2)",
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                <TotalRow
-                  label={t("order.subtotal")}
-                  value={formatBDT(o.subtotalMinor, loc)}
+              {payState.awaiting || payNow ? (
+                <OrderPayAgain
+                  key="pay"
+                  orderNumber={o.orderNumber}
+                  due={payNow}
+                  canPayAgain={payState.canPayAgain}
+                  holdUntil={payState.holdUntil}
+                  attemptsLeft={payState.attemptsLeft}
                 />
-                <TotalRow
-                  label={t("order.shipping")}
-                  value={
-                    o.shippingMinor === 0
-                      ? t("order.free")
-                      : formatBDT(o.shippingMinor, loc)
-                  }
-                />
-                {o.discountMinor > 0 && (
-                  <TotalRow
-                    label={t("order.discount")}
-                    value={`− ${formatBDT(o.discountMinor, loc)}`}
-                  />
-                )}
-                {(o.taxMinor ?? 0) > 0 && (
-                  <TotalRow
-                    label={
-                      o.taxRateBp
-                        ? t("order.vatRate", { rate: o.taxRateBp / 100 })
-                        : t("order.vat")
-                    }
-                    value={formatBDT(o.taxMinor, loc)}
-                  />
-                )}
-                {(o.roundingMinor ?? 0) !== 0 && (
-                  <TotalRow
-                    label={t("order.rounding")}
-                    value={`− ${formatBDT(-(o.roundingMinor ?? 0), loc)}`}
-                  />
-                )}
+              ) : null}
+
+              {/* Items */}
+              <div key="items" style={cardStyle}>
+                <h2 style={sectionTitleStyle}>{t("order.items")}</h2>
                 <div
                   style={{
                     display: "flex",
-                    justifyContent: "space-between",
-                    marginTop: "var(--s-2)",
-                    paddingTop: "var(--s-3)",
-                    borderTop: "1px solid var(--color-border)",
-                    fontSize: "var(--fs-body-lg)",
-                    fontWeight: 600,
-                    color: "var(--color-text-strong)",
-                  }}
-                >
-                  <span>{t("order.total")}</span>
-                  <span>{formatBDT(o.totalMinor, loc)}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Shipping address */}
-            <div style={cardStyle}>
-              <h2 style={sectionTitleStyle}>{t("order.shippingTo")}</h2>
-              <address
-                style={{
-                  fontStyle: "normal",
-                  color: "var(--color-text)",
-                  lineHeight: "var(--lh-body)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "2px",
-                }}
-              >
-                {o.shippingAddress.label && (
-                  <span>{o.shippingAddress.label}</span>
-                )}
-                <span>{o.shippingAddress.line1}</span>
-                {o.shippingAddress.line2 && (
-                  <span>{o.shippingAddress.line2}</span>
-                )}
-                <span>
-                  {o.shippingAddress.city}, {o.shippingAddress.district}
-                  {o.shippingAddress.postalCode
-                    ? ` ${o.shippingAddress.postalCode}`
-                    : ""}
-                </span>
-                <span style={{ color: "var(--color-text-muted)" }}>
-                  {o.shippingAddress.phone}
-                </span>
-              </address>
-            </div>
-
-            {/* Printable invoice (owner-gated by the invoice route). */}
-            <div style={cardStyle}>
-              <h2 style={sectionTitleStyle}>{t("order.invoice")}</h2>
-              <Link
-                href={`/invoice/${encodeURIComponent(o.orderNumber)}`}
-                style={{ color: "var(--color-brand-deep)", fontWeight: 600 }}
-              >
-                {t("order.viewInvoice")}
-              </Link>
-            </div>
-
-            {/* Self-service: cancel / refund request */}
-            {(selfService.canCancel ||
-              selfService.canRequestRefund ||
-              selfService.refundWindowClosed ||
-              selfService.refundRequestedAt) && (
-              <div style={cardStyle}>
-                <h2 style={sectionTitleStyle}>{t("order.help")}</h2>
-                <OrderSelfService
-                  orderNumber={o.orderNumber}
-                  selfService={selfService}
-                />
-              </div>
-            )}
-
-            {/* Timeline */}
-            {o.timeline && o.timeline.length > 0 && (
-              <div style={cardStyle}>
-                <h2 style={sectionTitleStyle}>{t("order.timeline")}</h2>
-                <ol
-                  style={{
-                    listStyle: "none",
-                    margin: 0,
-                    padding: 0,
-                    display: "flex",
                     flexDirection: "column",
-                    gap: "var(--s-4)",
+                    gap: "var(--s-3)",
                   }}
                 >
-                  {o.timeline.map((entry, i) => (
-                    <li
-                      key={`${entry.status}-${i}`}
+                  {o.items.map((item, i) => (
+                    <div
+                      key={`${item.productSnapshot.sku}-${i}`}
                       style={{
                         display: "flex",
-                        gap: "var(--s-3)",
-                        alignItems: "flex-start",
+                        justifyContent: "space-between",
+                        gap: "var(--s-4)",
+                        paddingBottom: "var(--s-3)",
+                        borderBottom:
+                          i < o.items.length - 1
+                            ? "1px solid var(--color-border)"
+                            : "none",
                       }}
                     >
-                      <span
-                        aria-hidden
-                        style={{
-                          marginTop: 6,
-                          width: 8,
-                          height: 8,
-                          borderRadius: "50%",
-                          background:
-                            STATUS_COLORS[entry.status] ??
-                            "var(--color-text-muted)",
-                          flexShrink: 0,
-                        }}
-                      />
                       <div
                         style={{
                           display: "flex",
                           flexDirection: "column",
-                          gap: "2px",
+                          gap: "var(--s-1)",
                         }}
                       >
-                        <span
-                          style={{
-                            color: "var(--color-text-strong)",
-                            textTransform: "capitalize",
-                            fontWeight: 600,
-                            fontSize: "var(--fs-small)",
-                          }}
-                        >
-                          {statusLabel(entry.status)}
+                        <span style={{ color: "var(--color-text-strong)" }}>
+                          {localize(item.productSnapshot.name, loc)}
                         </span>
-                        <span
-                          style={{
-                            fontSize: "var(--fs-small)",
-                            color: "var(--color-text-muted)",
-                          }}
-                        >
-                          {formatDate(entry.at, loc)}
-                        </span>
-                        {entry.note && (
+                        {(item.productSnapshot.variantOptions?.length ?? 0) >
+                          0 && (
                           <span
                             style={{
                               fontSize: "var(--fs-small)",
                               color: "var(--color-text)",
                             }}
                           >
-                            {entry.note}
+                            {item.productSnapshot
+                              .variantOptions!.map(
+                                (opt) => `${opt.name}: ${opt.value}`,
+                              )
+                              .join(" · ")}
                           </span>
                         )}
+                        <span
+                          style={{
+                            fontSize: "var(--fs-small)",
+                            color: "var(--color-text-muted)",
+                          }}
+                        >
+                          <span style={{ fontFamily: "var(--font-mono)" }}>
+                            {item.productSnapshot.sku}
+                          </span>
+                          {"  ·  "}
+                          {formatBDT(
+                            item.productSnapshot.priceMinor,
+                            loc,
+                          )} × {item.qty}
+                        </span>
                       </div>
-                    </li>
+                      <span
+                        style={{
+                          color: "var(--color-text)",
+                          whiteSpace: "nowrap",
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {formatBDT(item.lineTotalMinor, loc)}
+                      </span>
+                    </div>
                   ))}
-                </ol>
+                </div>
               </div>
-            )}
+
+              {/* Totals */}
+              <div key="summary" style={cardStyle}>
+                <h2 style={sectionTitleStyle}>{t("order.summary")}</h2>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "var(--s-2)",
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  <TotalRow
+                    label={t("order.subtotal")}
+                    value={formatBDT(o.subtotalMinor, loc)}
+                  />
+                  <TotalRow
+                    label={t("order.shipping")}
+                    value={
+                      o.shippingMinor === 0
+                        ? t("order.free")
+                        : formatBDT(o.shippingMinor, loc)
+                    }
+                  />
+                  {o.discountMinor > 0 && (
+                    <TotalRow
+                      label={t("order.discount")}
+                      value={`− ${formatBDT(o.discountMinor, loc)}`}
+                    />
+                  )}
+                  {(o.taxMinor ?? 0) > 0 && (
+                    <TotalRow
+                      label={
+                        o.taxRateBp
+                          ? t("order.vatRate", { rate: o.taxRateBp / 100 })
+                          : t("order.vat")
+                      }
+                      value={formatBDT(o.taxMinor, loc)}
+                    />
+                  )}
+                  {(o.roundingMinor ?? 0) !== 0 && (
+                    <TotalRow
+                      label={t("order.rounding")}
+                      value={`− ${formatBDT(-(o.roundingMinor ?? 0), loc)}`}
+                    />
+                  )}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginTop: "var(--s-2)",
+                      paddingTop: "var(--s-3)",
+                      borderTop: "1px solid var(--color-border)",
+                      fontSize: "var(--fs-body-lg)",
+                      fontWeight: 600,
+                      color: "var(--color-text-strong)",
+                    }}
+                  >
+                    <span>{t("order.total")}</span>
+                    <span>{formatBDT(o.totalMinor, loc)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Shipping address */}
+              <div key="shipping" style={cardStyle}>
+                <h2 style={sectionTitleStyle}>{t("order.shippingTo")}</h2>
+                <address
+                  style={{
+                    fontStyle: "normal",
+                    color: "var(--color-text)",
+                    lineHeight: "var(--lh-body)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "2px",
+                  }}
+                >
+                  {o.shippingAddress.label && (
+                    <span>{o.shippingAddress.label}</span>
+                  )}
+                  <span>{o.shippingAddress.line1}</span>
+                  {o.shippingAddress.line2 && (
+                    <span>{o.shippingAddress.line2}</span>
+                  )}
+                  <span>
+                    {o.shippingAddress.city}, {o.shippingAddress.district}
+                    {o.shippingAddress.postalCode
+                      ? ` ${o.shippingAddress.postalCode}`
+                      : ""}
+                  </span>
+                  <span style={{ color: "var(--color-text-muted)" }}>
+                    {o.shippingAddress.phone}
+                  </span>
+                </address>
+              </div>
+
+              {/* Printable invoice (owner-gated by the invoice route). */}
+              <div key="invoice" style={cardStyle}>
+                <h2 style={sectionTitleStyle}>{t("order.invoice")}</h2>
+                <Link
+                  href={`/invoice/${encodeURIComponent(o.orderNumber)}`}
+                  style={{ color: "var(--color-brand-deep)", fontWeight: 600 }}
+                >
+                  {t("order.viewInvoice")}
+                </Link>
+              </div>
+
+              {/* Self-service: cancel / refund request */}
+              {(selfService.canCancel ||
+                selfService.canRequestRefund ||
+                selfService.refundWindowClosed ||
+                selfService.refundRequestedAt) && (
+                <div key="help" style={cardStyle}>
+                  <h2 style={sectionTitleStyle}>{t("order.help")}</h2>
+                  <OrderSelfService
+                    orderNumber={o.orderNumber}
+                    selfService={selfService}
+                  />
+                </div>
+              )}
+
+              {/* Timeline */}
+              {o.timeline && o.timeline.length > 0 && (
+                <div key="timeline" style={cardStyle}>
+                  <h2 style={sectionTitleStyle}>{t("order.timeline")}</h2>
+                  <ol
+                    style={{
+                      listStyle: "none",
+                      margin: 0,
+                      padding: 0,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "var(--s-4)",
+                    }}
+                  >
+                    {o.timeline.map((entry, i) => (
+                      <li
+                        key={`${entry.status}-${i}`}
+                        style={{
+                          display: "flex",
+                          gap: "var(--s-3)",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <span
+                          aria-hidden
+                          style={{
+                            marginTop: 6,
+                            width: 8,
+                            height: 8,
+                            borderRadius: "50%",
+                            background:
+                              STATUS_COLORS[entry.status] ??
+                              "var(--color-text-muted)",
+                            flexShrink: 0,
+                          }}
+                        />
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "2px",
+                          }}
+                        >
+                          <span
+                            style={{
+                              color: "var(--color-text-strong)",
+                              textTransform: "capitalize",
+                              fontWeight: 600,
+                              fontSize: "var(--fs-small)",
+                            }}
+                          >
+                            {statusLabel(entry.status)}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: "var(--fs-small)",
+                              color: "var(--color-text-muted)",
+                            }}
+                          >
+                            {formatDate(entry.at, loc)}
+                          </span>
+                          {entry.note && (
+                            <span
+                              style={{
+                                fontSize: "var(--fs-small)",
+                                color: "var(--color-text)",
+                              }}
+                            >
+                              {entry.note}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+            </PageSections>
           </div>
         </Container>
       </section>

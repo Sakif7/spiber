@@ -19,6 +19,10 @@ type Props = {
   /** Multiple photos → crossfading hero carousel (also triggers the hero). */
   images?: string[];
   imageAlt?: string;
+  /** The photo slot `image` came from, so the website editor can tell which. */
+  imageSlot?: string;
+  /** The same for `images`, one slot per photo. */
+  imageSlots?: string[];
   /** Optional stat line under the lede (e.g. product / brand counts). */
   stats?: Stat[];
 };
@@ -32,6 +36,8 @@ export function PageHeader({
   image,
   images,
   imageAlt,
+  imageSlot,
+  imageSlots,
   stats,
 }: Props) {
   if (image || (images && images.length > 0))
@@ -45,6 +51,8 @@ export function PageHeader({
           image,
           images,
           imageAlt,
+          imageSlot,
+          imageSlots,
           stats,
         }}
       />
@@ -111,6 +119,8 @@ function HeroHeader({
   image,
   images,
   imageAlt,
+  imageSlot,
+  imageSlots,
   stats,
 }: Props) {
   const carousel = images && images.length > 1;
@@ -130,9 +140,14 @@ function HeroHeader({
       }}
     >
       {carousel ? (
-        <HeroCarousel images={images!} alt={imageAlt ?? ""} />
+        <HeroCarousel
+          images={images!}
+          alt={imageAlt ?? ""}
+          slots={imageSlots}
+        />
       ) : (
         <Image
+          data-site-slot={imageSlot ?? imageSlots?.[0]}
           src={image ?? images![0]}
           alt={imageAlt ?? ""}
           fill

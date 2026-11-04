@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ProposalLines } from "@/components/shop/proposal-lines";
 import { useQuoteList } from "@/components/shop/use-quote-list";
 import { DISTRICT_OPTIONS } from "@/lib/bd/districts";
+import { stripMarks } from "@/lib/site-content/marks";
 
 type InitialContact = {
   name?: string;
@@ -118,7 +119,9 @@ export function QuoteForm({
           <CtaButton href="/account/quotations" variant="secondary">
             {t("viewMyQuotations")}
           </CtaButton>
-          <CtaButton href="/medtrade">{t("continueBrowsing")}</CtaButton>
+          <CtaButton href={t("continueBrowsingHref")}>
+            {t("continueBrowsing")}
+          </CtaButton>
         </div>
       </div>
     );
@@ -138,10 +141,20 @@ export function QuoteForm({
         <p style={{ color: "var(--color-text-muted)", maxWidth: "48ch" }}>
           {t("emptyNote")}
         </p>
-        <CtaButton href="/medtrade">{t("browseCatalog")}</CtaButton>
+        <CtaButton href={t("browseCatalogHref")}>
+          {t("browseCatalog")}
+        </CtaButton>
       </div>
     );
   }
+
+  // Each language in its own alphabetical order; what is sent is still the id.
+  const districts = DISTRICT_OPTIONS.map((d) => ({
+    value: d.value,
+    label: t.has(`districts.${d.value}`) ? t(`districts.${d.value}`) : d.label,
+  })).sort((a, b) =>
+    stripMarks(a.label).localeCompare(stripMarks(b.label), locale),
+  );
 
   return (
     <div
@@ -242,7 +255,7 @@ export function QuoteForm({
               <option value="" disabled>
                 {t("districtPlaceholder")}
               </option>
-              {DISTRICT_OPTIONS.map((d) => (
+              {districts.map((d) => (
                 <option key={d.value} value={d.value}>
                   {d.label}
                 </option>

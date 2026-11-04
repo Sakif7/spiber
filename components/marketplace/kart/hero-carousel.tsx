@@ -34,7 +34,7 @@ export function KartHeroCarousel({ banners }: { banners: KartBanner[] }) {
             id: "__fallback",
             title: t("fallbackTitle"),
             subtitle: t("fallbackSubtitle"),
-            href: "/kart/shop",
+            href: t("fallbackHref"),
             cta: t("fallbackCta"),
           },
         ];

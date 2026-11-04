@@ -47,7 +47,8 @@
       "startCase": "相談を申し込む",
       "trackCase": "お問い合わせ状況を確認",
       "searchDoctors": "医師名または専門分野で検索",
-      "searchHospitals": "病院名または国名で検索"
+      "searchHospitals": "病院名または国名で検索",
+      "startCaseHref": "/tourism/request-consultation"
     },
     "why": {
       "1": {
@@ -245,14 +246,17 @@
       "statusLabel": "状況",
       "checklist": "手配状況",
       "quotation": "見積もり",
-      "caseNumberPlaceholder": "SPM-CASE-…"
+      "caseNumberPlaceholder": "SPM-CASE-…",
+      "submitting": "…"
     },
     "account": {
       "title": "マイお問い合わせ",
       "empty": "まだお問い合わせはありません。",
       "reference": "受付番号",
       "submitted": "申込日",
-      "viewQuotation": "見積もりを見る"
+      "viewQuotation": "見積もりを見る",
+      "startCase": "相談を申し込む",
+      "startCaseHref": "/tourism/request-consultation"
     },
     "status": {
       "case": {
@@ -292,135 +296,191 @@
       "heading": "医療渡航のすべてを、一貫してサポート",
       "lede": "最初のお問い合わせから治療後のフォローアップまで、ケアの全工程をひとつの専任チームが調整します。",
       "learnMore": "詳しく見る",
-      "bangladesh": {
-        "title": "バングラデシュでの治療",
-        "lede": "バングラデシュ国内の最適な専門医、病院、検査機関にアクセスできます。予約、手術パッケージ、セカンドオピニオン、健康診断を、ひとりの担当者が一貫して調整します。",
-        "items": [
-          "専門医の予約",
-          "病院の予約",
-          "検査の予約",
-          "手術パッケージ",
-          "セカンドオピニオン",
-          "オンライン診療",
-          "健康診断パッケージ"
-        ]
-      },
-      "international": {
-        "title": "海外での治療",
-        "lede": "海外での治療が最善な場合は、患者さまのケースを評価し、病院と外科医を選定し、費用を見積もり、ビザ、予約、渡航まで最初から最後まで対応します。",
-        "items": [
-          "医療ケースの評価",
-          "病院の選定",
-          "医師のマッチング",
-          "費用の見積もり",
-          "ビザのサポート",
-          "予約の確定",
-          "渡航・宿泊",
-          "通訳サポート",
-          "治療後のフォローアップ"
-        ]
-      },
-      "travelDesk": {
-        "title": "Spiber Travel Desk",
-        "lede": "自社のトラベルデスクが航空券とホテルを予約し、空港送迎や保険を手配し、出張管理も行います。治療を取り巻く旅も、ケアそのものと同じくスムーズに。",
-        "items": [
-          "航空券の予約",
-          "ホテルの予約",
-          "空港送迎",
-          "ツアーパッケージ",
-          "旅行保険",
-          "法人向け出張管理"
-        ]
-      },
-      "telemedicine": {
-        "title": "遠隔医療・デジタルヘルス",
-        "lede": "渡航前に専門医にオンラインで相談し、渡航後も継続して連携。電子処方箋やフォローアップ診察から、安全に保管された診療記録まで対応します。",
-        "items": [
-          "オンライン医師相談",
-          "海外専門医への相談",
-          "電子処方箋の管理",
-          "フォローアップ相談",
-          "診療記録の保管",
-          "AI支援による健康スクリーニング"
-        ]
-      }
+      "items": [
+        {
+          "title": "バングラデシュでの治療",
+          "lede": "バングラデシュ国内の最適な専門医、病院、検査機関にアクセスできます。予約、手術パッケージ、セカンドオピニオン、健康診断を、ひとりの担当者が一貫して調整します。",
+          "items": [
+            "専門医の予約",
+            "病院の予約",
+            "検査の予約",
+            "手術パッケージ",
+            "セカンドオピニオン",
+            "オンライン診療",
+            "健康診断パッケージ"
+          ],
+          "href": "/tourism/doctors",
+          "icon": "heartPulse"
+        },
+        {
+          "title": "海外での治療",
+          "lede": "海外での治療が最善な場合は、患者さまのケースを評価し、病院と外科医を選定し、費用を見積もり、ビザ、予約、渡航まで最初から最後まで対応します。",
+          "items": [
+            "医療ケースの評価",
+            "病院の選定",
+            "医師のマッチング",
+            "費用の見積もり",
+            "ビザのサポート",
+            "予約の確定",
+            "渡航・宿泊",
+            "通訳サポート",
+            "治療後のフォローアップ"
+          ],
+          "href": "/tourism/medical-tourism",
+          "icon": "globe"
+        },
+        {
+          "title": "Spiber Travel Desk",
+          "lede": "自社のトラベルデスクが航空券とホテルを予約し、空港送迎や保険を手配し、出張管理も行います。治療を取り巻く旅も、ケアそのものと同じくスムーズに。",
+          "items": [
+            "航空券の予約",
+            "ホテルの予約",
+            "空港送迎",
+            "ツアーパッケージ",
+            "旅行保険",
+            "法人向け出張管理"
+          ],
+          "href": "/tourism/air-tickets",
+          "icon": "briefcase"
+        },
+        {
+          "title": "遠隔医療・デジタルヘルス",
+          "lede": "渡航前に専門医にオンラインで相談し、渡航後も継続して連携。電子処方箋やフォローアップ診察から、安全に保管された診療記録まで対応します。",
+          "items": [
+            "オンライン医師相談",
+            "海外専門医への相談",
+            "電子処方箋の管理",
+            "フォローアップ相談",
+            "診療記録の保管",
+            "AI支援による健康スクリーニング"
+          ],
+          "href": "/tourism/telemedicine",
+          "icon": "monitorSmartphone"
+        }
+      ]
     },
     "treatments": {
       "heading": "人気の治療・手術パッケージ",
       "lede": "複雑な症状にも、第一線の専門医による包括的なケアを。",
       "viewPackage": "パッケージを見る",
-      "cardiac": {
-        "title": "心臓手術",
-        "desc": "高度な心臓ケアと手術"
-      },
-      "ortho": {
-        "title": "整形外科手術",
-        "desc": "人工関節置換と脊椎ケア"
-      },
-      "neuro": {
-        "title": "脳神経外科",
-        "desc": "脳・脊椎の専門ケア"
-      },
-      "oncology": {
-        "title": "がん治療",
-        "desc": "包括的ながんケア"
-      },
-      "ivf": {
-        "title": "体外受精治療",
-        "desc": "不妊治療と生殖補助医療"
-      },
-      "cosmetic": {
-        "title": "美容外科",
-        "desc": "美容・再建処置"
-      }
+      "items": [
+        {
+          "title": "心臓手術",
+          "desc": "高度な心臓ケアと手術",
+          "href": "/tourism/packages?category=cardiac",
+          "icon": "heartPulse"
+        },
+        {
+          "title": "整形外科手術",
+          "desc": "人工関節置換と脊椎ケア",
+          "href": "/tourism/packages?category=ortho",
+          "icon": "bone"
+        },
+        {
+          "title": "脳神経外科",
+          "desc": "脳・脊椎の専門ケア",
+          "href": "/tourism/packages?category=neuro",
+          "icon": "brain"
+        },
+        {
+          "title": "がん治療",
+          "desc": "包括的ながんケア",
+          "href": "/tourism/packages?category=oncology",
+          "icon": "activity"
+        },
+        {
+          "title": "体外受精治療",
+          "desc": "不妊治療と生殖補助医療",
+          "href": "/tourism/packages?category=ivf",
+          "icon": "baby"
+        },
+        {
+          "title": "美容外科",
+          "desc": "美容・再建処置",
+          "href": "/tourism/packages?category=cosmetic",
+          "icon": "sparkles"
+        }
+      ]
     },
     "steps": {
-      "1": {
-        "title": "お問い合わせ・診療記録の送信",
-        "desc": "診療記録をアップロードし、既往歴を安全に共有してください。"
-      },
-      "2": {
-        "title": "ケースマネージャーによる確認",
-        "desc": "専門スタッフがケースを確認し、ニーズを把握します。"
-      },
-      "3": {
-        "title": "病院見積もりと医師のマッチング",
-        "desc": "最適な病院と専門医をご紹介し、費用目安をお伝えします。"
-      },
-      "4": {
-        "title": "ビザ・航空券・宿泊",
-        "desc": "ビザ、航空券、ホテル、空港送迎をスムーズに手配します。"
-      },
-      "5": {
-        "title": "治療と治療後のフォローアップ",
-        "desc": "治療を受け、治療後のフォローアップで継続的なケアを受けられます。"
-      },
       "heading": "ご利用の流れ",
-      "lede": "より良い健康への道のりを、シンプルに。"
+      "lede": "より良い健康への道のりを、シンプルに。",
+      "items": [
+        {
+          "title": "お問い合わせ・診療記録の送信",
+          "desc": "診療記録をアップロードし、既往歴を安全に共有してください。",
+          "icon": "fileUp"
+        },
+        {
+          "title": "ケースマネージャーによる確認",
+          "desc": "専門スタッフがケースを確認し、ニーズを把握します。",
+          "icon": "userCheck"
+        },
+        {
+          "title": "病院見積もりと医師のマッチング",
+          "desc": "最適な病院と専門医をご紹介し、費用目安をお伝えします。",
+          "icon": "building"
+        },
+        {
+          "title": "ビザ・航空券・宿泊",
+          "desc": "ビザ、航空券、ホテル、空港送迎をスムーズに手配します。",
+          "icon": "plane"
+        },
+        {
+          "title": "治療と治療後のフォローアップ",
+          "desc": "治療を受け、治療後のフォローアップで継続的なケアを受けられます。",
+          "icon": "heartHandshake"
+        }
+      ]
     },
     "support": {
       "heading": "渡航・滞在サポート",
       "lede": "スムーズな体験のための、一貫した渡航支援。",
-      "air": "航空券の予約",
-      "hotel": "ホテル・宿泊",
-      "visa": "医療ビザのサポート",
-      "airport": "空港送迎",
-      "translator": "通訳サポート",
-      "insurance": "旅行保険",
-      "corporate": "法人向け出張"
+      "items": [
+        {
+          "label": "航空券の予約",
+          "icon": "plane"
+        },
+        {
+          "label": "ホテル・宿泊",
+          "icon": "bedDouble"
+        },
+        {
+          "label": "医療ビザのサポート",
+          "icon": "fileCheck"
+        },
+        {
+          "label": "空港送迎",
+          "icon": "car"
+        },
+        {
+          "label": "通訳サポート",
+          "icon": "languages"
+        },
+        {
+          "label": "旅行保険",
+          "icon": "shieldCheck"
+        },
+        {
+          "label": "法人向け出張",
+          "icon": "briefcase"
+        }
+      ]
     },
     "whyChoose": {
       "heading": "Spiber Tourismが選ばれる理由",
       "lede": "医療の専門性と、卓越した渡航サポートを兼ね備えています。",
-      "p1": "世界各地の認定提携施設",
-      "p2": "一貫したケースマネジメント",
-      "p3": "明瞭な費用見積もり",
-      "p4": "複数国での治療オプション",
-      "p5": "遠隔医療による継続ケア",
-      "p6": "患者中心のサポート",
       "ctaTitle": "治療の旅を始める準備はできましたか？",
       "ctaBody": "ケアの専門家が、お一人おひとりに合わせたプランと費用目安をご提案します。",
-      "ctaTagline": "あなたの健康が、私たちの最優先事項です。"
+      "ctaTagline": "あなたの健康が、私たちの最優先事項です。",
+      "points": [
+        "世界各地の認定提携施設",
+        "一貫したケースマネジメント",
+        "明瞭な費用見積もり",
+        "複数国での治療オプション",
+        "遠隔医療による継続ケア",
+        "患者中心のサポート"
+      ]
     },
     "careManager": {
       "eyebrow": "あなたのケアへの、私たちの約束",
@@ -465,7 +525,8 @@
       "ivf": "体外受精",
       "cosmetic": "美容",
       "health-check": "健康診断"
-    }
+    },
+    "getCostHref": "/tourism/packages"
   },
   "meta": {
     "brand": "Spiber Med",
@@ -534,8 +595,6 @@
     "marketplace": "Spiber Kart",
     "company": "企業情報",
     "viewAllIn": "{name}のすべてを見る",
-    "products": "製品情報",
-    "services": "サービス",
     "login": "サインイン",
     "signOut": "サインアウト",
     "myAccount": "マイアカウント",
@@ -553,69 +612,179 @@
       "desk": "マイデスク",
       "seller": "出品者ポータル"
     },
-    "menus": {
-      "instruments": {
-        "kicker": "医療機器",
+    "mainMenu": [
+      {
+        "id": "home",
+        "label": "ホーム",
+        "href": "/"
+      },
+      {
+        "id": "kart",
+        "label": "Spiber Kart",
+        "href": "/kart"
+      },
+      {
+        "id": "products",
+        "label": "製品情報",
+        "href": "#"
+      },
+      {
+        "id": "services",
+        "label": "サービス",
+        "href": "#"
+      },
+      {
+        "id": "blog",
+        "label": "ブログ",
+        "href": "/blog"
+      },
+      {
+        "id": "company",
+        "label": "企業情報",
+        "href": "#"
+      }
+    ],
+    "productsMenu": [
+      {
+        "key": "instruments",
         "title": "Spiber Medtrade",
-        "desc": "実際の臨床業務に合わせて校正され、長期にわたり保守される臨床グレードの医療・外科用機器。"
+        "kicker": "医療機器",
+        "desc": "実際の臨床業務に合わせて校正され、長期にわたり保守される臨床グレードの医療・外科用機器。",
+        "href": "/medtrade"
       },
-      "systems": {
-        "kicker": "デジタルヘルス",
+      {
+        "key": "systems",
         "title": "Spiber Digihealth",
-        "desc": "HIS、EMR、遠隔医療プラットフォームに加え、バングラデシュ国内でホスティングするカスタムデジタルヘルスソリューション。"
-      },
-      "academy": {
-        "kicker": "研修・教育",
+        "kicker": "デジタルヘルス",
+        "desc": "HIS、EMR、遠隔医療プラットフォームに加え、バングラデシュ国内でホスティングするカスタムデジタルヘルスソリューション。",
+        "href": "/digihealth"
+      }
+    ],
+    "servicesMenu": [
+      {
+        "key": "academy",
         "title": "Spiber MedAcademy",
+        "kicker": "研修・教育",
         "desc": "医師、看護師、医療機器技術者のための認定プログラムと実践的トレーニング。",
-        "links": {
-          "courses": "講座を探す",
-          "programmes": "すべてのプログラム"
-        }
+        "href": "/medacademy",
+        "links": [
+          {
+            "label": "講座を探す",
+            "href": "/medacademy/courses"
+          },
+          {
+            "label": "すべてのプログラム",
+            "href": "/medacademy"
+          }
+        ]
       },
-      "tourism": {
-        "kicker": "メディカルツーリズム",
+      {
+        "key": "tourism",
         "title": "Spiber Tourism",
+        "kicker": "メディカルツーリズム",
         "desc": "認定提携施設による厳選された治療パッケージに加え、渡航や航空券の手配もサポートします。",
-        "links": {
-          "medicalTourism": "メディカルツーリズム",
-          "doctors": "医師を探す",
-          "hospitals": "病院ネットワーク",
-          "packages": "手術・健康診断パッケージ",
-          "telemedicine": "遠隔相談",
-          "airTickets": "航空券",
-          "visa": "ビザサポート",
-          "partner": "提携のご案内"
-        }
+        "href": "/tourism",
+        "links": [
+          {
+            "label": "メディカルツーリズム",
+            "href": "/tourism/medical-tourism"
+          },
+          {
+            "label": "医師を探す",
+            "href": "/tourism/doctors"
+          },
+          {
+            "label": "病院ネットワーク",
+            "href": "/tourism/hospitals"
+          },
+          {
+            "label": "手術・健康診断パッケージ",
+            "href": "/tourism/packages"
+          },
+          {
+            "label": "遠隔相談",
+            "href": "/tourism/telemedicine"
+          },
+          {
+            "label": "航空券",
+            "href": "/tourism/air-tickets"
+          },
+          {
+            "label": "ビザサポート",
+            "href": "/tourism/visa"
+          },
+          {
+            "label": "提携のご案内",
+            "href": "/tourism/partner"
+          }
+        ]
       },
-      "health-corner": {
-        "kicker": "ウェルネス・リソース",
+      {
+        "key": "health-corner",
         "title": "Spiber Health Corner",
+        "kicker": "ウェルネス・リソース",
         "desc": "信頼できる健康情報、ウェルネスのヒント、日常のケアリソース — 近日公開。",
-        "links": {
-          "explore": "ヘルスコーナーを見る"
-        }
+        "href": "/health-corner",
+        "links": [
+          {
+            "label": "ヘルスコーナーを見る",
+            "href": "/health-corner"
+          }
+        ]
+      }
+    ],
+    "companyMenu": [
+      {
+        "key": "about",
+        "title": "私たちについて",
+        "href": "/company/about"
       },
-      "about": {
-        "title": "私たちについて"
+      {
+        "key": "team",
+        "title": "経営陣",
+        "href": "/company/team"
       },
-      "team": {
-        "title": "経営陣"
+      {
+        "key": "philosophy",
+        "title": "企業理念",
+        "href": "/company/corporate-philosophy"
       },
-      "philosophy": {
-        "title": "企業理念"
+      {
+        "key": "vision",
+        "title": "未来をデザインする 2040",
+        "href": "/company/vision-2040"
       },
-      "vision": {
-        "title": "未来をデザインする 2040"
+      {
+        "key": "career",
+        "title": "採用情報",
+        "href": "/company/career"
       },
-      "career": {
-        "title": "採用情報"
+      {
+        "key": "gallery",
+        "title": "ギャラリー",
+        "href": "/company/gallery"
       },
-      "gallery": {
-        "title": "ギャラリー"
+      {
+        "key": "events",
+        "title": "イベント",
+        "href": "/company/events"
+      }
+    ],
+    "contactHref": "/contact",
+    "shopAllHref": "/kart/shop",
+    "shopAllMobileHref": "/kart",
+    "languages": {
+      "en": {
+        "code": "EN",
+        "label": "English"
       },
-      "events": {
-        "title": "イベント"
+      "bn": {
+        "code": "BN",
+        "label": "বাংলা"
+      },
+      "ja": {
+        "code": "JA",
+        "label": "日本語"
       }
     }
   },
@@ -627,7 +796,8 @@
   "notFound": {
     "title": "ページが見つかりません",
     "description": "お探しのページは存在しないか、移動された可能性があります。",
-    "backHome": "ホームに戻る"
+    "backHome": "ホームに戻る",
+    "backHomeHref": "/"
   },
   "comingSoon": {
     "title": "近日公開",
@@ -856,23 +1026,75 @@
   "sectionTabs": {
     "companyAria": "会社セクション",
     "tourismAria": "メディカルツーリズムのセクション",
-    "company": {
-      "about": "会社概要",
-      "team": "経営陣",
-      "philosophy": "企業理念",
-      "vision": "ビジョン2040",
-      "career": "採用情報",
-      "gallery": "ギャラリー",
-      "events": "イベント"
-    },
-    "tourism": {
-      "overview": "概要",
-      "medicalTourism": "メディカルツーリズム",
-      "destinations": "渡航先",
-      "hospitals": "病院",
-      "doctors": "医師",
-      "packages": "パッケージ"
-    }
+    "company": [
+      {
+        "key": "about",
+        "label": "会社概要",
+        "href": "/company/about"
+      },
+      {
+        "key": "team",
+        "label": "経営陣",
+        "href": "/company/team"
+      },
+      {
+        "key": "philosophy",
+        "label": "企業理念",
+        "href": "/company/corporate-philosophy"
+      },
+      {
+        "key": "vision",
+        "label": "ビジョン2040",
+        "href": "/company/vision-2040"
+      },
+      {
+        "key": "career",
+        "label": "採用情報",
+        "href": "/company/career"
+      },
+      {
+        "key": "gallery",
+        "label": "ギャラリー",
+        "href": "/company/gallery"
+      },
+      {
+        "key": "events",
+        "label": "イベント",
+        "href": "/company/events"
+      }
+    ],
+    "tourism": [
+      {
+        "key": "overview",
+        "label": "概要",
+        "href": "/tourism"
+      },
+      {
+        "key": "medicalTourism",
+        "label": "メディカルツーリズム",
+        "href": "/tourism/medical-tourism"
+      },
+      {
+        "key": "destinations",
+        "label": "渡航先",
+        "href": "/tourism/destinations"
+      },
+      {
+        "key": "hospitals",
+        "label": "病院",
+        "href": "/tourism/hospitals"
+      },
+      {
+        "key": "doctors",
+        "label": "医師",
+        "href": "/tourism/doctors"
+      },
+      {
+        "key": "packages",
+        "label": "パッケージ",
+        "href": "/tourism/packages"
+      }
+    ]
   },
   "about": {
     "hero": {
@@ -938,7 +1160,8 @@
           "role": "代表取締役",
           "company": "Spiber Med",
           "imageAlt": "Spiber Med 代表取締役 Dr. Md Jahidul Islam",
-          "signatureAlt": "Dr. Md Jahidul Islam の署名"
+          "signatureAlt": "Dr. Md Jahidul Islam の署名",
+          "key": "md"
         }
       ],
       "roleCarousel": "カルーセル"
@@ -947,7 +1170,9 @@
       "title": "より良いヘルスケアソリューションを、ともに築きませんか？",
       "description": "今日も、そして未来も。よりスマートで、より安全で、より持続可能なヘルスケアを、私たちと一緒に創り上げましょう。",
       "contact": "お問い合わせ",
-      "quote": "お見積もりのご依頼"
+      "quote": "お見積もりのご依頼",
+      "contactHref": "/contact",
+      "quoteHref": "/medtrade"
     }
   },
   "philosophy": {
@@ -1029,7 +1254,9 @@
       "title": "信頼できる企業をパートナーに",
       "description": "臨床グレードの機器から研修、デジタルヘルスまで、Spiber Med はお客様の信頼を獲得し、守り続けるために存在します。",
       "primary": "お問い合わせ",
-      "secondary": "私たちのビジョンを見る"
+      "secondary": "私たちのビジョンを見る",
+      "primaryHref": "/contact",
+      "secondaryHref": "/company/vision-2040"
     }
   },
   "vision2040": {
@@ -1110,7 +1337,9 @@
       "title": "私たちとともにヘルスケアの未来を築きましょう",
       "description": "病院、臨床医、パートナーのいずれであっても、2040年に向けた私たちのビジョンには、あなたの居場所があります。",
       "primary": "お問い合わせ",
-      "secondary": "採用情報を見る"
+      "secondary": "採用情報を見る",
+      "primaryHref": "/contact",
+      "secondaryHref": "/company/career"
     }
   },
   "gallery": {
@@ -1135,7 +1364,8 @@
     "search": "アルバムを検索",
     "close": "閉じる",
     "prev": "前の写真",
-    "next": "次の写真"
+    "next": "次の写真",
+    "backHref": "/company/gallery"
   },
   "events": {
     "hero": {
@@ -1159,7 +1389,8 @@
     "searchPlaceholder": "イベントを検索…",
     "search": "イベントを検索",
     "upcomingBadge": "開催予定",
-    "pastBadge": "終了"
+    "pastBadge": "終了",
+    "backHref": "/company/events"
   },
   "career": {
     "hero": {
@@ -1169,7 +1400,9 @@
     },
     "empty": {
       "title": "現在、募集中のポジションはありません",
-      "description": "現時点で募集中の求人はありませんが、私たちは常に成長を続けています。またぜひお越しください。あるいは、自己紹介を兼ねてお気軽にご連絡ください。"
+      "description": "現時点で募集中の求人はありませんが、私たちは常に成長を続けています。またぜひお越しください。あるいは、自己紹介を兼ねてお気軽にご連絡ください。",
+      "cta": "お問い合わせ",
+      "ctaHref": "/contact"
     },
     "openRoles": "募集中のポジション",
     "roles": "{count, plural, =0 {募集中のポジションはありません} =1 {募集中のポジション # 件} other {募集中のポジション # 件}}",
@@ -1206,7 +1439,8 @@
     "applyCard": {
       "title": "このポジションに応募する",
       "body": "ぜひご応募いただき、ヘルスケアの発展という私たちのミッションにご参加ください。",
-      "cta": "今すぐ応募"
+      "cta": "今すぐ応募",
+      "ctaHref": "#apply"
     },
     "recruiterTitle": "採用担当者へのお問い合わせ",
     "hiring": {
@@ -1261,7 +1495,8 @@
         "title": "応募を受け付けました",
         "body": "ご応募ありがとうございます。担当チームが内容を確認のうえ、改めてご連絡いたします。",
         "reference": "受付番号",
-        "another": "他の求人を見る"
+        "another": "他の求人を見る",
+        "anotherHref": "/company/career"
       },
       "errors": {
         "name": "お名前を入力してください。",
@@ -1273,7 +1508,8 @@
         "uploadFailed": "履歴書のアップロードに失敗しました。もう一度お試しください。",
         "generic": "問題が発生しました。もう一度お試しください。"
       }
-    }
+    },
+    "backHref": "/company/career"
   },
   "contact": {
     "hero": {
@@ -1320,7 +1556,8 @@
         "country": "国を選択してください。",
         "inquiryType": "お問い合わせ種別を選択してください。",
         "message": "メッセージを入力してください。"
-      }
+      },
+      "honeypotLabel": "この欄は空欄のままにしてください"
     },
     "locations": {
       "title": "拠点一覧",
@@ -1343,6 +1580,10 @@
       "hoursValue": "月〜土 · 09:00〜18:00 BST",
       "hoursNote": "祝祭日は休業",
       "connect": "つながる"
+    },
+    "meta": {
+      "title": "お問い合わせ",
+      "description": "ご要望をお聞かせください。担当チームより折り返しご連絡いたします。"
     }
   },
   "auth": {
@@ -1520,7 +1761,8 @@
               "label": "クレジット枠",
               "href": "/medtrade/credit-facility"
             }
-          ]
+          ],
+          "href": "/medtrade"
         },
         "kart": {
           "title": "オンラインで買う",
@@ -1545,7 +1787,8 @@
               "label": "出品者になる",
               "href": "/become-a-seller"
             }
-          ]
+          ],
+          "href": "/kart"
         },
         "digihealth": {
           "title": "病院向けソフトウェア",
@@ -1566,7 +1809,8 @@
               "label": "デモを依頼",
               "href": "/contact"
             }
-          ]
+          ],
+          "href": "/digihealth"
         },
         "academy": {
           "title": "研修・コース",
@@ -1591,7 +1835,8 @@
               "label": "上級",
               "href": "/medacademy/courses?level=advanced"
             }
-          ]
+          ],
+          "href": "/medacademy"
         },
         "tourism": {
           "title": "医療ツーリズム",
@@ -1616,7 +1861,8 @@
               "label": "パッケージ",
               "href": "/tourism/packages"
             }
-          ]
+          ],
+          "href": "/tourism"
         },
         "health": {
           "title": "健康とウェルネス",
@@ -1641,7 +1887,8 @@
               "label": "フィットネス",
               "href": "/kart/category/fitness"
             }
-          ]
+          ],
+          "href": "/health-corner"
         }
       },
       "partners": [
@@ -1656,7 +1903,9 @@
         "Ibn Sina Hospital",
         "Popular Diagnostic",
         "Birdem General"
-      ]
+      ],
+      "ctaMarketplaceHref": "/kart",
+      "ctaQuoteHref": "/medtrade"
     },
     "pillars": {
       "eyebrow": "私たちについて",
@@ -1672,7 +1921,8 @@
           "metricLabel": "パートナー病院 · 8管区",
           "ctaLabel": "パートナー病院を見る",
           "imageAlt": "病院の廊下に並んで立つ医療チーム",
-          "metric": "248"
+          "metric": "248",
+          "ctaHref": "/tourism"
         },
         {
           "category": "機器",
@@ -1681,7 +1931,8 @@
           "metricLabel": "14か国にわたるOEMパートナー",
           "ctaLabel": "カタログを見る",
           "imageAlt": "手術支援ロボットと画像診断システムを備えた最新の手術室",
-          "metric": "60+"
+          "metric": "60+",
+          "ctaHref": "/medtrade"
         },
         {
           "category": "アウトリーチ",
@@ -1690,7 +1941,8 @@
           "metricLabel": "提供した研修時間",
           "ctaLabel": "CSRレポートを読む",
           "imageAlt": "患者の手を握り、安心させる看護師",
-          "metric": "14k+"
+          "metric": "14k+",
+          "ctaHref": "/company/about"
         },
         {
           "category": "人材",
@@ -1699,9 +1951,11 @@
           "metricLabel": "認定を受けた生体医工学エンジニア",
           "ctaLabel": "採用情報を見る",
           "imageAlt": "臨床分析装置を操作するラボ技師",
-          "metric": "120+"
+          "metric": "120+",
+          "ctaHref": "/contact"
         }
-      ]
+      ],
+      "exploreServicesHref": "/contact"
     },
     "divisions": {
       "eyebrow": "私たちの事業部門",
@@ -1773,7 +2027,11 @@
       "emptyPrimaryCta": "MedAcademyを見る",
       "emptySecondaryCta": "お問い合わせ",
       "emptyIntakeLabel": "第1期",
-      "emptyIntakeNote": "日程はこちらでお知らせします"
+      "emptyIntakeNote": "日程はこちらでお知らせします",
+      "applyCtaHref": "/medacademy",
+      "curriculumCtaHref": "/medacademy",
+      "emptyPrimaryCtaHref": "/medacademy",
+      "emptySecondaryCtaHref": "/contact"
     },
     "capitalEquipment": {
       "eyebrow": "私たちの設備機器",
@@ -1863,7 +2121,10 @@
           "placeholder": "電気メス装置"
         }
       ],
-      "placeholderLabel": "機器"
+      "placeholderLabel": "機器",
+      "downloadCatalogHref": "/medtrade",
+      "seeMoreHref": "/medtrade",
+      "moreCategoriesHref": "/medtrade"
     },
     "csr": {
       "eyebrow": "企業の社会的責任",
@@ -1896,7 +2157,8 @@
           "body": "ワークショップ、レジデンシー、OEM研修からなる知識共有の場——バングラデシュの臨床医の成長と活躍を後押しします。",
           "tag": "人材"
         }
-      ]
+      ],
+      "ctaHref": "/company/about"
     },
     "stats": {
       "eyebrow": "インパクト · 2026",
@@ -1969,7 +2231,8 @@
       "seeFullLeadership": "経営陣をすべて見る",
       "viewFullTeam": "チーム全員を見る",
       "linkedin": "LinkedIn",
-      "email": "メール"
+      "email": "メール",
+      "viewFullTeamHref": "/company/team"
     },
     "latestNews": {
       "eyebrow": "最新ニュース",
@@ -1979,7 +2242,8 @@
       "readSuffix": "で読めます",
       "readMore": "続きを読む",
       "kickerFallback": "記事",
-      "empty": "記事は準備中です——最初のストーリーをまもなくここに掲載します。"
+      "empty": "記事は準備中です——最初のストーリーをまもなくここに掲載します。",
+      "visitBlogHref": "/blog"
     },
     "cta": {
       "eyebrow": "お問い合わせ",
@@ -1987,7 +2251,9 @@
       "description": "新しいICUの導入、病院の一からの建設、チームの継続教育の計画——どのようなご相談でも、専門スタッフが営業時間内2時間以内に対応いたします。",
       "requestQuote": "見積もりを依頼する",
       "scheduleCall": "通話を予約する",
-      "emailPrefix": "またはメールでのお問い合わせ"
+      "emailPrefix": "またはメールでのお問い合わせ",
+      "requestQuoteHref": "/contact",
+      "scheduleCallHref": "/contact"
     }
   },
   "footer": {
@@ -2098,11 +2364,26 @@
       }
     ],
     "legal": [
-      "利用ガイド",
-      "プライバシー",
-      "利用規約",
-      "クッキー",
-      "サイトマップ"
+      {
+        "label": "利用ガイド",
+        "href": "/guide"
+      },
+      {
+        "label": "プライバシー",
+        "href": "/privacy"
+      },
+      {
+        "label": "利用規約",
+        "href": "/terms"
+      },
+      {
+        "label": "クッキー",
+        "href": "/privacy#cookies"
+      },
+      {
+        "label": "サイトマップ",
+        "href": "/sitemap.xml"
+      }
     ],
     "headOffice": "本社：",
     "regionalOffice": "地域拠点："
@@ -2175,9 +2456,7 @@
       "frequentlyBought": "よく一緒に購入されている商品",
       "youMayLike": "こちらもおすすめ",
       "recentlyViewed": "最近見た商品",
-      "trustGenuine": "100%正規品",
       "trustWarranty": "保証付き",
-      "trustDelivery": "全国配送",
       "trustSupport": "専門スタッフのサポート",
       "quantity": "数量",
       "viewCart": "カートを見る",
@@ -2186,18 +2465,27 @@
       "categories": "カテゴリー",
       "payOffline": "オフライン決済",
       "payOfflineNote": "銀行振込または代金引換でお支払いいただけます。ご注文を確認のうえお支払いを手配しますので、オンラインでのカード決済は不要です。",
-      "deliveryNote": "バングラデシュ全土へのご注文は2〜5営業日でお届けします。",
-      "genuineNote": "メーカー保証付きの正規品です。",
       "bulletCategory": "カテゴリー",
       "bulletAvailability": "在庫状況",
-      "viewImage": "画像{n}を表示"
+      "viewImage": "画像{n}を表示",
+      "trust": [
+        {
+          "title": "全国配送",
+          "note": "バングラデシュ全土へのご注文は2〜5営業日でお届けします。"
+        },
+        {
+          "title": "100%正規品",
+          "note": "メーカー保証付きの正規品です。"
+        }
+      ]
     },
     "wishlist": {
       "add": "お気に入りに追加",
       "saved": "保存済み",
       "title": "お気に入り",
       "empty": "まだ保存した製品はありません。",
-      "browse": "機器を見る"
+      "browse": "機器を見る",
+      "browseHref": "/medtrade"
     },
     "cart": {
       "title": "カート",
@@ -2209,7 +2497,9 @@
       "continue": "買い物を続ける",
       "qty": "数量",
       "outOfStock": "在庫数を超えています",
-      "maxStock": "在庫は残り{count}点です"
+      "maxStock": "在庫は残り{count}点です",
+      "ariaLabel": "カート",
+      "ariaLabelCount": "カート、{count}点"
     },
     "checkout": {
       "title": "ご注文手続き",
@@ -2310,7 +2600,8 @@
       "title": "Spiber MedAcademy",
       "lede": "医療従事者のための認定講座と実践的トレーニング。オンラインと対面の両方でご受講いただけます。",
       "featured": "注目の講座",
-      "browseAll": "すべての講座を見る"
+      "browseAll": "すべての講座を見る",
+      "browseAllHref": "/medacademy/courses"
     },
     "catalog": {
       "title": "講座一覧",
@@ -2353,7 +2644,8 @@
       "level": "レベル",
       "overview": "概要",
       "more": "その他の講座",
-      "recentlyViewed": "最近見た講座"
+      "recentlyViewed": "最近見た講座",
+      "enrollError": "受講登録を完了できませんでした。もう一度お試しください。"
     },
     "player": {
       "markComplete": "完了にする",
@@ -2412,7 +2704,8 @@
       "start": "学習を始める",
       "completed": "完了",
       "pending": "支払い待ち",
-      "progress": "{percent}%完了"
+      "progress": "{percent}%完了",
+      "browseHref": "/medacademy/courses"
     }
   },
   "systems": {
@@ -2423,7 +2716,9 @@
       "browseAll": "すべてのソフトウェアを見る",
       "customTitle": "カスタム開発をご希望ですか？",
       "customLede": "病院向けダッシュボードからシステム連携まで、ご要望をお聞かせいただければ、私たちのチームが一緒に要件を整理します。",
-      "requestSolution": "ソリューションを依頼する"
+      "requestSolution": "ソリューションを依頼する",
+      "browseAllHref": "/digihealth/products",
+      "requestSolutionHref": "/digihealth/custom"
     },
     "catalog": {
       "title": "ソフトウェア",
@@ -2499,7 +2794,8 @@
       "download": "ダウンロード",
       "license": "ライセンス",
       "activation": "有効化中",
-      "view": "表示"
+      "view": "表示",
+      "browseHref": "/digihealth/products"
     }
   },
   "blog": {
@@ -2631,7 +2927,77 @@
       "back": "戻る",
       "sending": "送信中…",
       "sendError": "送信できませんでした。もう一度お試しください。",
-      "expiredError": "この価格はたった今、有効期限が切れました。最新の価格をご依頼ください。"
+      "expiredError": "この価格はたった今、有効期限が切れました。最新の価格をご依頼ください。",
+      "metaTitle": "ご提案",
+      "version": "v{version}"
+    },
+    "browseCatalogHref": "/medtrade",
+    "continueBrowsingHref": "/medtrade",
+    "districts": {
+      "barguna": "バルグナ",
+      "barishal": "バリシャル",
+      "bhola": "ボラ",
+      "jhalokati": "ジャロカティ",
+      "patuakhali": "パトゥアカリ",
+      "pirojpur": "ピロジプール",
+      "bandarban": "バンドルボン",
+      "brahmanbaria": "ブラフマンバリア",
+      "chandpur": "チャンドプール",
+      "chattogram": "チョットグラム",
+      "cumilla": "クミッラ",
+      "coxs-bazar": "コックスバザール",
+      "feni": "フェニ",
+      "khagrachhari": "カグラチャリ",
+      "lakshmipur": "ラクシュミプール",
+      "noakhali": "ノアカリ",
+      "rangamati": "ランガマティ",
+      "dhaka": "ダッカ",
+      "faridpur": "ファリドプル",
+      "gazipur": "ガジプール",
+      "gopalganj": "ゴパルガンジ",
+      "kishoreganj": "キショルガンジ",
+      "madaripur": "マダリプール",
+      "manikganj": "マニクガンジ",
+      "munshiganj": "ムンシガンジ",
+      "narayanganj": "ナラヤンガンジ",
+      "narsingdi": "ノルシンディ",
+      "rajbari": "ラジバリ",
+      "shariatpur": "シャリアトプール",
+      "tangail": "タンガイル",
+      "bagerhat": "バゲルハット",
+      "chuadanga": "チュアダンガ",
+      "jashore": "ジョショール",
+      "jhenaidah": "ジェナイダ",
+      "khulna": "クルナ",
+      "kushtia": "クシュティア",
+      "magura": "マグラ",
+      "meherpur": "メヘルプール",
+      "narail": "ナライル",
+      "satkhira": "シャトキラ",
+      "jamalpur": "ジャマルプール",
+      "mymensingh": "マイメンシン",
+      "netrokona": "ネトロコナ",
+      "sherpur": "シェルプール",
+      "bogura": "ボグラ",
+      "chapainawabganj": "チャパイノワブガンジ",
+      "joypurhat": "ジョイプルハット",
+      "naogaon": "ナオガオン",
+      "natore": "ナトール",
+      "pabna": "パブナ",
+      "rajshahi": "ラジシャヒ",
+      "sirajganj": "シラジガンジ",
+      "dinajpur": "ディナジプール",
+      "gaibandha": "ガイバンダ",
+      "kurigram": "クリグラム",
+      "lalmonirhat": "ラルモニルハット",
+      "nilphamari": "ニルファマリ",
+      "panchagarh": "パンチャガル",
+      "rangpur": "ロンプール",
+      "thakurgaon": "タクルガオン",
+      "habiganj": "ハビガンジ",
+      "moulvibazar": "モウルビバザール",
+      "sunamganj": "スナムガンジ",
+      "sylhet": "シレット"
     }
   },
   "marketplace": {
@@ -2732,7 +3098,8 @@
     },
     "brandStrip": {
       "title": "健康とライフスタイルのためのトップブランド",
-      "viewAll": "すべて見る"
+      "viewAll": "すべて見る",
+      "viewAllHref": "/kart/brands"
     },
     "promo": {
       "eyebrow": "期間限定オファー",
@@ -2742,17 +3109,20 @@
       "days": "日",
       "hours": "時間",
       "minutes": "分",
-      "seconds": "秒"
+      "seconds": "秒",
+      "ctaHref": "/kart/shop"
     },
     "bestSellers": {
       "eyebrow": "ベストセラー",
       "title": "健康とライフスタイルの人気商品",
-      "viewAll": "すべて見る"
+      "viewAll": "すべて見る",
+      "viewAllHref": "/kart/shop?sort=rating_desc"
     },
     "priceCheck": {
       "eyebrow": "プライスチェック",
       "title": "あなたのためのプライスチェック",
-      "viewAll": "すべて見る"
+      "viewAll": "すべて見る",
+      "viewAllHref": "/kart/shop?sort=price_asc"
     },
     "badges": {
       "sale": "セール",
@@ -2779,15 +3149,22 @@
       "savingsNote": "毎日お得なセール"
     },
     "support": {
-      "humanTitle": "24時間365日、実際のスタッフが対応",
-      "humanNote": "昼でも夜でも、ケアの専門家がサポートします。",
-      "humanCta": "サポートを見る",
-      "returnsTitle": "かんたん返品で安心",
-      "returnsNote": "100%ご満足いただけない場合、対象商品をわずらわしさなく返品できます。",
-      "returnsCta": "返品について見る",
-      "bulkTitle": "大口 / プロ / 施設向け価格",
-      "bulkNote": "大口・施設向けの特別価格をご利用いただけます。",
-      "bulkCta": "今すぐ見る"
+      "human": {
+        "title": "24時間365日、実際のスタッフが対応",
+        "note": "昼でも夜でも、ケアの専門家がサポートします。",
+        "cta": "サポートを見る",
+        "href": "/contact"
+      },
+      "returns": {
+        "title": "かんたん返品で安心",
+        "cta": "返品について見る",
+        "href": "/contact"
+      },
+      "bulk": {
+        "title": "大口 / プロ / 施設向け価格",
+        "cta": "今すぐ見る",
+        "href": "/medtrade"
+      }
     },
     "newsletter": {
       "title": "新着商品・限定セール・健康のヒントをお届けします",
@@ -2802,17 +3179,51 @@
     "shopNav": {
       "shopByCategory": "カテゴリーで探す",
       "searchPlaceholder": "商品・ブランドなどを検索…",
-      "bestSellers": "ベストセラー",
-      "brands": "ブランド",
-      "offerZone": "お得なコーナー",
       "blog": "ブログ",
-      "requestProduct": "商品リクエスト",
       "allProducts": "すべての商品",
-      "newArrivals": "新着",
-      "healthCorner": "ヘルスコーナー",
-      "becomeSeller": "出店する",
-      "support": "サポート",
-      "shopAllIn": "{name}をすべて見る"
+      "shopAllIn": "{name}をすべて見る",
+      "quickLinks": [
+        {
+          "label": "ベストセラー",
+          "href": "/kart/shop?sort=rating_desc",
+          "icon": "flame"
+        },
+        {
+          "label": "新着",
+          "href": "/kart/shop?sort=newest",
+          "icon": "sparkles"
+        },
+        {
+          "label": "お得なコーナー",
+          "href": "/kart/shop?deal=1",
+          "icon": "badge-percent"
+        },
+        {
+          "label": "ブランド",
+          "href": "/kart/brands",
+          "icon": "tag"
+        },
+        {
+          "label": "商品リクエスト",
+          "href": "/kart/request-product",
+          "icon": "package-search"
+        },
+        {
+          "label": "ヘルスコーナー",
+          "href": "/health-corner",
+          "icon": "heart-pulse"
+        },
+        {
+          "label": "出店する",
+          "href": "/become-a-seller",
+          "icon": "store"
+        },
+        {
+          "label": "サポート",
+          "href": "/contact",
+          "icon": "life-buoy"
+        }
+      ]
     },
     "heroCarousel": {
       "fallbackTitle": "健康・暮らし・生活のすべてをここに",
@@ -2826,7 +3237,8 @@
       "previous": "前のスライド",
       "next": "次のスライド",
       "choose": "スライドを選択",
-      "goTo": "スライド{n}へ移動"
+      "goTo": "スライド{n}へ移動",
+      "fallbackHref": "/kart/shop"
     }
   },
   "productRequest": {
@@ -2867,12 +3279,20 @@
     },
     "benefits": {
       "title": "出品するメリット",
-      "reachTitle": "全国にリーチ",
-      "reachNote": "信頼できる配送パートナーとともに、バングラデシュ全土のお客様に商品を届けます。",
-      "easyTitle": "かんたん管理",
-      "easyNote": "シンプルな出品者ダッシュボードで、出品・注文管理・在庫更新ができます。",
-      "payoutsTitle": "確実な入金",
-      "payoutsNote": "透明な手数料と定期的な入金で、販売ごとに収益を得られます。"
+      "items": [
+        {
+          "title": "全国にリーチ",
+          "note": "信頼できる配送パートナーとともに、バングラデシュ全土のお客様に商品を届けます。"
+        },
+        {
+          "title": "かんたん管理",
+          "note": "シンプルな出品者ダッシュボードで、出品・注文管理・在庫更新ができます。"
+        },
+        {
+          "title": "確実な入金",
+          "note": "透明な手数料と定期的な入金で、販売ごとに収益を得られます。"
+        }
+      ]
     },
     "form": {
       "title": "出品者に申し込む",
@@ -2917,7 +3337,11 @@
       "terms": "提供した情報と書類が正確であることを確認し、Spiber Kart の出品者規約・手数料体系・出金ポリシーに同意します。",
       "termsRequiredError": "続行するには出品者規約に同意してください。",
       "appliedRef": "受付番号:",
-      "appliedStatus": "状況:"
+      "appliedStatus": "状況:",
+      "statuses": {
+        "new": "新規",
+        "reviewing": "確認中"
+      }
     },
     "store": {
       "eyebrow": "出品者",
@@ -2949,26 +3373,35 @@
   "returns": {
     "title": "返品・返金ポリシー",
     "lede": "Spiber Kart でのキャンセル・返品・返金の流れをご案内します。",
-    "cancelTitle": "ご注文のキャンセル",
-    "cancelBody": "ご注文が保留中（支払い確認前）の間は、アカウントからご自身でキャンセルできます。支払いが確認され処理が始まった後は、キャンセルは返金リクエストとして当社チームが確認します。\nキャンセルされたご注文の在庫は直ちに戻り、既にお支払いがあった場合は全額返金されます。",
-    "refundTitle": "返金のリクエスト",
-    "refundBody": "お支払い済みのご注文は、お届け前であればいつでも返金をリクエストできます。お届け後は、破損・不良・注文内容と異なる商品について7日以内にリクエストできます。\nアカウントの注文ページから問題の簡単な説明を添えて送信してください。通常2営業日以内にメールで回答します。",
-    "methodTitle": "返金の方法",
-    "methodBody": "現在お支払いはオフライン（銀行振込または代金引換）のため、返金も同じ方法で行います。銀行振込は元の口座へ、現金でのお支払いはご指定の銀行口座またはモバイルバンキングへ返金します。\n当社の不備による返品の場合は送料を含む全額を返金します。承認後、着金まで3〜7営業日ほどお待ちください。",
-    "exclusionsTitle": "返品できないもの",
-    "exclusionsBody": "安全と衛生上の理由から、開封済みの消耗品や使い捨て医療用品（注射器、手袋、ドレッシング材など）、商品ページで返品不可と明記された商品は、破損・不良の場合を除き返品できません。",
-    "contactTitle": "ご不明な点は",
-    "contactBody": "info@spibermed.com まで、またはお電話 +880 1346 092798（月〜土 09:00〜18:00）でご注文番号を添えてお問い合わせください。",
     "ordersHint": "キャンセルまたは返金をリクエストしますか？",
-    "ordersLink": "注文履歴へ"
+    "ordersLink": "注文履歴へ",
+    "sections": [
+      {
+        "title": "ご注文のキャンセル",
+        "body": "ご注文が保留中（支払い確認前）の間は、アカウントからご自身でキャンセルできます。支払いが確認され処理が始まった後は、キャンセルは返金リクエストとして当社チームが確認します。\nキャンセルされたご注文の在庫は直ちに戻り、既にお支払いがあった場合は全額返金されます。"
+      },
+      {
+        "title": "返金のリクエスト",
+        "body": "お支払い済みのご注文は、お届け前であればいつでも返金をリクエストできます。お届け後は、破損・不良・注文内容と異なる商品について7日以内にリクエストできます。\nアカウントの注文ページから問題の簡単な説明を添えて送信してください。通常2営業日以内にメールで回答します。"
+      },
+      {
+        "title": "返金の方法",
+        "body": "現在お支払いはオフライン（銀行振込または代金引換）のため、返金も同じ方法で行います。銀行振込は元の口座へ、現金でのお支払いはご指定の銀行口座またはモバイルバンキングへ返金します。\n当社の不備による返品の場合は送料を含む全額を返金します。承認後、着金まで3〜7営業日ほどお待ちください。"
+      },
+      {
+        "title": "返品できないもの",
+        "body": "安全と衛生上の理由から、開封済みの消耗品や使い捨て医療用品（注射器、手袋、ドレッシング材など）、商品ページで返品不可と明記された商品は、破損・不良の場合を除き返品できません。"
+      },
+      {
+        "title": "ご不明な点は",
+        "body": "info@spibermed.com まで、またはお電話 +880 1346 092798（月〜土 09:00〜18:00）でご注文番号を添えてお問い合わせください。"
+      }
+    ]
   },
   "credit": {
     "title": "病院・クリニック向けクレジット枠",
     "lede": "必要な機器・消耗品を今すぐご注文いただき、お支払いは取り決めた条件で後日精算できます。登録済みの病院・クリニック・検査センター・販売代理店様がご利用いただけます。",
     "howTitle": "ご利用の流れ",
-    "step1": "営業許可証と法人情報を添えてお申し込みください。",
-    "step2": "担当チームが書類を確認します（通常、数営業日）。",
-    "step3": "承認後は、ご購入手続きで「クレジット口座」を選択し、取り決めた期日までにお支払いください。",
     "loginPrompt": "クレジット枠のお申し込みにはサインインが必要です。",
     "signIn": "サインイン",
     "pendingTitle": "お申し込みを審査中です",
@@ -3025,7 +3458,13 @@
       "bin_certificate": "BIN証明書",
       "bank_statement": "銀行取引明細",
       "national_id": "身分証明書"
-    }
+    },
+    "shopMedtradeHref": "/medtrade",
+    "steps": [
+      "営業許可証と法人情報を添えてお申し込みください。",
+      "担当チームが書類を確認します（通常、数営業日）。",
+      "承認後は、ご購入手続きで「クレジット口座」を選択し、取り決めた期日までにお支払いください。"
+    ]
   },
   "invoice": {
     "title": "請求書",
@@ -3101,7 +3540,8 @@
       "outdatedNoteQuote": "リンク送付後にお見積もりが変更されました。最新のお見積もりメールのリンクをご利用いただくか、お問い合わせください。",
       "issueNoteQuote": "このお見積もりに適用できないお支払いが届きました。返金いたしますので、お手続きは不要です。",
       "metaTitle": "オンライン決済"
-    }
+    },
+    "phonePlaceholder": "01XXXXXXXXX"
   },
   "account": {
     "title": "マイアカウント",
@@ -3114,7 +3554,8 @@
       "title": "Medtrade クレジット",
       "active": "有効です。Medtrade のレジで掛け払い（Net {days}）をご利用いただけます。",
       "onHold": "クレジット枠は現在保留中です。お問い合わせください。代金引換は引き続きご利用いただけます。",
-      "pitch": "今すぐ機器を購入し、合意した条件でお支払いいただけます。<link>クレジット枠を申し込む</link>。"
+      "pitch": "今すぐ機器を購入し、合意した条件でお支払いいただけます。<link>クレジット枠を申し込む</link>。",
+      "pitchHref": "/medtrade/credit-facility"
     },
     "linksTitle": "あなたのアカウント",
     "links": {
@@ -3129,7 +3570,8 @@
       "title": "最近のご注文",
       "empty": "まだご注文はありません。",
       "shop": "Spiber Kart で買い物する",
-      "viewAll": "すべてのご注文を見る →"
+      "viewAll": "すべてのご注文を見る →",
+      "shopHref": "/kart"
     },
     "orderStatus": {
       "pending": "保留中",
@@ -3148,7 +3590,8 @@
       "emptyCta": "マーケットプレイスで買い物する",
       "number": "注文番号",
       "date": "日付",
-      "total": "合計"
+      "total": "合計",
+      "emptyCtaHref": "/kart"
     },
     "order": {
       "placed": "ご注文日時 {date}",
@@ -3189,7 +3632,8 @@
       "submitRefund": "返金申請を送信",
       "neverMind": "やめる",
       "requestRefund": "返金を申請する",
-      "windowClosed": "このご注文の返金申請期間は終了しました。<policy>返品・返金ポリシー</policy>をご確認いただくか、問題がある場合はサポートまでお問い合わせください。"
+      "windowClosed": "このご注文の返金申請期間は終了しました。<policy>返品・返金ポリシー</policy>をご確認いただくか、問題がある場合はサポートまでお問い合わせください。",
+      "policyHref": "/kart/returns"
     },
     "password": {
       "tooShort": "新しいパスワードは8文字以上にしてください。",
@@ -3223,5 +3667,419 @@
       "save": "プロフィールを保存",
       "saved": "保存しました。"
     }
+  },
+  "guide": {
+    "updated": "Last checked against the live site on 4 November 2026.",
+    "sections": [
+      {
+        "id": "overview",
+        "title": "What is where",
+        "lede": "Spiber Med is one company with several parts. Knowing which part you need saves the most time.",
+        "blocks": [
+          {
+            "kind": "definition",
+            "title": "Spiber Medtrade",
+            "body": "Medical equipment and consumables for hospitals, clinics and labs. Items with a price and stock can be bought straight away. The rest are priced on request, so you add them to your cart and ask for a proposal."
+          },
+          {
+            "kind": "definition",
+            "title": "Spiber Kart",
+            "body": "The everyday shop: health devices, wellness products, technology and home goods. Everything here has a price and can be bought immediately."
+          },
+          {
+            "kind": "definition",
+            "title": "Spiber MedAcademy",
+            "body": "Training courses for clinical and technical staff, taken online at your own pace."
+          },
+          {
+            "kind": "definition",
+            "title": "Spiber Digihealth",
+            "body": "Software for clinics and hospitals, either ready to buy or built to order."
+          },
+          {
+            "kind": "definition",
+            "title": "Spiber Tourism",
+            "body": "Treatment abroad: finding a hospital or specialist, getting a cost estimate, and arranging the travel around it."
+          },
+          {
+            "kind": "definition",
+            "title": "Health Corner",
+            "body": "Health information and guidance. This section is still being built."
+          },
+          {
+            "kind": "figure",
+            "slug": "home",
+            "caption": "The home page. The search box in the hero looks across every division at once, and the menus in the header lead to each one."
+          },
+          {
+            "kind": "text",
+            "body": "The site is available in English, Bangla and Japanese. Use the flag control in the header to switch. Product names and descriptions appear in your chosen language where a translation exists, and fall back to English where it does not."
+          }
+        ]
+      },
+      {
+        "id": "finding",
+        "title": "Finding a product",
+        "lede": "There are three ways in, and they suit different situations.",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              "Search from the home page when you know roughly what you want. Results are grouped by division as you type, so you can see at a glance whether something is equipment, a course or software.",
+              "Use the header menus when you would rather browse. Products and Solutions covers Medtrade and Digihealth, and Services covers Tourism and Health Corner.",
+              "Use the filters on a catalogue page when you are narrowing down. Every filter you choose is added to the web address, so you can bookmark a filtered view or send it to a colleague and they will see exactly the same list."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "medtrade-filters",
+            "caption": "Filtering the Medtrade catalogue. The list updates as you choose, without reloading the page."
+          }
+        ]
+      },
+      {
+        "id": "medtrade-prices",
+        "title": "How Medtrade prices work",
+        "lede": "Medical equipment is not priced like everyday goods. You will see one of three things, and each means something different.",
+        "blocks": [
+          {
+            "kind": "definition",
+            "title": "Price on request",
+            "body": "No price is published. The price of these items changes with the market, so the team confirms it per order. You still add them to your cart, then request a proposal for them there."
+          },
+          {
+            "kind": "definition",
+            "title": "A single price",
+            "body": "A fixed price you can buy at straight away."
+          },
+          {
+            "kind": "definition",
+            "title": "A price range, for example ৳420 to ৳500",
+            "body": "The item has a published price and a negotiable floor. The higher figure is the list price you pay at checkout. The lower figure is as far as Spiber Med will discuss coming down for the right order. To have that conversation, choose Request a proposal instead rather than buying."
+          },
+          {
+            "kind": "figure",
+            "slug": "medtrade-price-range",
+            "caption": "A negotiable price. Buying now bills the higher figure. Requesting a proposal instead lets the team price it, where the lower figure is the floor."
+          },
+          {
+            "kind": "callout",
+            "tone": "note",
+            "title": "Buying never applies the lower price automatically",
+            "body": "Checkout always charges the list price. The floor only applies to a price agreed through a proposal, so a discount is always something a person has confirmed."
+          }
+        ]
+      },
+      {
+        "id": "quotation",
+        "title": "Requesting a proposal",
+        "lede": "A proposal is how you buy anything without a fixed price or stock. You can request one without an account.",
+        "blocks": [
+          {
+            "kind": "steps",
+            "steps": [
+              "On a Medtrade product with no price or stock, choose Add to cart. On one you could buy, choose Request a proposal instead.",
+              "Keep browsing and add anything else you need. Your cart keeps what needs a proposal apart from what you can pay for now.",
+              "Open your cart, set the quantity for each line and choose Request proposal.",
+              "Fill in who the proposal is for: the hospital or organisation, a contact person, phone, email, delivery address and district.",
+              "Submit the request. You will be given a reference beginning SPM-RFQ, and a copy is emailed to you.",
+              "The team emails your proposal with today's prices. If they are right, press Accept on the page it links to; if not, ask for changes there. Prices are valid until the date on the proposal.",
+              "Once you accept, the team sends your invoice and, if you would like to pay online, a payment link."
+            ]
+          },
+          {
+            "kind": "text",
+            "body": "If you were signed in when you asked, your request and a link to its proposal appear under My proposal requests in your account. If you asked as a guest, keep the email: its link is your way back to the proposal."
+          }
+        ]
+      },
+      {
+        "id": "buying-medtrade",
+        "title": "Buying from Medtrade",
+        "lede": "Items that carry a price can be bought directly. Tax works differently here than on Spiber Kart.",
+        "blocks": [
+          {
+            "kind": "steps",
+            "steps": [
+              "Add the item to the cart and open the cart to check quantities. Medtrade and Spiber Kart keep separate carts, so equipment and everyday goods never mix in one order.",
+              "Go to checkout and fill in the delivery address.",
+              "Choose how to pay. Cash on delivery is available to everyone. Paying on account terms is available once you have an approved credit account.",
+              "Place the order. You will get a reference beginning SPM, a confirmation on screen and an email."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "medtrade-checkout",
+            "caption": "Medtrade checkout. VAT is added as its own line on the goods total, and shipping is shown separately."
+          },
+          {
+            "kind": "definition",
+            "title": "VAT",
+            "body": "Charged by Spiber Med and added to your total. It is calculated on the goods only, not on the shipping fee."
+          },
+          {
+            "kind": "definition",
+            "title": "AIT (advance income tax)",
+            "body": "Shown on the invoice for your records. It is not added to what you pay. Where the law requires it, you deduct it at source when you settle the invoice."
+          },
+          {
+            "kind": "figure",
+            "slug": "medtrade-invoice",
+            "caption": "Every order has a printable invoice with the itemised goods, the VAT line, the payment terms and the AIT note. Use your browser's print dialog to save it as a PDF."
+          }
+        ]
+      },
+      {
+        "id": "credit",
+        "title": "Buying on account terms",
+        "lede": "Registered institutions can order now and settle the invoice later.",
+        "blocks": [
+          {
+            "kind": "steps",
+            "steps": [
+              "Open Credit facility from the Medtrade menu and apply. You will need your trade licence and your organisation's details.",
+              "Spiber Med verifies the documents, usually within a few working days.",
+              "Once approved, Credit account appears as a payment choice at Medtrade checkout, with your agreed terms shown beside it."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "medtrade-credit",
+            "caption": "The credit facility page. Open to registered hospitals, clinics, diagnostic centres and distributors."
+          },
+          {
+            "kind": "callout",
+            "tone": "note",
+            "body": "Until an account is approved, cash on delivery is the payment option at Medtrade checkout. The link to apply sits directly under the payment choices."
+          }
+        ]
+      },
+      {
+        "id": "kart",
+        "title": "Shopping on Spiber Kart",
+        "lede": "Everything on Kart has a price and can be bought immediately.",
+        "blocks": [
+          {
+            "kind": "figure",
+            "slug": "kart-home",
+            "caption": "Spiber Kart. The bar under the header is the shop menu: best sellers, new arrivals, the offer zone, brands and more."
+          },
+          {
+            "kind": "list",
+            "items": [
+              "The shop page filters by category, brand, price, rating, availability and whether something is on sale. Filters apply without reloading, and you can switch between a grid and a list.",
+              "A price with an older figure struck through beside it is a genuine reduction, and the badge shows the saving as a percentage.",
+              "Some products have options such as size or colour. Each combination has its own price and its own stock, so choose the option before adding to the cart.",
+              "Every product says who sells it. House stock is sold by Spiber Kart; anything else names the seller and links to their shopfront."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "kart-product",
+            "caption": "A discounted product. The struck-through figure is the previous price and the badge shows the saving."
+          },
+          {
+            "kind": "steps",
+            "steps": [
+              "Add what you want to the cart and open the cart to adjust quantities.",
+              "At checkout, fill in the delivery address and apply a discount code if you have one.",
+              "Place the order. The reference and the full details appear under Orders in your account."
+            ]
+          },
+          {
+            "kind": "callout",
+            "tone": "note",
+            "title": "Cannot find something?",
+            "body": "Use Request a product from the shop menu. Describe what you need and the sourcing team will look for it and come back to you."
+          }
+        ]
+      },
+      {
+        "id": "returns",
+        "title": "Changing or returning an order",
+        "lede": "What you can do yourself depends on how far the order has progressed.",
+        "blocks": [
+          {
+            "kind": "definition",
+            "title": "Not yet paid",
+            "body": "You can cancel the order yourself from the order page in your account. Stock goes straight back."
+          },
+          {
+            "kind": "definition",
+            "title": "Paid, or already delivered",
+            "body": "Ask for a refund from the same page. The request goes to the team, who settle it and confirm. Delivered orders can be returned within the window set out in the returns policy."
+          },
+          {
+            "kind": "figure",
+            "slug": "account-order-detail",
+            "caption": "An order in your account. The action offered here changes with the order's status."
+          },
+          {
+            "kind": "text",
+            "body": "The full returns and refund policy is linked from checkout, from every order and from the footer."
+          }
+        ]
+      },
+      {
+        "id": "academy",
+        "title": "Taking a course",
+        "lede": "Courses are taken online, at your own pace.",
+        "blocks": [
+          {
+            "kind": "steps",
+            "steps": [
+              "Browse the catalogue and open a course to see what it covers and how long it takes.",
+              "Sign in, then enrol. Free courses open immediately. Paid courses are confirmed once payment is arranged, and the lessons unlock then.",
+              "Work through the lessons. Your progress is saved as you go, so you can stop and come back.",
+              "Finish every lesson to receive a certificate, which you can view and print from your account."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "academy-course-detail",
+            "caption": "A course page: what it covers, the price, and the button to enrol."
+          }
+        ]
+      },
+      {
+        "id": "digihealth",
+        "title": "Software for your clinic",
+        "lede": "Ready-made software, or something built for you.",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              "Products with a price can be bought outright. You need an account, because access is tied to it.",
+              "Products marked for quote are not sold directly. Ask for access and the team will come back with pricing.",
+              "After buying, downloads and any licence key appear under Software in your account.",
+              "For something that does not exist yet, use the custom solutions page to describe what you need."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "digihealth-product",
+            "caption": "A software product page. How it is delivered is stated up front: a download, a licence key, or activation on an external system."
+          }
+        ]
+      },
+      {
+        "id": "tourism",
+        "title": "Arranging treatment abroad",
+        "lede": "From finding a hospital to landing back home, handled as one case.",
+        "blocks": [
+          {
+            "kind": "steps",
+            "steps": [
+              "Browse destinations, hospitals, specialists or treatment packages. Package pages quote a cost in taka with the foreign estimate labelled beside it.",
+              "Choose Get treatment cost or Request a consultation. If you came from a package or hospital page, the form remembers it.",
+              "Fill in the patient details and describe the condition.",
+              "If you want to attach a medical report, tick the consent box first. The file picker stays locked until you do, so nothing medical is ever sent by accident.",
+              "Submit. You will get a reference beginning SPM-CASE."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "tourism-consultation-form",
+            "caption": "The consultation request. Consent comes before any medical report can be attached, and the wording says exactly who will be able to read it."
+          },
+          {
+            "kind": "callout",
+            "tone": "note",
+            "title": "Who can see your reports",
+            "body": "Uploaded reports are stored privately and are readable only by the case manager assigned to you and authorised staff. Every time a report is opened it is logged. Reports are never shown in a public link, and the case tracker only ever tells you how many documents are attached, never their names."
+          },
+          {
+            "kind": "text",
+            "body": "Track a case at any time from Case lookup using the reference and the email you used. You will see the current status and the travel checklist. If you were signed in when you submitted, the case is also listed under Cases in your account. Flights, hotels, visa help and airport transfers are requested from the travel pages; each is arranged by a person rather than booked instantly."
+          },
+          {
+            "kind": "figure",
+            "slug": "tourism-case-lookup",
+            "caption": "Tracking a case. The reference alone is not enough: the email must match, or the lookup is refused."
+          }
+        ]
+      },
+      {
+        "id": "account",
+        "title": "Your account",
+        "lede": "One account covers every division.",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              "Orders: everything you have bought from either storefront, with the invoice and the actions available at each stage.",
+              "My proposal requests: what you have asked for, and a link to each proposal.",
+              "Cases: medical tourism cases and their progress.",
+              "Courses: what you are enrolled on and your certificates.",
+              "Software: downloads and licence keys.",
+              "Wishlist: products you have saved for later.",
+              "Profile: your name, phone number and default delivery address, which pre-fills checkout. You can also change your password here."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "account-orders",
+            "caption": "Your orders across both storefronts, newest first."
+          },
+          {
+            "kind": "callout",
+            "tone": "note",
+            "body": "Changing your password signs you out on every other device but keeps you signed in here."
+          }
+        ]
+      },
+      {
+        "id": "selling",
+        "title": "Selling on Spiber Kart",
+        "lede": "Spiber Kart takes third-party sellers. Applications are checked before anything goes live.",
+        "blocks": [
+          {
+            "kind": "steps",
+            "steps": [
+              "Sign in, then open Become a seller. The application is tied to your account.",
+              "Give your business details and upload your documents. A trade licence is required; a national ID is asked for as well.",
+              "Accept the seller terms and submit. You will get a reference beginning SPM-SEL.",
+              "Spiber Med reviews the documents and emails you the decision.",
+              "Once approved, your seller portal opens. List products, watch orders that include your items, and see what you have earned after the platform fee."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "seller-dashboard",
+            "caption": "The seller portal: earnings, orders and how your listings are doing."
+          },
+          {
+            "kind": "callout",
+            "tone": "note",
+            "title": "How listing changes are reviewed",
+            "body": "Price and stock changes take effect immediately. Changes to a listing's name, description, images or category go to Spiber Med for review, and the version customers already see stays up until the change is approved. So editing a live listing never takes it off sale."
+          }
+        ]
+      },
+      {
+        "id": "help",
+        "title": "Getting help",
+        "lede": "Three ways to reach a person, and one that answers straight away.",
+        "blocks": [
+          {
+            "kind": "list",
+            "items": [
+              "The chat assistant, bottom right on every page. It answers questions about products, orders and services in English, Bangla and Japanese, can look up an order or a case from its reference, and will hand you to a person when you ask.",
+              "The contact form, for anything that needs a written reply. Choose the enquiry type so it reaches the right team.",
+              "Phone and email, in the bar at the top of every page."
+            ]
+          },
+          {
+            "kind": "figure",
+            "slug": "chat-assistant",
+            "caption": "The chat assistant. Ask in whichever language you prefer."
+          },
+          {
+            "kind": "text",
+            "body": "When you get in touch about something specific, quote its reference. Orders begin SPM, proposal requests SPM-RFQ, medical cases SPM-CASE and seller applications SPM-SEL. It is the fastest way for anyone to find your record."
+          }
+        ]
+      }
+    ]
   }
 }

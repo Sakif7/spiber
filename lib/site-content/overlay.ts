@@ -1,7 +1,12 @@
 import { connectToDatabase, isDbConfigured } from "@/lib/db/connect";
-import { SiteContent } from "@/lib/models/siteContent";
+import { SiteContent, SiteContentDraft } from "@/lib/models/siteContent";
 import { logger } from "@/lib/log";
-import { applyRows, type SiteContentRow, type SiteMessages } from "./apply";
+import {
+  applyRows,
+  withDrafts,
+  type SiteContentRow,
+  type SiteMessages,
+} from "./apply";
 import { markMessages } from "./stega";
 
 /**
@@ -14,12 +19,19 @@ type Cache = {
   at: number;
   rows: SiteContentRow[];
   merged: Record<string, SiteMessages>;
+};
+
+/** The same, with drafts laid over: only the editor's preview ever reads this. */
+type PreviewCache = {
+  at: number;
+  rows: SiteContentRow[];
   marked: Record<string, SiteMessages>;
 };
 
 declare global {
   var __siteContent: Cache | undefined;
   var __siteContentLoad: Promise<Cache> | undefined;
+  var __sitePreview: PreviewCache | undefined;
 }
 
 /** Whether a load started before the latest write, and so must not be kept. */
@@ -45,7 +57,7 @@ async function load(lastGood: SiteContentRow[]): Promise<Cache> {
       logger.warn("site content: read failed", e);
     }
   }
-  const cache: Cache = { at: Date.now(), rows, merged: {}, marked: {} };
+  const cache: Cache = { at: Date.now(), rows, merged: {} };
   if (startedAt === generation()) globalThis.__siteContent = cache;
   return cache;
 }
@@ -70,16 +82,61 @@ export function invalidateSiteContent(): void {
   g.__siteContentGen = generation() + 1;
   globalThis.__siteContent = undefined;
   globalThis.__siteContentLoad = undefined;
+  invalidateSitePreview();
 }
 
-/** One locale's catalogue with the edits applied, marked in edit mode. */
+function previewGeneration(): number {
+  return (globalThis as { __sitePreviewGen?: number }).__sitePreviewGen ?? 0;
+}
+
+/** Called after every draft write: visitors' copy is untouched by these. */
+export function invalidateSitePreview(): void {
+  const g = globalThis as { __sitePreviewGen?: number };
+  g.__sitePreviewGen = previewGeneration() + 1;
+  globalThis.__sitePreview = undefined;
+}
+
+const PREVIEW_TTL_MS = 5_000;
+
+async function preview(): Promise<PreviewCache> {
+  const cache = globalThis.__sitePreview;
+  if (cache && Date.now() - cache.at < PREVIEW_TTL_MS) return cache;
+  const startedAt = previewGeneration();
+  const published = (await current()).rows;
+  await connectToDatabase();
+  const drafts = await SiteContentDraft.find({}, { key: 1, kind: 1, value: 1 })
+    .lean<SiteContentRow[]>()
+    .exec();
+  const next: PreviewCache = {
+    at: Date.now(),
+    rows: withDrafts(published, drafts),
+    marked: {},
+  };
+  if (startedAt === previewGeneration()) globalThis.__sitePreview = next;
+  return next;
+}
+
+/**
+ * One locale's catalogue with the edits applied. A visitor gets the published
+ * ones; the editor's preview gets its drafts too, and every text marked with
+ * where it came from.
+ */
 export async function siteMessages(
   locale: string,
   base: Record<string, unknown>,
   editing: boolean,
 ): Promise<SiteMessages> {
+  if (editing) {
+    const cache = await preview();
+    return (cache.marked[locale] ??= markMessages(
+      applyRows(base, cache.rows, locale),
+    ));
+  }
   const cache = await current();
-  const merged = (cache.merged[locale] ??= applyRows(base, cache.rows, locale));
-  if (!editing) return merged;
-  return (cache.marked[locale] ??= markMessages(merged));
+  return (cache.merged[locale] ??= applyRows(base, cache.rows, locale));
+}
+
+/** The rows behind a render, for what is read on the server only. */
+export async function siteRows(editing: boolean): Promise<SiteContentRow[]> {
+  return editing ? (await preview()).rows : (await current()).rows;
 }

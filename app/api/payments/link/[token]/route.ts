@@ -4,6 +4,7 @@ import { isCrossSiteMutation } from "@/lib/http/same-origin";
 import { rateLimit, clientIp } from "@/lib/auth/rate-limit";
 import { payLinkStartSchema } from "@/lib/schemas/payment";
 import { startLinkPayment } from "@/lib/services/payment-link.service";
+import { canEditSite } from "@/lib/site-content/edit-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,8 @@ export async function POST(
   if (!rateLimit(`pay-link:${clientIp(req)}`, 10, 60_000).ok) {
     return fail({ code: "rate_limited" }, 429);
   }
+  // A super admin previewing the website is not the one paying.
+  if (await canEditSite()) return fail({ code: "preview_only" }, 409);
   const parsed = await parseJson(req, payLinkStartSchema);
   if (!parsed.success) {
     return fail({ code: "invalid_input", details: parsed.issues }, 400);

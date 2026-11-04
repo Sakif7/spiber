@@ -450,7 +450,7 @@ export function ContactForm() {
         {/* Honeypot — visually hidden, off the a11y tree, not tab-reachable. */}
         <div aria-hidden="true" className="contact-hp">
           <label htmlFor={`${uid}-website`}>
-            Leave this field empty
+            {t("honeypotLabel")}
             <input
               id={`${uid}-website`}
               type="text"

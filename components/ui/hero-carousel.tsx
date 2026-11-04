@@ -16,10 +16,13 @@ export function HeroCarousel({
   images,
   alt = "",
   intervalMs = 5000,
+  slots,
 }: {
   images: string[];
   alt?: string;
   intervalMs?: number;
+  /** The photo slot each image came from, so the website editor can tell which. */
+  slots?: string[];
 }) {
   const t = useTranslations("common");
   const reduce = useReducedMotion() ?? false;
@@ -40,6 +43,7 @@ export function HeroCarousel({
         {images.map((src, i) => (
           <Image
             key={`${i}-${src}`}
+            data-site-slot={slots?.[i]}
             src={src}
             alt={i === 0 ? alt : ""}
             fill

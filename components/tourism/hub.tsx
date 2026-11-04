@@ -18,6 +18,7 @@ import { heroPosition } from "@/lib/hero-images";
 import { phoneHref } from "@/lib/site-content/company";
 import type { SiteImageSlot } from "@/lib/site-content/images";
 import { getCompany, getSiteImage } from "@/lib/site-content/site-data";
+import { stripMarks } from "@/lib/site-content/marks";
 import {
   Globe,
   Building2,
@@ -80,6 +81,7 @@ export async function TourismHero() {
       }}
     >
       <Image
+        data-site-slot="tourism.hero"
         src={img}
         alt={hub("title")}
         fill
@@ -160,14 +162,11 @@ export async function TourismHero() {
                 marginTop: 4,
               }}
             >
-              <Link href="/tourism/packages" style={solidBtn(ORANGE)}>
+              <Link href={t("getCostHref")} style={solidBtn(ORANGE)}>
                 {t("getCost")}
                 <ArrowRight size={16} aria-hidden />
               </Link>
-              <Link
-                href="/tourism/request-consultation"
-                style={outlineBtnOnDark}
-              >
+              <Link href={t("hub.startCaseHref")} style={outlineBtnOnDark}>
                 {t("hub.startCase")}
               </Link>
             </div>
@@ -261,15 +260,17 @@ export async function FeaturedDestinations() {
     DEST_FALLBACK.map((slot) => getSiteImage(slot)),
   );
 
-  const items: DestinationItem[] = docs.map((d, i) => ({
-    id: String(d._id),
-    href: `/tourism/destination/${d.slug}`,
-    title: localize(d.name, locale),
-    image:
-      typeof d.heroImage === "string" && d.heroImage
-        ? d.heroImage
-        : fallbacks[i % fallbacks.length],
-  }));
+  const items: DestinationItem[] = docs.map((d, i) => {
+    const own = typeof d.heroImage === "string" && d.heroImage;
+    const fallback = i % fallbacks.length;
+    return {
+      id: String(d._id),
+      href: `/tourism/destination/${d.slug}`,
+      title: localize(d.name, locale),
+      image: own || fallbacks[fallback],
+      slot: own ? undefined : DEST_FALLBACK[fallback],
+    };
+  });
 
   return (
     <Section
@@ -349,8 +350,8 @@ export async function CareManagerCard() {
     >
       <Eyebrow>{t("eyebrow")}</Eyebrow>
       <div style={{ display: "flex", gap: "var(--s-4)", alignItems: "center" }}>
-        <span style={avatar(56)} aria-hidden>
-          {initialsOf(t("name"))}
+        <span style={avatar(56)} aria-hidden data-site-text={t("name")}>
+          {initialsOf(stripMarks(t("name")))}
         </span>
         <div style={{ display: "grid", gap: 2 }}>
           <strong style={{ color: "var(--color-text-strong)" }}>
@@ -496,6 +497,7 @@ export async function PatientStories() {
     name: x.name,
     designation: x.role,
     src: x.imageSrc || fallbackPhoto,
+    slot: x.imageSrc ? undefined : "tourism.story",
   }));
 
   return (

@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { PageHeader } from "@/components/ui";
 import { CompanyTabs } from "@/components/layout/section-tabs";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { namespaceMetadata } from "@/lib/seo/metadata";
 import { getSiteImage } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
@@ -39,30 +40,33 @@ export default async function CorporatePhilosophyPage({
   const heroImage = await getSiteImage("philosophy.hero");
 
   return (
-    <>
+    <PageSections page="company/corporate-philosophy">
       <PageHeader
+        key="header"
         title={hero("title")}
         description={hero("description")}
         image={heroImage}
         imageAlt={hero("title")}
+        imageSlot="philosophy.hero"
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: nav("company") },
           { label: hero("breadcrumb") },
         ]}
       />
-      <CompanyTabs />
-      <PhilosophyIntro />
-      <PhilosophyPillars />
-      <PhilosophyValues />
+      <CompanyTabs key="tabs" />
+      <PhilosophyIntro key="intro" />
+      <PhilosophyPillars key="pillars" />
+      <PhilosophyValues key="values" />
       <CompanyCta
+        key="cta"
         title={cta("title")}
         description={cta("description")}
-        primaryHref="/contact"
+        primaryHref={cta("primaryHref")}
         primaryLabel={cta("primary")}
-        secondaryHref="/company/vision-2040"
+        secondaryHref={cta("secondaryHref")}
         secondaryLabel={cta("secondary")}
       />
-    </>
+    </PageSections>
   );
 }

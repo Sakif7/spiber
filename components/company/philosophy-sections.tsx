@@ -80,6 +80,7 @@ export function PhilosophyIntro() {
               }}
             >
               <Image
+                data-site-slot="philosophy.intro"
                 src={photo}
                 alt={t("imageAlt")}
                 fill
@@ -241,6 +242,7 @@ export function PhilosophyValues() {
               }}
             >
               <Image
+                data-site-slot="philosophy.values"
                 src={photo}
                 alt={t("title")}
                 fill

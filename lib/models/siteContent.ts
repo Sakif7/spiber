@@ -36,9 +36,43 @@ export const SiteContent: Model<ISiteContent> =
   mongoose.model<ISiteContent>("SiteContent", siteContentSchema);
 
 /**
+ * A change made in the website editor that visitors do not see yet. Laid over the
+ * published rows for the editor's preview only; Publish moves each one to
+ * `site_content`. `value` null means "back to the original".
+ */
+export interface ISiteContentDraft {
+  key: string;
+  kind: SiteContentKind;
+  /** Where it is on the site, in words. */
+  where: string;
+  value: unknown;
+  updatedBy?: Types.ObjectId | string | null;
+  actorEmail?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const siteContentDraftSchema = new Schema<ISiteContentDraft>(
+  {
+    key: { type: String, required: true, unique: true },
+    kind: { type: String, required: true },
+    where: { type: String, default: "" },
+    value: { type: Schema.Types.Mixed, default: null },
+    updatedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    actorEmail: { type: String, default: null },
+  },
+  { collection: "site_content_drafts", timestamps: true, minimize: false },
+);
+
+export const SiteContentDraft: Model<ISiteContentDraft> =
+  (mongoose.models.SiteContentDraft as Model<ISiteContentDraft>) ??
+  mongoose.model<ISiteContentDraft>("SiteContentDraft", siteContentDraftSchema);
+
+/**
  * Every change, kept so any of them can be undone. Append-only: restoring an
  * older value is itself a new change. `before` null means the key was showing
- * the original; `after` null means it went back to it.
+ * the original; `after` null means it went back to it. Changes published together
+ * share a `publishId`; rows from before drafts have none.
  */
 export interface ISiteContentRevision {
   key: string;
@@ -47,6 +81,7 @@ export interface ISiteContentRevision {
   where: string;
   before: unknown;
   after: unknown;
+  publishId?: string | null;
   actorId?: Types.ObjectId | string | null;
   actorEmail?: string | null;
   createdAt: Date;
@@ -60,6 +95,7 @@ const siteContentRevisionSchema = new Schema<ISiteContentRevision>(
     where: { type: String, default: "" },
     before: { type: Schema.Types.Mixed, default: null },
     after: { type: Schema.Types.Mixed, default: null },
+    publishId: { type: String, default: null },
     actorId: { type: Schema.Types.ObjectId, ref: "User", default: null },
     actorEmail: { type: String, default: null },
   },
@@ -68,6 +104,7 @@ const siteContentRevisionSchema = new Schema<ISiteContentRevision>(
 
 siteContentRevisionSchema.index({ createdAt: -1 });
 siteContentRevisionSchema.index({ key: 1, createdAt: -1 });
+siteContentRevisionSchema.index({ publishId: 1 });
 
 export const SiteContentRevision: Model<ISiteContentRevision> =
   (mongoose.models.SiteContentRevision as Model<ISiteContentRevision>) ??

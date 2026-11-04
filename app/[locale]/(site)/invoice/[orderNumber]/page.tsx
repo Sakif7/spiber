@@ -9,6 +9,7 @@ import {
   findOrderForGuest,
 } from "@/lib/repositories/orders.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
+import { canEditSite } from "@/lib/site-content/edit-mode";
 import { asLocale } from "@/lib/i18n/intl-locale";
 import type { IOrder } from "@/lib/models/order";
 
@@ -21,7 +22,8 @@ export const metadata = { robots: { index: false, follow: false } };
  * Access is either ownership (signed in as the buyer) or the same
  * number + email pair the guest order lookup already uses — the order number is
  * unguessable and the email must match. Anything else 404s, so this can't be
- * used to probe whether an order exists.
+ * used to probe whether an order exists. The one exception is the website
+ * editor's preview: a super admin, who can read any order in the admin anyway.
  */
 export default async function CustomerInvoicePage({
   params,
@@ -43,7 +45,10 @@ export default async function CustomerInvoicePage({
   let plain: IOrder | null = null;
   if (session) {
     const owned = await getOrderByNumber(orderNumber).catch(() => null);
-    if (owned && String(owned.userId ?? "") === session.sub) {
+    if (
+      owned &&
+      (String(owned.userId ?? "") === session.sub || (await canEditSite()))
+    ) {
       plain = owned.toObject();
     }
   }

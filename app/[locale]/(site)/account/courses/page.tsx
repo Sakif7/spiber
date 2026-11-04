@@ -89,7 +89,7 @@ export default async function MyCoursesPage({
             >
               <p style={{ color: "var(--color-text-muted)" }}>{t("empty")}</p>
               <CtaButton
-                href="/medacademy/courses"
+                href={t("browseHref")}
                 style={{ background: "var(--color-secondary)" }}
               >
                 {t("browse")}

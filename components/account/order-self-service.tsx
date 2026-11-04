@@ -92,7 +92,7 @@ export function OrderSelfService({
 
   const policy = (chunks: React.ReactNode) => (
     <Link
-      href="/kart/returns"
+      href={t("policyHref")}
       style={{ color: "var(--color-brand-deep)", fontWeight: 600 }}
     >
       {chunks}

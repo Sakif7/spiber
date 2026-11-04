@@ -85,6 +85,7 @@ export function VisionIntro() {
               }}
             >
               <Image
+                data-site-slot="vision.intro"
                 src={photo}
                 alt={t("pullquote")}
                 fill
@@ -183,7 +184,7 @@ export function VisionTransformations() {
           }}
         >
           {items.map((it, i) => (
-            <Reveal key={it.title} delay={i * 90}>
+            <Reveal key={i} delay={i * 90}>
               <NumberedCard index={i + 1} title={it.title} body={it.body} />
             </Reveal>
           ))}

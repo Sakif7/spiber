@@ -18,6 +18,7 @@ import {
   type ReviewView,
 } from "@/components/marketplace/review-list";
 import { ReviewForm } from "@/components/marketplace/review-form";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   getProductBySlug,
   listRelatedProducts,
@@ -38,6 +39,9 @@ import { localePath } from "@/lib/i18n/intl-locale";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
+
+/** Read by position beside the catalogue's `shop.product.trust`. */
+const TRUST_ICONS = [Truck, ShieldCheck];
 
 export async function generateMetadata({
   params,
@@ -81,6 +85,7 @@ export default async function MarketplaceProductDetail({
 
   const name = localize(product.name, l);
   const productId = String(product._id);
+  const trust = t.raw("trust") as { title: string; note: string }[];
   const [related, brand, category, reviews, allBrands, seller] =
     await Promise.all([
       listRelatedProducts(
@@ -239,328 +244,331 @@ export default async function MarketplaceProductDetail({
       <Container
         style={{ display: "flex", flexDirection: "column", gap: "var(--s-10)" }}
       >
-        <Breadcrumb
-          items={[
-            { label: nav("home"), href: "/" },
-            { label: tmh("title"), href: "/kart" },
-            ...(category
-              ? [
-                  {
-                    label: localize(category.name, l),
-                    href: `/kart/category/${category.slug}`,
-                  },
-                ]
-              : []),
-            { label: name },
-          ]}
-        />
+        <PageSections page="kart/product/:slug">
+          <Breadcrumb
+            key="breadcrumb"
+            items={[
+              { label: nav("home"), href: "/" },
+              { label: tmh("title"), href: "/kart" },
+              ...(category
+                ? [
+                    {
+                      label: localize(category.name, l),
+                      href: `/kart/category/${category.slug}`,
+                    },
+                  ]
+                : []),
+              { label: name },
+            ]}
+          />
 
-        <div
-          className="equal-2col"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(0, 1.05fr) minmax(0, 1fr)",
-            gap: "var(--s-10)",
-            alignItems: "start",
-          }}
-        >
-          <ProductGallery images={product.images} name={name} />
-
-          <div style={{ display: "grid", gap: "var(--s-5)" }}>
-            {brand && (
-              <span style={{ ...mono, color: "var(--color-brand-deep)" }}>
-                {localize(brand.name, l)}
-              </span>
-            )}
-            <h1
-              style={{
-                fontSize: "var(--fs-h2)",
-                color: "var(--color-text-strong)",
-                lineHeight: 1.12,
-                margin: 0,
-              }}
-            >
-              {name}
-            </h1>
-            {product.ratingCount > 0 && (
-              <RatingStars
-                value={product.ratingAvg}
-                count={product.ratingCount}
-                size={16}
-              />
-            )}
-
-            <hr
-              style={{
-                border: 0,
-                borderTop: "1px solid var(--color-border)",
-                margin: 0,
-              }}
-            />
-
-            <MarketplaceBuyBox
-              productId={productId}
-              basePriceMinor={product.priceMinor}
-              compareAtMinor={product.compareAtMinor ?? null}
-              baseStockQty={unitAvailable(product, null) ?? 0}
-              options={options}
-              variants={variants}
-              locale={l}
-            />
-
-            <ShareButtons title={name} />
-
-            {/* Sold by — third-party store (linked) or the house label. */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                flexWrap: "wrap",
-                padding: "var(--s-3) var(--s-4)",
-                border: "1px solid var(--color-border)",
-                borderRadius: "var(--r-lg)",
-                background: "var(--color-surface-2)",
-              }}
-            >
-              <Store
-                size={16}
-                color="var(--color-brand)"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-              <span
-                style={{
-                  fontSize: "var(--fs-body-sm)",
-                  color: "var(--color-text-muted)",
-                }}
-              >
-                {tm("soldBy")}{" "}
-                {soldBy ? (
-                  <Link
-                    href={`/kart/seller/${soldBy.slug}`}
-                    style={{
-                      color: "var(--color-brand-deep)",
-                      fontWeight: 600,
-                    }}
-                  >
-                    {soldBy.name}
-                  </Link>
-                ) : (
-                  <strong style={{ color: "var(--color-text-strong)" }}>
-                    {tm("houseSeller")}
-                  </strong>
-                )}
-              </span>
-              {soldBy && (
-                <Link
-                  href={`/kart/seller/${soldBy.slug}`}
-                  style={{
-                    marginLeft: "auto",
-                    fontSize: "var(--fs-caption)",
-                    fontWeight: 600,
-                    color: "var(--color-brand-deep)",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {tm("visitStore")} →
-                </Link>
-              )}
-            </div>
-
-            <div
-              style={{
-                ...mono,
-                display: "flex",
-                gap: "var(--s-4)",
-                flexWrap: "wrap",
-              }}
-            >
-              <span>
-                {t("sku")}: {product.sku}
-              </span>
-              {category && (
-                <span>
-                  {t("categories")}:{" "}
-                  <Link
-                    href={`/kart/category/${category.slug}`}
-                    style={{ color: "var(--color-brand-deep)" }}
-                  >
-                    {localize(category.name, l)}
-                  </Link>
-                </span>
-              )}
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "var(--s-3)",
-              }}
-            >
-              {[
-                {
-                  icon: Truck,
-                  title: t("trustDelivery"),
-                  note: t("deliveryNote"),
-                },
-                {
-                  icon: ShieldCheck,
-                  title: t("trustGenuine"),
-                  note: t("genuineNote"),
-                },
-              ].map(({ icon: Icon, title, note }) => (
-                <div
-                  key={title}
-                  style={{
-                    display: "flex",
-                    gap: 10,
-                    alignItems: "flex-start",
-                    padding: "var(--s-3) var(--s-4)",
-                    border: "1px solid var(--color-border)",
-                    borderRadius: "var(--r-lg)",
-                  }}
-                >
-                  <Icon
-                    size={18}
-                    color="var(--color-brand)"
-                    strokeWidth={1.75}
-                    style={{ flexShrink: 0, marginTop: 2 }}
-                  />
-                  <div style={{ display: "grid", gap: 2 }}>
-                    <strong
-                      style={{
-                        fontSize: "var(--fs-body-sm)",
-                        color: "var(--color-text-strong)",
-                      }}
-                    >
-                      {title}
-                    </strong>
-                    <span
-                      style={{
-                        fontSize: "var(--fs-caption)",
-                        color: "var(--color-text-muted)",
-                        lineHeight: 1.45,
-                      }}
-                    >
-                      {note}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Overview + specs */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--s-8)",
-            maxWidth: 820,
-          }}
-        >
-          {product.description && (
-            <SectionBlock title={t("overview")}>
-              <p
-                style={{
-                  color: "var(--color-text)",
-                  lineHeight: "var(--lh-body)",
-                  whiteSpace: "pre-line",
-                  margin: 0,
-                }}
-              >
-                {localize(product.description, l)}
-              </p>
-            </SectionBlock>
-          )}
-          {product.specs.length > 0 && (
-            <SectionBlock title={t("specifications")}>
-              <table style={{ borderCollapse: "collapse", width: "100%" }}>
-                <tbody>
-                  {product.specs.map((s, i) => (
-                    <tr
-                      key={i}
-                      style={{ borderTop: "1px solid var(--color-hairline)" }}
-                    >
-                      <th
-                        style={{
-                          textAlign: "left",
-                          padding: "10px 16px 10px 0",
-                          color: "var(--color-text-muted)",
-                          fontWeight: 500,
-                          width: "40%",
-                          verticalAlign: "top",
-                        }}
-                      >
-                        {localize(s.key, l)}
-                      </th>
-                      <td style={{ padding: "10px 0" }}>
-                        {localize(s.value, l)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </SectionBlock>
-          )}
-        </div>
-
-        {/* Reviews */}
-        <div style={{ display: "grid", gap: "var(--s-6)", maxWidth: 820 }}>
-          <h2
-            style={{
-              fontSize: "var(--fs-h3)",
-              color: "var(--color-text-strong)",
-              margin: 0,
-            }}
-          >
-            {tr("sectionTitle")}
-          </h2>
           <div
+            key="details"
             className="equal-2col"
             style={{
               display: "grid",
-              gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)",
-              gap: "var(--s-6)",
+              gridTemplateColumns: "minmax(0, 1.05fr) minmax(0, 1fr)",
+              gap: "var(--s-10)",
               alignItems: "start",
             }}
           >
-            <ReviewList reviews={reviewViews} locale={l} />
-            <ReviewForm productId={productId} />
-          </div>
-        </div>
+            <ProductGallery images={product.images} name={name} />
 
-        {related.length > 0 && (
-          <Rail title={tm("more")}>
-            <CardGrid columns={4}>
-              {related.map((p) => (
-                <ProductCard
-                  key={String(p._id)}
-                  product={p}
-                  locale={l}
-                  mode="marketplace"
-                  brandName={
-                    p.brandId ? relBrandMap.get(String(p.brandId)) : undefined
-                  }
-                  categoryName={relCategoryName}
+            <div style={{ display: "grid", gap: "var(--s-5)" }}>
+              {brand && (
+                <span style={{ ...mono, color: "var(--color-brand-deep)" }}>
+                  {localize(brand.name, l)}
+                </span>
+              )}
+              <h1
+                style={{
+                  fontSize: "var(--fs-h2)",
+                  color: "var(--color-text-strong)",
+                  lineHeight: 1.12,
+                  margin: 0,
+                }}
+              >
+                {name}
+              </h1>
+              {product.ratingCount > 0 && (
+                <RatingStars
+                  value={product.ratingAvg}
+                  count={product.ratingCount}
+                  size={16}
                 />
-              ))}
-            </CardGrid>
-          </Rail>
-        )}
+              )}
 
-        <RecentlyViewed
-          title={tm("recentlyViewed")}
-          current={{
-            href: `/kart/product/${slug}`,
-            name,
-            image: product.images[0],
-            meta: undefined,
-          }}
-        />
+              <hr
+                style={{
+                  border: 0,
+                  borderTop: "1px solid var(--color-border)",
+                  margin: 0,
+                }}
+              />
+
+              <MarketplaceBuyBox
+                productId={productId}
+                basePriceMinor={product.priceMinor}
+                compareAtMinor={product.compareAtMinor ?? null}
+                baseStockQty={unitAvailable(product, null) ?? 0}
+                options={options}
+                variants={variants}
+                locale={l}
+              />
+
+              <ShareButtons title={name} />
+
+              {/* Sold by — third-party store (linked) or the house label. */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  flexWrap: "wrap",
+                  padding: "var(--s-3) var(--s-4)",
+                  border: "1px solid var(--color-border)",
+                  borderRadius: "var(--r-lg)",
+                  background: "var(--color-surface-2)",
+                }}
+              >
+                <Store
+                  size={16}
+                  color="var(--color-brand)"
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
+                <span
+                  style={{
+                    fontSize: "var(--fs-body-sm)",
+                    color: "var(--color-text-muted)",
+                  }}
+                >
+                  {tm("soldBy")}{" "}
+                  {soldBy ? (
+                    <Link
+                      href={`/kart/seller/${soldBy.slug}`}
+                      style={{
+                        color: "var(--color-brand-deep)",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {soldBy.name}
+                    </Link>
+                  ) : (
+                    <strong style={{ color: "var(--color-text-strong)" }}>
+                      {tm("houseSeller")}
+                    </strong>
+                  )}
+                </span>
+                {soldBy && (
+                  <Link
+                    href={`/kart/seller/${soldBy.slug}`}
+                    style={{
+                      marginLeft: "auto",
+                      fontSize: "var(--fs-caption)",
+                      fontWeight: 600,
+                      color: "var(--color-brand-deep)",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {tm("visitStore")} →
+                  </Link>
+                )}
+              </div>
+
+              <div
+                style={{
+                  ...mono,
+                  display: "flex",
+                  gap: "var(--s-4)",
+                  flexWrap: "wrap",
+                }}
+              >
+                <span>
+                  {t("sku")}: {product.sku}
+                </span>
+                {category && (
+                  <span>
+                    {t("categories")}:{" "}
+                    <Link
+                      href={`/kart/category/${category.slug}`}
+                      style={{ color: "var(--color-brand-deep)" }}
+                    >
+                      {localize(category.name, l)}
+                    </Link>
+                  </span>
+                )}
+              </div>
+
+              {trust.length > 0 && (
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "var(--s-3)",
+                  }}
+                >
+                  {trust.map(({ title, note }, i) => {
+                    const Icon = TRUST_ICONS[i % TRUST_ICONS.length];
+                    return (
+                      <div
+                        key={i}
+                        style={{
+                          display: "flex",
+                          gap: 10,
+                          alignItems: "flex-start",
+                          padding: "var(--s-3) var(--s-4)",
+                          border: "1px solid var(--color-border)",
+                          borderRadius: "var(--r-lg)",
+                        }}
+                      >
+                        <Icon
+                          size={18}
+                          color="var(--color-brand)"
+                          strokeWidth={1.75}
+                          style={{ flexShrink: 0, marginTop: 2 }}
+                        />
+                        <div style={{ display: "grid", gap: 2 }}>
+                          <strong
+                            style={{
+                              fontSize: "var(--fs-body-sm)",
+                              color: "var(--color-text-strong)",
+                            }}
+                          >
+                            {title}
+                          </strong>
+                          <span
+                            style={{
+                              fontSize: "var(--fs-caption)",
+                              color: "var(--color-text-muted)",
+                              lineHeight: 1.45,
+                            }}
+                          >
+                            {note}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Overview + specs */}
+          <div
+            key="overview"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "var(--s-8)",
+              maxWidth: 820,
+            }}
+          >
+            {product.description && (
+              <SectionBlock title={t("overview")}>
+                <p
+                  style={{
+                    color: "var(--color-text)",
+                    lineHeight: "var(--lh-body)",
+                    whiteSpace: "pre-line",
+                    margin: 0,
+                  }}
+                >
+                  {localize(product.description, l)}
+                </p>
+              </SectionBlock>
+            )}
+            {product.specs.length > 0 && (
+              <SectionBlock title={t("specifications")}>
+                <table style={{ borderCollapse: "collapse", width: "100%" }}>
+                  <tbody>
+                    {product.specs.map((s, i) => (
+                      <tr
+                        key={i}
+                        style={{ borderTop: "1px solid var(--color-hairline)" }}
+                      >
+                        <th
+                          style={{
+                            textAlign: "left",
+                            padding: "10px 16px 10px 0",
+                            color: "var(--color-text-muted)",
+                            fontWeight: 500,
+                            width: "40%",
+                            verticalAlign: "top",
+                          }}
+                        >
+                          {localize(s.key, l)}
+                        </th>
+                        <td style={{ padding: "10px 0" }}>
+                          {localize(s.value, l)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </SectionBlock>
+            )}
+          </div>
+
+          {/* Reviews */}
+          <div
+            key="reviews"
+            style={{ display: "grid", gap: "var(--s-6)", maxWidth: 820 }}
+          >
+            <h2
+              style={{
+                fontSize: "var(--fs-h3)",
+                color: "var(--color-text-strong)",
+                margin: 0,
+              }}
+            >
+              {tr("sectionTitle")}
+            </h2>
+            <div
+              className="equal-2col"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr)",
+                gap: "var(--s-6)",
+                alignItems: "start",
+              }}
+            >
+              <ReviewList reviews={reviewViews} locale={l} />
+              <ReviewForm productId={productId} />
+            </div>
+          </div>
+
+          {related.length > 0 && (
+            <Rail key="related" title={tm("more")}>
+              <CardGrid columns={4}>
+                {related.map((p) => (
+                  <ProductCard
+                    key={String(p._id)}
+                    product={p}
+                    locale={l}
+                    mode="marketplace"
+                    brandName={
+                      p.brandId ? relBrandMap.get(String(p.brandId)) : undefined
+                    }
+                    categoryName={relCategoryName}
+                  />
+                ))}
+              </CardGrid>
+            </Rail>
+          )}
+
+          <RecentlyViewed
+            key="recent"
+            title={tm("recentlyViewed")}
+            current={{
+              href: `/kart/product/${slug}`,
+              name,
+              image: product.images[0],
+              meta: undefined,
+            }}
+          />
+        </PageSections>
       </Container>
     </section>
   );

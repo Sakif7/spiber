@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { ShoppingBag } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useCart, type CartStorefront } from "./use-cart";
@@ -20,10 +21,10 @@ export function CartButton({
   /** Items in the same cart page that live in another list. */
   extraCount?: number;
 } = {}) {
+  const t = useTranslations("shop.cart");
   const { count: inCart } = useCart(storefront);
   const count = inCart + extraCount;
-  const label =
-    count > 0 ? `Cart, ${count} item${count === 1 ? "" : "s"}` : "Cart";
+  const label = count > 0 ? t("ariaLabelCount", { count }) : t("ariaLabel");
 
   return (
     <MotionLink

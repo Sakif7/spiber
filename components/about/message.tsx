@@ -26,6 +26,8 @@ const paraStyle: CSSProperties = {
 const BODY_GAP = 28;
 
 type Slide = {
+  /** Which letter this is: code decides by it, wherever the letter has been moved to. */
+  key?: string;
   eyebrow: string;
   title: string;
   paragraphs: string[];
@@ -35,6 +37,15 @@ type Slide = {
   imageAlt: string;
   signatureAlt?: string;
 };
+
+/** The managing director's letter: the portrait and signature below are his. */
+const LEAD_LETTER = "md";
+
+/** A letter added in the website editor has a portrait of its own to replace. */
+const SPARE_PORTRAITS = [
+  "about.message.portrait.2",
+  "about.message.portrait.3",
+] as const;
 
 /**
  * Leadership messages — a letter (left) + portrait & signature (right),
@@ -48,34 +59,41 @@ export function AboutMessage() {
   const reduced = useReducedMotion();
   const portrait = useSiteImage("about.message.portrait");
   const signature = useSiteImage("about.message.signature");
-  /**
-   * Non-localized assets, merged with the localized `slides` by index.
-   * (image paths / crop don't belong in the translation files.)
-   */
-  const assets: {
-    image: string;
-    signature?: string;
-    objectPosition: string;
-  }[] = [
-    {
-      image: portrait,
-      signature,
-      objectPosition: slotPosition(
-        "about.message.portrait",
-        portrait,
-        "center 18%",
-      ),
-    },
-    // Chief Advisor message hidden per request. To re-enable, uncomment this
-    // entry AND restore the matching slide (index 1) in `about.message.slides`
-    // of messages/en.json and messages/bn.json so the parallel arrays realign.
-    // TODO: replace with a higher-res portrait of the Chief Advisor if supplied.
-    // { image: "/moazzem-testimonial.jpg", objectPosition: "center top" },
+  const sparePortraits = [
+    useSiteImage(SPARE_PORTRAITS[0]),
+    useSiteImage(SPARE_PORTRAITS[1]),
   ];
 
   const [active, setActive] = useState(0);
   const slide = slides[active] ?? slides[0];
-  const asset = assets[active] ?? assets[0];
+  // Counted among the added letters alone, so moving the director's letter past
+  // one does not change that one's photo.
+  const spare =
+    slides.slice(0, active).filter((s) => s.key !== LEAD_LETTER).length %
+    SPARE_PORTRAITS.length;
+  /** Image paths and crop don't belong in the translation files. */
+  const asset: {
+    image: string;
+    slot: string;
+    signature?: string;
+    objectPosition: string;
+  } =
+    slide?.key === LEAD_LETTER
+      ? {
+          image: portrait,
+          slot: "about.message.portrait",
+          signature,
+          objectPosition: slotPosition(
+            "about.message.portrait",
+            portrait,
+            "center 18%",
+          ),
+        }
+      : {
+          image: sparePortraits[spare],
+          slot: SPARE_PORTRAITS[spare],
+          objectPosition: "center",
+        };
   const multiple = slides.length > 1;
 
   const headerRef = useRef<HTMLDivElement>(null);
@@ -119,7 +137,10 @@ export function AboutMessage() {
       window.removeEventListener("resize", recompute);
     };
     // Re-measure when the active slide changes (content + figure differ).
-  }, [active, slide.paragraphs.length]);
+  }, [active, slide?.paragraphs.length]);
+
+  // The website editor can take every letter away.
+  if (!slide) return null;
 
   const collapsed = clamp && !expanded;
   const showToggle = clamp;
@@ -288,6 +309,7 @@ export function AboutMessage() {
                   }}
                 >
                   <Image
+                    data-site-slot={asset.slot}
                     src={asset.image}
                     alt={slide.imageAlt}
                     fill
@@ -305,6 +327,7 @@ export function AboutMessage() {
                       style={{ position: "relative", width: 176, height: 58 }}
                     >
                       <Image
+                        data-site-slot="about.message.signature"
                         src={asset.signature}
                         alt={slide.signatureAlt}
                         fill
@@ -371,11 +394,11 @@ export function AboutMessage() {
                   aria-label={t("regionLabel")}
                   style={{ display: "flex", alignItems: "center", gap: 8 }}
                 >
-                  {slides.map((s, i) => {
+                  {slides.map((_, i) => {
                     const isActive = i === active;
                     return (
                       <button
-                        key={s.name}
+                        key={i}
                         type="button"
                         role="tab"
                         aria-selected={isActive}

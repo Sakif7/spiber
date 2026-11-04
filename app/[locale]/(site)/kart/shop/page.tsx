@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { MarketplaceProductListing } from "@/components/marketplace/product-listing";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   listProducts,
   getProductFacets,
@@ -18,7 +19,7 @@ import {
 import { listWishlistProductIds } from "@/lib/repositories/wishlist.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { localize } from "@/lib/schemas/localized";
-import { kartCarousel } from "@/lib/site-content/heroes";
+import { KART_CAROUSEL, kartCarousel } from "@/lib/site-content/heroes";
 import { toMinor } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
@@ -146,12 +147,14 @@ export default async function KartShop({
   };
 
   return (
-    <>
+    <PageSections page="kart/shop">
       <PageHeader
+        key="header"
         eyebrow={ts("eyebrow")}
         title={ts("title")}
         description={ts("lede")}
         images={await kartCarousel()}
+        imageSlots={KART_CAROUSEL}
         imageAlt={ts("title")}
         stats={[
           { value: String(brands.length), label: tl("allBrands") },
@@ -164,7 +167,7 @@ export default async function KartShop({
           { label: ts("breadcrumb") },
         ]}
       />
-      <Section py="clamp(40px, 5vw, 80px)">
+      <Section key="listing" py="clamp(40px, 5vw, 80px)">
         {/* Full-bleed listing (Ryans-style): the dense grid uses the whole
             viewport width; only the edge padding remains. */}
         <Container style={{ maxWidth: "none" }}>
@@ -183,6 +186,6 @@ export default async function KartShop({
           />
         </Container>
       </Section>
-    </>
+    </PageSections>
   );
 }

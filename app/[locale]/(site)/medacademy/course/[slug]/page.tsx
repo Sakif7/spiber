@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/container";
 import { CardGrid } from "@/components/ui/card-grid";
 import { JsonLd } from "@/components/ui/json-ld";
 import { RecentlyViewed } from "@/components/ui/recently-viewed";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { Curriculum } from "@/components/academy/curriculum";
 import { CourseCard } from "@/components/academy/course-card";
 import { EnrollButton } from "@/components/academy/enroll-button";
@@ -96,114 +97,146 @@ export default async function CourseDetail({
           { name: title, url: `${localeBase}/medacademy/course/${slug}` },
         ])}
       />
-      <section
-        style={{
-          background:
-            "linear-gradient(160deg, var(--orange-50), var(--color-surface) 60%)",
-          paddingBlock: "clamp(48px, 7vw, 96px)",
-        }}
-      >
-        <Container>
-          <div
-            className="course-hero"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "minmax(0, 1.7fr) minmax(0, 1fr)",
-              gap: "var(--s-10)",
-              alignItems: "start",
-            }}
-          >
+      <PageSections page="medacademy/course/:slug">
+        <section
+          key="hero"
+          style={{
+            background:
+              "linear-gradient(160deg, var(--orange-50), var(--color-surface) 60%)",
+            paddingBlock: "clamp(48px, 7vw, 96px)",
+          }}
+        >
+          <Container>
             <div
+              className="course-hero"
               style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "var(--s-5)",
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "var(--fs-caption)",
-                  textTransform: "uppercase",
-                  letterSpacing: "var(--tracking-eyebrow)",
-                  color: "var(--color-secondary-deep)",
-                }}
-              >
-                {t(`levels.${course.level}`)} ·{" "}
-                {t("course.lessons", { count: lessons.length })}
-              </span>
-              <h1
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "var(--fs-h1)",
-                  lineHeight: "var(--lh-heading)",
-                  color: "var(--color-text-strong)",
-                  margin: 0,
-                }}
-              >
-                {title}
-              </h1>
-              {course.summary && (
-                <p
-                  style={{
-                    fontSize: "var(--fs-body-lg)",
-                    color: "var(--color-text-muted)",
-                    maxWidth: "60ch",
-                    margin: 0,
-                  }}
-                >
-                  {localize(course.summary, l)}
-                </p>
-              )}
-            </div>
-
-            <aside
-              style={{
-                border: "1px solid var(--color-border)",
-                borderRadius: "var(--r-xl)",
-                background: "var(--color-surface)",
-                padding: "var(--s-6)",
-                display: "flex",
-                flexDirection: "column",
-                gap: "var(--s-4)",
-                boxShadow: "var(--shadow-md)",
-                position: "sticky",
-                top: 96,
+                display: "grid",
+                gridTemplateColumns: "minmax(0, 1.7fr) minmax(0, 1fr)",
+                gap: "var(--s-10)",
+                alignItems: "start",
               }}
             >
               <div
                 style={{
-                  fontSize: "var(--fs-h2)",
-                  fontWeight: 700,
-                  fontFamily: "var(--font-display)",
-                  color: "var(--color-text-strong)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "var(--s-5)",
                 }}
               >
-                {course.priceMinor > 0
-                  ? formatBDT(course.priceMinor, l)
-                  : t("course.free")}
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "var(--fs-caption)",
+                    textTransform: "uppercase",
+                    letterSpacing: "var(--tracking-eyebrow)",
+                    color: "var(--color-secondary-deep)",
+                  }}
+                >
+                  {t(`levels.${course.level}`)} ·{" "}
+                  {t("course.lessons", { count: lessons.length })}
+                </span>
+                <h1
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: "var(--fs-h1)",
+                    lineHeight: "var(--lh-heading)",
+                    color: "var(--color-text-strong)",
+                    margin: 0,
+                  }}
+                >
+                  {title}
+                </h1>
+                {course.summary && (
+                  <p
+                    style={{
+                      fontSize: "var(--fs-body-lg)",
+                      color: "var(--color-text-muted)",
+                      maxWidth: "60ch",
+                      margin: 0,
+                    }}
+                  >
+                    {localize(course.summary, l)}
+                  </p>
+                )}
               </div>
-              <EnrollButton
-                courseId={String(course._id)}
-                slug={course.slug}
-                enrolled={enrolled}
-                firstLessonId={firstLessonId}
-              />
-            </aside>
-          </div>
-        </Container>
-      </section>
 
-      <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
-        <Container
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--s-8)",
-            maxWidth: 860,
-          }}
+              <aside
+                style={{
+                  border: "1px solid var(--color-border)",
+                  borderRadius: "var(--r-xl)",
+                  background: "var(--color-surface)",
+                  padding: "var(--s-6)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "var(--s-4)",
+                  boxShadow: "var(--shadow-md)",
+                  position: "sticky",
+                  top: 96,
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: "var(--fs-h2)",
+                    fontWeight: 700,
+                    fontFamily: "var(--font-display)",
+                    color: "var(--color-text-strong)",
+                  }}
+                >
+                  {course.priceMinor > 0
+                    ? formatBDT(course.priceMinor, l)
+                    : t("course.free")}
+                </div>
+                <EnrollButton
+                  courseId={String(course._id)}
+                  slug={course.slug}
+                  enrolled={enrolled}
+                  firstLessonId={firstLessonId}
+                />
+              </aside>
+            </div>
+          </Container>
+        </section>
+
+        <section
+          key="content"
+          style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}
         >
-          {course.description && (
+          <Container
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "var(--s-8)",
+              maxWidth: 860,
+            }}
+          >
+            {course.description && (
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "var(--s-4)",
+                }}
+              >
+                <h2
+                  style={{
+                    fontSize: "var(--fs-h3)",
+                    color: "var(--color-text-strong)",
+                  }}
+                >
+                  {t("course.overview")}
+                </h2>
+                <p
+                  style={{
+                    fontSize: "var(--fs-body)",
+                    lineHeight: "var(--lh-body)",
+                    color: "var(--color-text)",
+                    whiteSpace: "pre-line",
+                  }}
+                >
+                  {localize(course.description, l)}
+                </p>
+              </div>
+            )}
             <div
               style={{
                 display: "flex",
@@ -217,93 +250,71 @@ export default async function CourseDetail({
                   color: "var(--color-text-strong)",
                 }}
               >
-                {t("course.overview")}
+                {t("course.curriculum")}
               </h2>
-              <p
-                style={{
-                  fontSize: "var(--fs-body)",
-                  lineHeight: "var(--lh-body)",
-                  color: "var(--color-text)",
-                  whiteSpace: "pre-line",
-                }}
-              >
-                {localize(course.description, l)}
-              </p>
+              <Curriculum
+                modules={course.modules.map((m) => ({
+                  id: m.id,
+                  title: m.title,
+                  lessons: m.lessons.map((le) => ({
+                    id: le.id,
+                    title: le.title,
+                    type: le.type,
+                    isFreePreview: Boolean(le.isFreePreview),
+                  })),
+                }))}
+                locale={l}
+                enrolled={enrolled}
+                slug={course.slug}
+              />
             </div>
-          )}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-4)",
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "var(--fs-h3)",
-                color: "var(--color-text-strong)",
-              }}
-            >
-              {t("course.curriculum")}
-            </h2>
-            <Curriculum
-              modules={course.modules.map((m) => ({
-                id: m.id,
-                title: m.title,
-                lessons: m.lessons.map((le) => ({
-                  id: le.id,
-                  title: le.title,
-                  type: le.type,
-                  isFreePreview: Boolean(le.isFreePreview),
-                })),
-              }))}
-              locale={l}
-              enrolled={enrolled}
-              slug={course.slug}
-            />
-          </div>
-        </Container>
-      </section>
-
-      {related.length > 0 && (
-        <section
-          style={{
-            background: "var(--color-surface-2)",
-            paddingBlock: "clamp(40px, 5vw, 72px)",
-          }}
-        >
-          <Container style={{ display: "grid", gap: "var(--s-5)" }}>
-            <h2
-              style={{
-                fontSize: "var(--fs-h4)",
-                color: "var(--color-text-strong)",
-              }}
-            >
-              {t("course.more")}
-            </h2>
-            <CardGrid columns={3}>
-              {related.map((c) => (
-                <CourseCard key={String(c._id)} course={c} locale={l} />
-              ))}
-            </CardGrid>
           </Container>
         </section>
-      )}
 
-      <Container style={{ paddingBlock: "clamp(32px, 4vw, 64px)" }}>
-        <RecentlyViewed
-          title={t("course.recentlyViewed")}
-          current={{
-            href: `/medacademy/course/${course.slug}`,
-            name: title,
-            image: course.thumbnail,
-            meta:
-              course.priceMinor > 0
-                ? formatBDT(course.priceMinor, l)
-                : t("course.free"),
-          }}
-        />
-      </Container>
+        {related.length > 0 && (
+          <section
+            key="related"
+            style={{
+              background: "var(--color-surface-2)",
+              paddingBlock: "clamp(40px, 5vw, 72px)",
+            }}
+          >
+            <Container style={{ display: "grid", gap: "var(--s-5)" }}>
+              <h2
+                style={{
+                  fontSize: "var(--fs-h4)",
+                  color: "var(--color-text-strong)",
+                }}
+              >
+                {t("course.more")}
+              </h2>
+              <CardGrid columns={3}>
+                {related.map((c) => (
+                  <CourseCard key={String(c._id)} course={c} locale={l} />
+                ))}
+              </CardGrid>
+            </Container>
+          </section>
+        )}
+
+        <Container
+          key="recentlyViewed"
+          style={{ paddingBlock: "clamp(32px, 4vw, 64px)" }}
+        >
+          <RecentlyViewed
+            title={t("course.recentlyViewed")}
+            current={{
+              href: `/medacademy/course/${course.slug}`,
+              name: title,
+              image: course.thumbnail,
+              meta:
+                course.priceMinor > 0
+                  ? formatBDT(course.priceMinor, l)
+                  : t("course.free"),
+            }}
+          />
+        </Container>
+      </PageSections>
 
       <style>{`
         @media (max-width: 820px) {

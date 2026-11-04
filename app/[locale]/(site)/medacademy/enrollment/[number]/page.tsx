@@ -5,6 +5,7 @@ import { CtaButton } from "@/components/ui/cta-button";
 import { getEnrollmentByNumber } from "@/lib/repositories/enrollments.repo";
 import { getCourseById, flattenLessons } from "@/lib/repositories/courses.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
+import { canEditSite } from "@/lib/site-content/edit-mode";
 import { localize } from "@/lib/schemas/localized";
 import { formatBDT } from "@/lib/money";
 import type { Locale } from "@/i18n/routing";
@@ -37,7 +38,14 @@ export default async function EnrollmentPage({
   }
 
   const enrollment = await getEnrollmentByNumber(number);
-  if (!enrollment || String(enrollment.userId) !== user.sub) notFound();
+  // The website editor's preview opens this page on someone's enrollment to show its
+  // words: a super admin, who can read any enrollment in the admin anyway.
+  if (
+    !enrollment ||
+    (String(enrollment.userId) !== user.sub && !(await canEditSite()))
+  ) {
+    notFound();
+  }
 
   const course = await getCourseById(String(enrollment.courseId));
   const courseTitle = course ? localize(course.title, l) : "";

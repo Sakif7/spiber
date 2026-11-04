@@ -4,6 +4,7 @@ import { Section } from "@/components/ui/section";
 import { SectionTitle } from "@/components/ui/section-title";
 import { CaseForm } from "@/components/tourism/forms";
 import { TourismTabs } from "@/components/layout/section-tabs";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   TourismHero,
   ServiceOverview,
@@ -39,18 +40,18 @@ export default async function TourismHub({
   const t = await getTranslations({ locale, namespace: "tourism.consult" });
 
   return (
-    <>
-      <TourismHero />
-      <TourismTabs />
-      <ServiceOverview />
-      <FeaturedDestinations />
-      <PopularTreatments />
-      <HowItWorks />
-      <TravelSupport />
-      <WhyChoose />
+    <PageSections page="tourism">
+      <TourismHero key="hero" />
+      <TourismTabs key="tabs" />
+      <ServiceOverview key="services" />
+      <FeaturedDestinations key="destinations" />
+      <PopularTreatments key="treatments" />
+      <HowItWorks key="steps" />
+      <TravelSupport key="support" />
+      <WhyChoose key="why" />
 
       {/* Request a consultation + care-manager rail */}
-      <Section>
+      <Section key="consult">
         <Container>
           <SectionTitle title={t("heading")} lede={t("lede")} />
           <div
@@ -69,7 +70,7 @@ export default async function TourismHub({
         </Container>
       </Section>
 
-      <PatientStories />
-    </>
+      <PatientStories key="stories" />
+    </PageSections>
   );
 }

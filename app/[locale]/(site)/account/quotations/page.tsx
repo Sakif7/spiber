@@ -80,7 +80,7 @@ export default async function AccountQuotationsPage({
               >
                 {t("emptyNote")}
               </p>
-              <CtaButton href="/medtrade" variant="primary">
+              <CtaButton href={t("browseCatalogHref")} variant="primary">
                 {t("browseCatalog")}
               </CtaButton>
             </div>

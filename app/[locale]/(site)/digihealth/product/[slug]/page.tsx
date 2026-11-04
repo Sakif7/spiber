@@ -9,6 +9,7 @@ import { Placeholder } from "@/components/ui/placeholder";
 import { ZoomImage } from "@/components/ui/zoom-image";
 import { CtaButton } from "@/components/ui/cta-button";
 import { RecentlyViewed } from "@/components/ui/recently-viewed";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { SoftwareBuyButton } from "@/components/systems/software-buy-button";
 import { SoftwareCard } from "@/components/systems/software-card";
 import { InquiryForm } from "@/components/systems/inquiry-form";
@@ -118,278 +119,289 @@ export default async function SoftwareDetail({
           { name, url: `${localeBase}/digihealth/product/${slug}` },
         ])}
       />
-      <Container
-        style={{ display: "flex", flexDirection: "column", gap: "var(--s-8)" }}
-      >
-        <Breadcrumb
-          items={[
-            { label: nav("home"), href: "/" },
-            { label: nav("systems"), href: "/digihealth" },
-            { label: name },
-          ]}
-        />
-
-        <div
-          className="equal-2col"
+      <PageSections page="digihealth/product/:slug">
+        <Container
+          key="main"
           style={{
-            display: "grid",
-            gridTemplateColumns: "1.4fr 1fr",
-            gap: "var(--s-10)",
-            alignItems: "start",
+            display: "flex",
+            flexDirection: "column",
+            gap: "var(--s-8)",
           }}
         >
-          {/* Screenshots */}
+          <Breadcrumb
+            items={[
+              { label: nav("home"), href: "/" },
+              { label: nav("systems"), href: "/digihealth" },
+              { label: name },
+            ]}
+          />
+
           <div
+            className="equal-2col"
             style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-3)",
+              display: "grid",
+              gridTemplateColumns: "1.4fr 1fr",
+              gap: "var(--s-10)",
+              alignItems: "start",
             }}
           >
+            {/* Screenshots */}
             <div
               style={{
-                position: "relative",
-                aspectRatio: "16 / 10",
-                borderRadius: "var(--r-xl)",
-                overflow: "hidden",
-                background: "var(--color-surface-2)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "var(--s-3)",
               }}
             >
-              {product.screenshots[0] ? (
-                <ZoomImage
-                  src={product.screenshots[0]}
-                  alt={name}
-                  sizes="(max-width: 980px) 100vw, 60vw"
-                  priority
-                />
-              ) : (
-                <Placeholder
-                  label={name}
-                  tone="slate"
-                  style={{ position: "absolute", inset: 0 }}
-                />
-              )}
-            </div>
-            {product.screenshots.length > 1 && (
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {product.screenshots.slice(1, 5).map((img, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      position: "relative",
-                      width: 96,
-                      height: 60,
-                      borderRadius: "var(--r-sm)",
-                      overflow: "hidden",
-                      background: "var(--color-surface-2)",
-                    }}
-                  >
-                    <Image
-                      src={img}
-                      alt={`${name} ${i + 2}`}
-                      fill
-                      sizes="96px"
-                      style={{ objectFit: "cover" }}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Info + CTA */}
-          <aside
-            style={{
-              border: "1px solid var(--color-border)",
-              borderRadius: "var(--r-xl)",
-              background: "var(--color-surface)",
-              padding: "var(--s-6)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-4)",
-              boxShadow: "var(--shadow-md)",
-              position: "sticky",
-              top: 96,
-            }}
-          >
-            <h1
-              style={{
-                fontSize: "var(--fs-h3)",
-                color: "var(--color-text-strong)",
-                lineHeight: 1.15,
-                margin: 0,
-              }}
-            >
-              {name}
-            </h1>
-            <div
-              style={{
-                fontSize: "var(--fs-h3)",
-                fontWeight: 700,
-                fontFamily: "var(--font-display)",
-                color: "var(--color-brand-deep)",
-              }}
-            >
-              {priceLabel}
-            </div>
-            <span
-              style={{
-                fontSize: "var(--fs-caption)",
-                color: "var(--color-text-muted)",
-              }}
-            >
-              {deliveryNote}
-            </span>
-
-            {isQuote ? (
-              <CtaButton href="#request">{t("buy.getQuote")}</CtaButton>
-            ) : (
-              <SoftwareBuyButton
-                productId={String(product._id)}
-                slug={product.slug}
-                owned={owned}
-              />
-            )}
-
-            {product.demoUrl && (
-              <a
-                href={product.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <div
                 style={{
-                  fontSize: "var(--fs-body-sm)",
-                  color: "var(--color-brand-deep)",
-                  textAlign: "center",
+                  position: "relative",
+                  aspectRatio: "16 / 10",
+                  borderRadius: "var(--r-xl)",
+                  overflow: "hidden",
+                  background: "var(--color-surface-2)",
                 }}
               >
-                {t("product.demo")} ↗
-              </a>
-            )}
-          </aside>
-        </div>
+                {product.screenshots[0] ? (
+                  <ZoomImage
+                    src={product.screenshots[0]}
+                    alt={name}
+                    sizes="(max-width: 980px) 100vw, 60vw"
+                    priority
+                  />
+                ) : (
+                  <Placeholder
+                    label={name}
+                    tone="slate"
+                    style={{ position: "absolute", inset: 0 }}
+                  />
+                )}
+              </div>
+              {product.screenshots.length > 1 && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {product.screenshots.slice(1, 5).map((img, i) => (
+                    <div
+                      key={i}
+                      style={{
+                        position: "relative",
+                        width: 96,
+                        height: 60,
+                        borderRadius: "var(--r-sm)",
+                        overflow: "hidden",
+                        background: "var(--color-surface-2)",
+                      }}
+                    >
+                      <Image
+                        src={img}
+                        alt={`${name} ${i + 2}`}
+                        fill
+                        sizes="96px"
+                        style={{ objectFit: "cover" }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
-        {/* Overview */}
-        {product.description && (
-          <div
+            {/* Info + CTA */}
+            <aside
+              style={{
+                border: "1px solid var(--color-border)",
+                borderRadius: "var(--r-xl)",
+                background: "var(--color-surface)",
+                padding: "var(--s-6)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "var(--s-4)",
+                boxShadow: "var(--shadow-md)",
+                position: "sticky",
+                top: 96,
+              }}
+            >
+              <h1
+                style={{
+                  fontSize: "var(--fs-h3)",
+                  color: "var(--color-text-strong)",
+                  lineHeight: 1.15,
+                  margin: 0,
+                }}
+              >
+                {name}
+              </h1>
+              <div
+                style={{
+                  fontSize: "var(--fs-h3)",
+                  fontWeight: 700,
+                  fontFamily: "var(--font-display)",
+                  color: "var(--color-brand-deep)",
+                }}
+              >
+                {priceLabel}
+              </div>
+              <span
+                style={{
+                  fontSize: "var(--fs-caption)",
+                  color: "var(--color-text-muted)",
+                }}
+              >
+                {deliveryNote}
+              </span>
+
+              {isQuote ? (
+                <CtaButton href="#request">{t("buy.getQuote")}</CtaButton>
+              ) : (
+                <SoftwareBuyButton
+                  productId={String(product._id)}
+                  slug={product.slug}
+                  owned={owned}
+                />
+              )}
+
+              {product.demoUrl && (
+                <a
+                  href={product.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    fontSize: "var(--fs-body-sm)",
+                    color: "var(--color-brand-deep)",
+                    textAlign: "center",
+                  }}
+                >
+                  {t("product.demo")} ↗
+                </a>
+              )}
+            </aside>
+          </div>
+
+          {/* Overview */}
+          {product.description && (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "var(--s-3)",
+                maxWidth: 760,
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: "var(--fs-h4)",
+                  color: "var(--color-text-strong)",
+                }}
+              >
+                {t("product.overview")}
+              </h2>
+              <p
+                style={{
+                  color: "var(--color-text)",
+                  lineHeight: "var(--lh-body)",
+                  whiteSpace: "pre-line",
+                }}
+              >
+                {localize(product.description, l)}
+              </p>
+            </div>
+          )}
+
+          {/* Features */}
+          {product.features.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "var(--s-3)",
+                maxWidth: 760,
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: "var(--fs-h4)",
+                  color: "var(--color-text-strong)",
+                }}
+              >
+                {t("product.features")}
+              </h2>
+              <ul style={{ display: "grid", gap: 8, paddingLeft: 18 }}>
+                {product.features.map((f, i) => (
+                  <li key={i} style={{ color: "var(--color-text)" }}>
+                    {localize(f, l)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Quote request form */}
+          {isQuote && (
+            <div
+              id="request"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "var(--s-4)",
+                maxWidth: 720,
+              }}
+            >
+              <h2
+                style={{
+                  fontSize: "var(--fs-h4)",
+                  color: "var(--color-text-strong)",
+                }}
+              >
+                {t("buy.getQuote")}
+              </h2>
+              <InquiryForm
+                linkedEntity={{ kind: "software", id: String(product._id) }}
+                subject={name}
+              />
+            </div>
+          )}
+        </Container>
+
+        {related.length > 0 && (
+          <section
+            key="related"
             style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-3)",
-              maxWidth: 760,
+              background: "var(--color-surface-2)",
+              paddingBlock: "clamp(40px, 5vw, 72px)",
+              marginTop: "clamp(40px, 5vw, 80px)",
             }}
           >
-            <h2
-              style={{
-                fontSize: "var(--fs-h4)",
-                color: "var(--color-text-strong)",
-              }}
-            >
-              {t("product.overview")}
-            </h2>
-            <p
-              style={{
-                color: "var(--color-text)",
-                lineHeight: "var(--lh-body)",
-                whiteSpace: "pre-line",
-              }}
-            >
-              {localize(product.description, l)}
-            </p>
-          </div>
+            <Container style={{ display: "grid", gap: "var(--s-5)" }}>
+              <h2
+                style={{
+                  fontSize: "var(--fs-h4)",
+                  color: "var(--color-text-strong)",
+                }}
+              >
+                {t("product.more")}
+              </h2>
+              <CardGrid columns={3}>
+                {related.map((p) => (
+                  <SoftwareCard key={String(p._id)} product={p} locale={l} />
+                ))}
+              </CardGrid>
+            </Container>
+          </section>
         )}
 
-        {/* Features */}
-        {product.features.length > 0 && (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-3)",
-              maxWidth: 760,
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "var(--fs-h4)",
-                color: "var(--color-text-strong)",
-              }}
-            >
-              {t("product.features")}
-            </h2>
-            <ul style={{ display: "grid", gap: 8, paddingLeft: 18 }}>
-              {product.features.map((f, i) => (
-                <li key={i} style={{ color: "var(--color-text)" }}>
-                  {localize(f, l)}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Quote request form */}
-        {isQuote && (
-          <div
-            id="request"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--s-4)",
-              maxWidth: 720,
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "var(--fs-h4)",
-                color: "var(--color-text-strong)",
-              }}
-            >
-              {t("buy.getQuote")}
-            </h2>
-            <InquiryForm
-              linkedEntity={{ kind: "software", id: String(product._id) }}
-              subject={name}
-            />
-          </div>
-        )}
-      </Container>
-
-      {related.length > 0 && (
-        <section
-          style={{
-            background: "var(--color-surface-2)",
-            paddingBlock: "clamp(40px, 5vw, 72px)",
-            marginTop: "clamp(40px, 5vw, 80px)",
-          }}
+        <Container
+          key="recentlyViewed"
+          style={{ paddingBlock: "clamp(32px, 4vw, 64px)" }}
         >
-          <Container style={{ display: "grid", gap: "var(--s-5)" }}>
-            <h2
-              style={{
-                fontSize: "var(--fs-h4)",
-                color: "var(--color-text-strong)",
-              }}
-            >
-              {t("product.more")}
-            </h2>
-            <CardGrid columns={3}>
-              {related.map((p) => (
-                <SoftwareCard key={String(p._id)} product={p} locale={l} />
-              ))}
-            </CardGrid>
-          </Container>
-        </section>
-      )}
-
-      <Container style={{ paddingBlock: "clamp(32px, 4vw, 64px)" }}>
-        <RecentlyViewed
-          title={t("product.recentlyViewed")}
-          current={{
-            href: `/digihealth/product/${product.slug}`,
-            name,
-            image: product.screenshots[0],
-            meta: priceLabel,
-          }}
-        />
-      </Container>
+          <RecentlyViewed
+            title={t("product.recentlyViewed")}
+            current={{
+              href: `/digihealth/product/${product.slug}`,
+              name,
+              image: product.screenshots[0],
+              meta: priceLabel,
+            }}
+          />
+        </Container>
+      </PageSections>
 
       <style>{`
         @media (max-width: 820px) {

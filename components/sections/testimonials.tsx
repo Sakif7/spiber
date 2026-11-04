@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/animated-testimonials";
 import { useSiteImage } from "@/lib/site-content/use-site";
 
+const PORTRAIT_SLOTS = ["home.testimonials.1", "home.testimonials.2"];
+
 export function Testimonials({ items }: { items?: AnimatedTestimonial[] }) {
   const t = useTranslations("home.testimonials");
   const builtIn = t.raw("fallback") as Omit<AnimatedTestimonial, "src">[];
@@ -24,7 +26,10 @@ export function Testimonials({ items }: { items?: AnimatedTestimonial[] }) {
       : builtIn.map((b, i) => ({
           ...b,
           src: portraits[i % portraits.length],
+          slot: PORTRAIT_SLOTS[i % PORTRAIT_SLOTS.length],
         }));
+  // Unless someone has removed the built-in ones too: nothing to say, no section.
+  if (data.length === 0) return null;
 
   return (
     <Section style={{ background: "var(--color-surface-2)" }}>

@@ -20,14 +20,6 @@ export async function generateMetadata({
   return { title: t("title"), description: t("lede") };
 }
 
-const SECTION_KEYS = [
-  "cancel",
-  "refund",
-  "method",
-  "exclusions",
-  "contact",
-] as const;
-
 export default async function KartReturnsPage({
   params,
 }: {
@@ -37,6 +29,7 @@ export default async function KartReturnsPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "returns" });
   const nav = await getTranslations({ locale, namespace: "nav" });
+  const sections = t.raw("sections") as { title: string; body: string }[];
 
   return (
     <>
@@ -52,8 +45,8 @@ export default async function KartReturnsPage({
       <Section py="clamp(48px, 6vw, 88px)">
         <Container narrow>
           <div style={{ display: "grid", gap: "var(--s-7)", maxWidth: "70ch" }}>
-            {SECTION_KEYS.map((key) => (
-              <section key={key} style={{ display: "grid", gap: "var(--s-3)" }}>
+            {sections.map(({ title, body }, s) => (
+              <section key={s} style={{ display: "grid", gap: "var(--s-3)" }}>
                 <h2
                   style={{
                     margin: 0,
@@ -62,22 +55,23 @@ export default async function KartReturnsPage({
                     color: "var(--color-text-strong)",
                   }}
                 >
-                  {t(`${key}Title`)}
+                  {title}
                 </h2>
-                {t(`${key}Body`)
-                  .split("\n")
-                  .map((para, i) => (
-                    <p
-                      key={i}
-                      style={{
-                        margin: 0,
-                        color: "var(--color-text)",
-                        lineHeight: "var(--lh-body)",
-                      }}
-                    >
-                      {para}
-                    </p>
-                  ))}
+                {/* One paragraph per line; only the last still holds the
+                    string's marks, so each says which text it came from. */}
+                {body.split("\n").map((para, i) => (
+                  <p
+                    key={i}
+                    data-site-text={body}
+                    style={{
+                      margin: 0,
+                      color: "var(--color-text)",
+                      lineHeight: "var(--lh-body)",
+                    }}
+                  >
+                    {para}
+                  </p>
+                ))}
               </section>
             ))}
             <p

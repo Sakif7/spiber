@@ -56,9 +56,7 @@ import {
   ChartNoAxesCombined,
   PenLine,
   Megaphone,
-  Type,
-  Contact,
-  Rows3,
+  Globe,
 } from "lucide-react";
 import { routing } from "@/i18n/routing";
 
@@ -427,44 +425,11 @@ export const COMPANY_NAV_GROUPS: NavGroup[] = [
     superAdminOnly: true,
     items: [
       superItem(
-        "company.website-text",
-        "/admin/company/website/text",
-        "Text",
-        Type,
-        "Website text",
-      ),
-      superItem(
-        "company.website-photos",
-        "/admin/company/website/photos",
-        "Photos",
-        ImageIcon,
-        "Website photos",
-      ),
-      superItem(
-        "company.website-team",
-        "/admin/company/website/team",
-        "Managing body",
-        UsersRound,
-        "Managing body on the website",
-      ),
-      superItem(
-        "company.website-company",
-        "/admin/company/website/company",
-        "Company details",
-        Contact,
-      ),
-      superItem(
-        "company.website-home",
-        "/admin/company/website/home",
-        "Homepage sections",
-        Rows3,
-      ),
-      superItem(
-        "company.website-history",
-        "/admin/company/website/history",
-        "Change history",
-        History,
-        "Website change history",
+        "company.website",
+        "/admin/company/website",
+        "Website editor",
+        Globe,
+        "Edit the public website",
       ),
     ],
   },

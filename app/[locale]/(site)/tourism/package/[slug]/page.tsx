@@ -83,6 +83,7 @@ export default async function PackageDetailPage({
         description={p.description ? localize(p.description, l) : undefined}
         image={heroImage}
         imageAlt={localize(p.name, l)}
+        imageSlot="tourism.section.packages"
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: nav("tourism"), href: "/tourism" },

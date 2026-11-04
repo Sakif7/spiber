@@ -42,6 +42,9 @@ export function LocalizedInput({
   className,
   onPasteEn,
   initialLocale,
+  stacked,
+  focusLocale,
+  highlightLocale,
 }: {
   label?: string;
   /**
@@ -67,6 +70,12 @@ export function LocalizedInput({
   onPasteEn?: (e: React.ClipboardEvent<HTMLInputElement>) => void;
   /** The tab to open on, when someone arrived from a page in that language. */
   initialLocale?: string;
+  /** Every language at once, one row each, instead of behind tabs. */
+  stacked?: boolean;
+  /** Stacked: the row that takes the cursor. */
+  focusLocale?: string;
+  /** Stacked: the row that reads as current, such as the language on show. */
+  highlightLocale?: string;
 }) {
   const [active, setActive] = useState<string>(
     initialLocale ?? routing.locales[0],
@@ -85,6 +94,55 @@ export function LocalizedInput({
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       onChange({ ...value, [active]: e.target.value }),
   };
+
+  if (stacked) {
+    return (
+      <div className={cn("grid content-start gap-1.5", className)}>
+        {label && (
+          <Label>
+            {label}
+            {required && <span className="text-destructive"> *</span>}
+          </Label>
+        )}
+        {locales.map((l) => {
+          const rowCaption = LOCALE_LABEL[l] ?? l.toUpperCase();
+          const row = {
+            value: value[l as keyof LocalizedValue] ?? "",
+            "aria-label": name ? `${name} (${rowCaption})` : rowCaption,
+            placeholder:
+              l === "en"
+                ? (placeholder ?? rowCaption)
+                : `${rowCaption} translation`,
+            autoFocus: focusLocale === l,
+            onChange: (
+              e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+            ) => onChange({ ...value, [l]: e.target.value }),
+          };
+          return (
+            <div
+              key={l}
+              className="grid grid-cols-[3rem_1fr] items-start gap-2"
+            >
+              <span
+                className={cn(
+                  "text-muted-foreground pt-2 text-xs",
+                  highlightLocale === l && "text-foreground font-semibold",
+                )}
+              >
+                {rowCaption}
+              </span>
+              {textarea ? (
+                <Textarea rows={rows} {...row} />
+              ) : (
+                <Input {...row} />
+              )}
+            </div>
+          );
+        })}
+        {hint && <p className="text-muted-foreground text-xs">{hint}</p>}
+      </div>
+    );
+  }
 
   return (
     // `content-start` so this never stretches to fill a taller grid cell, and

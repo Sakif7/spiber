@@ -52,7 +52,7 @@ export default async function MySoftwarePage({
               }}
             >
               <p style={{ color: "var(--color-text-muted)" }}>{t("empty")}</p>
-              <CtaButton href="/digihealth/products">{t("browse")}</CtaButton>
+              <CtaButton href={t("browseHref")}>{t("browse")}</CtaButton>
             </div>
           ) : (
             <div style={{ display: "grid", gap: "var(--s-4)" }}>

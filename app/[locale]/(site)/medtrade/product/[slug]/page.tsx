@@ -15,6 +15,7 @@ import { PriceTag } from "@/components/shop/price-tag";
 import { WishlistButton } from "@/components/shop/wishlist-button";
 import { ProductCard } from "@/components/shop/product-card";
 import { ShareButtons } from "@/components/blog/share-buttons";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   getProductBySlug,
   listRelatedProducts,
@@ -35,6 +36,9 @@ import { localePath } from "@/lib/i18n/intl-locale";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
+
+/** Read by position beside the catalogue's `shop.product.trust`. */
+const TRUST_ICONS = [Truck, BadgeCheck];
 
 export async function generateMetadata({
   params,
@@ -93,6 +97,7 @@ export default async function ProductDetail({
     listBrands().catch(() => []),
   ]);
   const wishlisted = wishIds.includes(productId);
+  const trust = t.raw("trust") as { title: string; note: string }[];
   // Brand + category labels for the related rail (categoryName drives the
   // eyebrow — delete the categoryName prop below to drop it).
   const relBrandMap = new Map(
@@ -168,292 +173,292 @@ export default async function ProductDetail({
       <Container
         style={{ display: "flex", flexDirection: "column", gap: "var(--s-10)" }}
       >
-        <Breadcrumb
-          items={[
-            { label: nav("home"), href: "/" },
-            { label: nav("instruments"), href: "/medtrade" },
-            ...(category
-              ? [
-                  {
-                    label: localize(category.name, l),
-                    href: `/medtrade/${category.slug}`,
-                  },
-                ]
-              : []),
-            { label: name },
-          ]}
-        />
+        <PageSections page="medtrade/product/:slug">
+          <Breadcrumb
+            key="breadcrumb"
+            items={[
+              { label: nav("home"), href: "/" },
+              { label: nav("instruments"), href: "/medtrade" },
+              ...(category
+                ? [
+                    {
+                      label: localize(category.name, l),
+                      href: `/medtrade/${category.slug}`,
+                    },
+                  ]
+                : []),
+              { label: name },
+            ]}
+          />
 
-        <div
-          className="equal-2col"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(0, 1.05fr) minmax(0, 1fr)",
-            gap: "var(--s-10)",
-            alignItems: "start",
-          }}
-        >
-          <ProductGallery images={product.images} name={name} />
+          <div
+            key="details"
+            className="equal-2col"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0, 1.05fr) minmax(0, 1fr)",
+              gap: "var(--s-10)",
+              alignItems: "start",
+            }}
+          >
+            <ProductGallery images={product.images} name={name} />
 
-          {/* Quote column */}
-          <div style={{ display: "grid", gap: "var(--s-5)" }}>
-            {brand && (
-              <span style={{ ...mono, color: "var(--color-brand-deep)" }}>
-                {localize(brand.name, l)}
-              </span>
-            )}
-            <h1
-              style={{
-                fontSize: "var(--fs-h2)",
-                color: "var(--color-text-strong)",
-                lineHeight: 1.12,
-                margin: 0,
-              }}
-            >
-              {name}
-            </h1>
-
-            {/* A price where there is one (a range when a negotiation floor is
-                set); otherwise "price on request". */}
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                fontSize: "var(--fs-h4)",
-                fontFamily: "var(--font-display)",
-                color: "var(--color-brand-deep)",
-                fontWeight: 700,
-              }}
-            >
-              <PriceTag
-                minor={product.priceMinor}
-                floorMinor={product.floorPriceMinor}
-                locale={l}
-                fallback={tq("priceOnRequest")}
-              />
-            </div>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "var(--fs-body-sm)",
-                color: "var(--color-text-muted)",
-                maxWidth: "46ch",
-              }}
-            >
-              {product.priceMinor == null
-                ? tq("priceOnRequestNote")
-                : !buyable
-                  ? tq("outOfStockNote")
-                  : product.floorPriceMinor != null &&
-                      product.floorPriceMinor < product.priceMinor
-                    ? tq("negotiableNote")
-                    : tq("medtradeDeliveryNote")}
-            </p>
-
-            <hr
-              style={{
-                border: 0,
-                borderTop: "1px solid var(--color-border)",
-                margin: 0,
-              }}
-            />
-
-            {/* Priced and in stock → cart/buy-now, plus asking for a proposal
-                on volume. Otherwise → the proposal path only. */}
-            {buyable ? (
-              <MedtradeBuyBox productId={productId} stockQty={available} />
-            ) : (
-              <AddToQuoteBox productId={productId} />
-            )}
-
-            <div
-              style={{
-                display: "flex",
-                gap: "var(--s-5)",
-                flexWrap: "wrap",
-                alignItems: "center",
-              }}
-            >
-              <WishlistButton
-                productId={productId}
-                initialWishlisted={wishlisted}
-                withLabel
-              />
-            </div>
-
-            <ShareButtons title={name} />
-
-            <div
-              style={{
-                ...mono,
-                display: "flex",
-                gap: "var(--s-4)",
-                flexWrap: "wrap",
-              }}
-            >
-              <span>
-                {t("sku")}: {product.sku}
-              </span>
-              {category && (
-                <span>
-                  {t("categories")}:{" "}
-                  <Link
-                    href={`/medtrade/${category.slug}`}
-                    style={{ color: "var(--color-brand-deep)" }}
-                  >
-                    {localize(category.name, l)}
-                  </Link>
+            {/* Quote column */}
+            <div style={{ display: "grid", gap: "var(--s-5)" }}>
+              {brand && (
+                <span style={{ ...mono, color: "var(--color-brand-deep)" }}>
+                  {localize(brand.name, l)}
                 </span>
               )}
-            </div>
-
-            {/* Trust badges */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "var(--s-3)",
-              }}
-            >
-              {[
-                {
-                  icon: Truck,
-                  title: t("trustDelivery"),
-                  note: t("deliveryNote"),
-                },
-                {
-                  icon: BadgeCheck,
-                  title: t("trustGenuine"),
-                  note: t("genuineNote"),
-                },
-              ].map(({ icon: Icon, title, note }) => (
-                <div
-                  key={title}
-                  style={{
-                    display: "flex",
-                    gap: 10,
-                    alignItems: "flex-start",
-                    padding: "var(--s-3) var(--s-4)",
-                    border: "1px solid var(--color-border)",
-                    borderRadius: "var(--r-lg)",
-                  }}
-                >
-                  <Icon
-                    size={18}
-                    color="var(--color-brand)"
-                    strokeWidth={1.75}
-                    style={{ flexShrink: 0, marginTop: 2 }}
-                  />
-                  <div style={{ display: "grid", gap: 2 }}>
-                    <strong
-                      style={{
-                        fontSize: "var(--fs-body-sm)",
-                        color: "var(--color-text-strong)",
-                      }}
-                    >
-                      {title}
-                    </strong>
-                    <span
-                      style={{
-                        fontSize: "var(--fs-caption)",
-                        color: "var(--color-text-muted)",
-                        lineHeight: 1.45,
-                      }}
-                    >
-                      {note}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Sections */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--s-8)",
-            maxWidth: 820,
-          }}
-        >
-          {product.description && (
-            <SectionBlock title={t("overview")}>
-              <p
+              <h1
                 style={{
-                  color: "var(--color-text)",
-                  lineHeight: "var(--lh-body)",
-                  whiteSpace: "pre-line",
+                  fontSize: "var(--fs-h2)",
+                  color: "var(--color-text-strong)",
+                  lineHeight: 1.12,
                   margin: 0,
                 }}
               >
-                {localize(product.description, l)}
-              </p>
-            </SectionBlock>
-          )}
+                {name}
+              </h1>
 
-          {product.specs.length > 0 && (
-            <SectionBlock title={t("specifications")}>
-              <table style={{ borderCollapse: "collapse", width: "100%" }}>
-                <tbody>
-                  {product.specs.map((s, i) => (
-                    <tr
-                      key={i}
-                      style={{ borderTop: "1px solid var(--color-hairline)" }}
+              {/* A price where there is one (a range when a negotiation floor is
+                set); otherwise "price on request". */}
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: "var(--fs-h4)",
+                  fontFamily: "var(--font-display)",
+                  color: "var(--color-brand-deep)",
+                  fontWeight: 700,
+                }}
+              >
+                <PriceTag
+                  minor={product.priceMinor}
+                  floorMinor={product.floorPriceMinor}
+                  locale={l}
+                  fallback={tq("priceOnRequest")}
+                />
+              </div>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "var(--fs-body-sm)",
+                  color: "var(--color-text-muted)",
+                  maxWidth: "46ch",
+                }}
+              >
+                {product.priceMinor == null
+                  ? tq("priceOnRequestNote")
+                  : !buyable
+                    ? tq("outOfStockNote")
+                    : product.floorPriceMinor != null &&
+                        product.floorPriceMinor < product.priceMinor
+                      ? tq("negotiableNote")
+                      : tq("medtradeDeliveryNote")}
+              </p>
+
+              <hr
+                style={{
+                  border: 0,
+                  borderTop: "1px solid var(--color-border)",
+                  margin: 0,
+                }}
+              />
+
+              {/* Priced and in stock → cart/buy-now, plus asking for a proposal
+                on volume. Otherwise → the proposal path only. */}
+              {buyable ? (
+                <MedtradeBuyBox productId={productId} stockQty={available} />
+              ) : (
+                <AddToQuoteBox productId={productId} />
+              )}
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: "var(--s-5)",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                }}
+              >
+                <WishlistButton
+                  productId={productId}
+                  initialWishlisted={wishlisted}
+                  withLabel
+                />
+              </div>
+
+              <ShareButtons title={name} />
+
+              <div
+                style={{
+                  ...mono,
+                  display: "flex",
+                  gap: "var(--s-4)",
+                  flexWrap: "wrap",
+                }}
+              >
+                <span>
+                  {t("sku")}: {product.sku}
+                </span>
+                {category && (
+                  <span>
+                    {t("categories")}:{" "}
+                    <Link
+                      href={`/medtrade/${category.slug}`}
+                      style={{ color: "var(--color-brand-deep)" }}
                     >
-                      <th
+                      {localize(category.name, l)}
+                    </Link>
+                  </span>
+                )}
+              </div>
+
+              {/* Trust badges */}
+              {trust.length > 0 && (
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "var(--s-3)",
+                  }}
+                >
+                  {trust.map(({ title, note }, i) => {
+                    const Icon = TRUST_ICONS[i % TRUST_ICONS.length];
+                    return (
+                      <div
+                        key={i}
                         style={{
-                          textAlign: "left",
-                          padding: "10px 16px 10px 0",
-                          color: "var(--color-text-muted)",
-                          fontWeight: 500,
-                          width: "40%",
-                          verticalAlign: "top",
+                          display: "flex",
+                          gap: 10,
+                          alignItems: "flex-start",
+                          padding: "var(--s-3) var(--s-4)",
+                          border: "1px solid var(--color-border)",
+                          borderRadius: "var(--r-lg)",
                         }}
                       >
-                        {localize(s.key, l)}
-                      </th>
-                      <td style={{ padding: "10px 0" }}>
-                        {localize(s.value, l)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </SectionBlock>
+                        <Icon
+                          size={18}
+                          color="var(--color-brand)"
+                          strokeWidth={1.75}
+                          style={{ flexShrink: 0, marginTop: 2 }}
+                        />
+                        <div style={{ display: "grid", gap: 2 }}>
+                          <strong
+                            style={{
+                              fontSize: "var(--fs-body-sm)",
+                              color: "var(--color-text-strong)",
+                            }}
+                          >
+                            {title}
+                          </strong>
+                          <span
+                            style={{
+                              fontSize: "var(--fs-caption)",
+                              color: "var(--color-text-muted)",
+                              lineHeight: 1.45,
+                            }}
+                          >
+                            {note}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Sections */}
+          <div
+            key="overview"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "var(--s-8)",
+              maxWidth: 820,
+            }}
+          >
+            {product.description && (
+              <SectionBlock title={t("overview")}>
+                <p
+                  style={{
+                    color: "var(--color-text)",
+                    lineHeight: "var(--lh-body)",
+                    whiteSpace: "pre-line",
+                    margin: 0,
+                  }}
+                >
+                  {localize(product.description, l)}
+                </p>
+              </SectionBlock>
+            )}
+
+            {product.specs.length > 0 && (
+              <SectionBlock title={t("specifications")}>
+                <table style={{ borderCollapse: "collapse", width: "100%" }}>
+                  <tbody>
+                    {product.specs.map((s, i) => (
+                      <tr
+                        key={i}
+                        style={{ borderTop: "1px solid var(--color-hairline)" }}
+                      >
+                        <th
+                          style={{
+                            textAlign: "left",
+                            padding: "10px 16px 10px 0",
+                            color: "var(--color-text-muted)",
+                            fontWeight: 500,
+                            width: "40%",
+                            verticalAlign: "top",
+                          }}
+                        >
+                          {localize(s.key, l)}
+                        </th>
+                        <td style={{ padding: "10px 0" }}>
+                          {localize(s.value, l)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </SectionBlock>
+            )}
+          </div>
+
+          {related.length > 0 && (
+            <Rail key="related" title={t("youMayLike")}>
+              <CardGrid columns={4}>
+                {related.map((p) => (
+                  <ProductCard
+                    key={String(p._id)}
+                    product={p}
+                    locale={l}
+                    mode="instruments"
+                    brandName={
+                      p.brandId ? relBrandMap.get(String(p.brandId)) : undefined
+                    }
+                    categoryName={relCategoryName}
+                  />
+                ))}
+              </CardGrid>
+            </Rail>
           )}
-        </div>
 
-        {related.length > 0 && (
-          <Rail title={t("youMayLike")}>
-            <CardGrid columns={4}>
-              {related.map((p) => (
-                <ProductCard
-                  key={String(p._id)}
-                  product={p}
-                  locale={l}
-                  mode="instruments"
-                  brandName={
-                    p.brandId ? relBrandMap.get(String(p.brandId)) : undefined
-                  }
-                  categoryName={relCategoryName}
-                />
-              ))}
-            </CardGrid>
-          </Rail>
-        )}
-
-        <RecentlyViewed
-          title={t("recentlyViewed")}
-          current={{
-            href: `/medtrade/product/${slug}`,
-            name,
-            image: product.images[0],
-            meta: undefined,
-          }}
-        />
+          <RecentlyViewed
+            key="recent"
+            title={t("recentlyViewed")}
+            current={{
+              href: `/medtrade/product/${slug}`,
+              name,
+              image: product.images[0],
+              meta: undefined,
+            }}
+          />
+        </PageSections>
       </Container>
     </section>
   );

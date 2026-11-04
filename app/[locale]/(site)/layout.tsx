@@ -12,9 +12,8 @@ import { LightModeGuard } from "@/components/layout/light-mode-guard";
 import { ChatWidget } from "@/components/chat/chat-widget";
 import { JsonLd } from "@/components/ui/json-ld";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
-import { SiteEditOverlay } from "@/components/site-editor/site-edit-overlay";
+import { PreviewBridge } from "@/components/site-editor/preview-bridge";
 import { canEditSite } from "@/lib/site-content/edit-mode";
-import { overlayImages } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
 
 /**
@@ -56,7 +55,7 @@ export default async function SiteLayout({
       <main>{children}</main>
       <Footer />
       <ChatWidget />
-      {canEdit ? <SiteEditOverlay images={await overlayImages()} /> : null}
+      {canEdit ? <PreviewBridge /> : null}
     </AuthModalProvider>
   );
 }

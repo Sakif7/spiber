@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { Arrow } from "@/components/ui";
 import { Cascade, type CascadeNode } from "@/components/layout/cascade/cascade";
 import { loadCatalogProducts } from "@/components/layout/cascade/load-products";
+import { MENU_RECORDS } from "@/lib/site-content/menus";
 
 type NavCat = {
   id: string;
@@ -33,6 +34,9 @@ const TEAL = "var(--teal-300)";
  * products (L3). Brands and empty-subtree categories cascade straight to
  * products (2 levels). Systems is a flat product grid. The engine
  * (`Cascade`) owns hover-intent + safe-triangle + keyboard.
+ *
+ * The cards are a list in the catalogue; `key` says which of them has rows from
+ * the database behind it. A card added to the list is a card and nothing more.
  */
 export function ProductsMega({
   divisions,
@@ -47,6 +51,7 @@ export function ProductsMega({
   const [active, setActive] = useState(0);
   const division = divisions[active] ?? divisions[0];
   const isSystems = division?.key === "systems";
+  const isInstruments = division?.key === "instruments";
 
   const [nav, setNav] = useState<{
     categories: NavCat[];
@@ -91,15 +96,18 @@ export function ProductsMega({
         kind: "product",
         href: `/digihealth/product/${p.slug}`,
         image: p.image,
+        editAt: MENU_RECORDS.software,
       }));
     }
-    if (!nav) return [];
+    if (!isInstruments || !nav) return [];
+    const products = MENU_RECORDS.medtradeProducts;
     const catNodes: CascadeNode[] = nav.categories.map((c) => ({
       id: `c:${c.id}`,
       label: c.name,
       kind: "category",
       href: `/medtrade/${c.slug}`,
       group: t("byCategory"),
+      editAt: MENU_RECORDS.medtradeCategories,
       loadChildren: () => {
         if (c.children.length) {
           return Promise.resolve(
@@ -108,11 +116,13 @@ export function ProductsMega({
               label: sub.name,
               kind: "subcategory" as const,
               href: `/medtrade/${sub.slug}`,
+              editAt: MENU_RECORDS.medtradeCategories,
               loadChildren: () =>
                 loadCatalogProducts(
                   locale,
                   `categoryId=${sub.id}`,
                   "/medtrade/product",
+                  products,
                 ),
             })),
           );
@@ -122,6 +132,7 @@ export function ProductsMega({
           locale,
           `categoryId=${c.id}`,
           "/medtrade/product",
+          products,
         );
       },
     }));
@@ -131,14 +142,20 @@ export function ProductsMega({
       kind: "brand",
       href: `/medtrade?brand=${b.id}`,
       group: t("byBrand"),
+      editAt: MENU_RECORDS.brands,
       loadChildren: () =>
-        loadCatalogProducts(locale, `brandId=${b.id}`, "/medtrade/product"),
+        loadCatalogProducts(
+          locale,
+          `brandId=${b.id}`,
+          "/medtrade/product",
+          products,
+        ),
     }));
     return [...catNodes, ...brandNodes];
-  }, [isSystems, systems, nav, locale, t]);
+  }, [isSystems, isInstruments, systems, nav, locale, t]);
 
   const loading =
-    (!isSystems && nav === null) || (isSystems && systems === null);
+    (isInstruments && nav === null) || (isSystems && systems === null);
 
   return (
     <div style={{ display: "flex", alignItems: "stretch", minWidth: 0 }}>
@@ -241,21 +258,27 @@ export function ProductsMega({
 
       {/* RIGHT: the cascade. Horizontal scroll is the last-resort fallback on
           very narrow viewports (columns keep their own vertical scroll). */}
-      <div
-        className="mega-scroll"
-        style={{
-          borderLeft: "1px solid var(--color-hairline)",
-          minWidth: 0,
-          display: "flex",
-          overflowX: "auto",
-        }}
-      >
-        {loading ? (
-          <ColumnSkeleton />
-        ) : (
-          <Cascade key={division?.key} roots={roots} onNavigate={onNavigate} />
-        )}
-      </div>
+      {(isInstruments || isSystems) && (
+        <div
+          className="mega-scroll"
+          style={{
+            borderLeft: "1px solid var(--color-hairline)",
+            minWidth: 0,
+            display: "flex",
+            overflowX: "auto",
+          }}
+        >
+          {loading ? (
+            <ColumnSkeleton />
+          ) : (
+            <Cascade
+              key={division?.key}
+              roots={roots}
+              onNavigate={onNavigate}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

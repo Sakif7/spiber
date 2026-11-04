@@ -1,6 +1,7 @@
 import { ok, fail } from "@/lib/http/respond";
 import { parseJson } from "@/lib/http/validate";
 import { clientIp, rateLimit } from "@/lib/auth/rate-limit";
+import { canEditSite } from "@/lib/site-content/edit-mode";
 import { proposalResponseSchema } from "@/lib/schemas/quotation";
 import { respondToProposal } from "@/lib/services/proposal-response.service";
 import { writeAudit } from "@/lib/repositories/audit.repo";
@@ -16,6 +17,8 @@ export async function POST(
   if (!rateLimit(`proposal-respond:${clientIp(req)}`, 10, 60_000).ok) {
     return fail({ code: "rate_limited" }, 429);
   }
+  // A super admin previewing the website is not the customer.
+  if (await canEditSite()) return fail({ code: "preview_only" }, 409);
   const { token } = await params;
   const parsed = await parseJson(req, proposalResponseSchema);
   if (!parsed.success)

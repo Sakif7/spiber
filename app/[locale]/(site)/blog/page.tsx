@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ComingSoon } from "@/components/ui/coming-soon";
 import { CardGrid } from "@/components/ui/card-grid";
 import { LiveSearch } from "@/components/ui/live-search";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { Link } from "@/i18n/navigation";
 import { PostCard } from "@/components/blog/post-card";
 import {
@@ -94,14 +95,15 @@ export default async function BlogIndex({
   });
 
   return (
-    <>
+    <PageSections page="blog">
       <PageHeader
+        key="header"
         eyebrow={nav("blog")}
         title={t("title")}
         description={t("lede")}
         breadcrumbs={[{ label: nav("home"), href: "/" }, { label: t("title") }]}
       />
-      <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
+      <section key="posts" style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
         <Container style={{ display: "grid", gap: "var(--s-6)" }}>
           {/* Search + category filters */}
           <div
@@ -193,6 +195,6 @@ export default async function BlogIndex({
           )}
         </Container>
       </section>
-    </>
+    </PageSections>
   );
 }

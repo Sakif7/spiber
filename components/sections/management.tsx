@@ -43,7 +43,7 @@ export function Management({ team }: { team: TeamMemberView[] }) {
           />
           <Reveal delay={200} style={{ alignSelf: "end" }}>
             <Link
-              href="/company/team"
+              href={t("viewFullTeamHref")}
               style={{
                 alignSelf: "end",
                 justifySelf: "end",

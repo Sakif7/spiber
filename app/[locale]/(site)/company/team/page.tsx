@@ -1,9 +1,9 @@
-import { draftMode } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Container, PageHeader, Section } from "@/components/ui";
 import { TeamGrid } from "@/components/sections/team-grid";
 import { CompanyTabs } from "@/components/layout/section-tabs";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { getPublicTeam } from "@/lib/services/team.service";
 import { namespaceMetadata } from "@/lib/seo/metadata";
 import { getSiteImage } from "@/lib/site-content/site-data";
@@ -36,39 +36,31 @@ export default async function ManagingBodyPage({
   const t = await getTranslations({ locale, namespace: "pages.team" });
   const nav = await getTranslations({ locale, namespace: "nav" });
   const team = await getPublicTeam(locale as Locale);
-  const editing = (await draftMode()).isEnabled;
   const heroImage = await getSiteImage("team.hero");
 
   return (
-    <>
+    <PageSections page="company/team">
       <PageHeader
+        key="header"
         title={t("title")}
         description={t("description")}
         image={heroImage}
         imageAlt={t("title")}
+        imageSlot="team.hero"
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: nav("company") },
           { label: t("breadcrumb") },
         ]}
       />
-      <CompanyTabs />
+      <CompanyTabs key="tabs" />
 
-      <Section>
+      <Section key="team">
         <Container>
           {/* Everyone, directors first. */}
-          <div
-            {...(editing
-              ? {
-                  "data-site-edit-href": "/admin/company/website/team",
-                  "data-site-edit-label": "The managing body",
-                }
-              : {})}
-          >
-            <TeamGrid team={team} columns={columnsFor(team.length)} />
-          </div>
+          <TeamGrid team={team} columns={columnsFor(team.length)} />
         </Container>
       </Section>
-    </>
+    </PageSections>
   );
 }

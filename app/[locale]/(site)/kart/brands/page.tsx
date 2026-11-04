@@ -4,9 +4,10 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Link } from "@/i18n/navigation";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { listBrands } from "@/lib/repositories/taxonomy.repo";
 import { localize } from "@/lib/schemas/localized";
-import { kartCarousel } from "@/lib/site-content/heroes";
+import { KART_CAROUSEL, kartCarousel } from "@/lib/site-content/heroes";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
@@ -52,12 +53,14 @@ export default async function KartBrandsPage({
   }));
 
   return (
-    <>
+    <PageSections page="kart/brands">
       <PageHeader
+        key="header"
         eyebrow={t("eyebrow")}
         title={t("title")}
         description={t("lede")}
         images={await kartCarousel()}
+        imageSlots={KART_CAROUSEL}
         imageAlt={t("title")}
         stats={[{ value: String(brands.length), label: t("count") }]}
         breadcrumbs={[
@@ -66,7 +69,7 @@ export default async function KartBrandsPage({
           { label: t("breadcrumb") },
         ]}
       />
-      <Section py="clamp(40px, 5vw, 80px)">
+      <Section key="brands" py="clamp(40px, 5vw, 80px)">
         <Container>
           {brands.length === 0 ? (
             <p
@@ -118,6 +121,6 @@ export default async function KartBrandsPage({
           )}
         </Container>
       </Section>
-    </>
+    </PageSections>
   );
 }

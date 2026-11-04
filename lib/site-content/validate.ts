@@ -55,7 +55,12 @@ export function checkMessage(value: string, original: string): string | null {
 
 /** Only a real address: this is what keeps `javascript:` out of a link. */
 export function checkHref(value: string): string | null {
-  return /^(\/|#|https?:\/\/|mailto:|tel:)/i.test(value.trim())
-    ? null
-    : "A link must start with /, https://, mailto: or tel:";
+  const href = value.trim();
+  if (!/^(\/|#|https?:\/\/|mailto:|tel:)/i.test(href)) {
+    return "A link must start with /, https://, mailto: or tel:";
+  }
+  // Links are read through the same formatter as text, where these mean something.
+  return /[\s{}<>]/.test(href)
+    ? "A link cannot contain spaces or any of { } < >"
+    : null;
 }

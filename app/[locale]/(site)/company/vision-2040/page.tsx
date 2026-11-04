@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { PageHeader } from "@/components/ui";
 import { CompanyTabs } from "@/components/layout/section-tabs";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { namespaceMetadata } from "@/lib/seo/metadata";
 import { getSiteImage } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
@@ -39,30 +40,33 @@ export default async function Vision2040Page({
   const heroImage = await getSiteImage("vision.hero");
 
   return (
-    <>
+    <PageSections page="company/vision-2040">
       <PageHeader
+        key="header"
         title={hero("title")}
         description={hero("description")}
         image={heroImage}
         imageAlt={hero("title")}
+        imageSlot="vision.hero"
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: nav("company") },
           { label: hero("breadcrumb") },
         ]}
       />
-      <CompanyTabs />
-      <VisionIntro />
-      <VisionCompass />
-      <VisionTransformations />
+      <CompanyTabs key="tabs" />
+      <VisionIntro key="intro" />
+      <VisionCompass key="compass" />
+      <VisionTransformations key="transformations" />
       <CompanyCta
+        key="cta"
         title={cta("title")}
         description={cta("description")}
-        primaryHref="/contact"
+        primaryHref={cta("primaryHref")}
         primaryLabel={cta("primary")}
-        secondaryHref="/company/career"
+        secondaryHref={cta("secondaryHref")}
         secondaryLabel={cta("secondary")}
       />
-    </>
+    </PageSections>
   );
 }

@@ -6,6 +6,7 @@ import { ComingSoon } from "@/components/ui/coming-soon";
 import { LiveSearch } from "@/components/ui/live-search";
 import { Reveal } from "@/components/ui/reveal";
 import { EventCard } from "@/components/company/events/event-card";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { listPublishedEvents } from "@/lib/repositories/events.repo";
 import { namespaceMetadata } from "@/lib/seo/metadata";
 import { getSiteImage } from "@/lib/site-content/site-data";
@@ -75,70 +76,77 @@ export default async function EventsIndex({
 
   return (
     <>
-      <PageHeader
-        eyebrow={nav("company")}
-        title={t("hero.title")}
-        description={t("hero.description")}
-        image={heroImage}
-        imageAlt={t("hero.title")}
-        breadcrumbs={[
-          { label: nav("home"), href: "/" },
-          { label: nav("company") },
-          { label: t("hero.breadcrumb") },
-        ]}
-      />
-      <CompanyTabs />
-      <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
-        <Container style={{ display: "grid", gap: "var(--s-8)" }}>
-          {showEmpty ? (
-            <ComingSoon
-              title={t("empty.title")}
-              description={t("empty.description")}
-            />
-          ) : (
-            <>
-              <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                <LiveSearch
-                  placeholder={t("searchPlaceholder")}
-                  ariaLabel={t("search")}
-                  size="sm"
-                  style={{ width: "min(320px, 100%)" }}
-                />
-              </div>
+      <PageSections page="company/events">
+        <PageHeader
+          key="header"
+          eyebrow={nav("company")}
+          title={t("hero.title")}
+          description={t("hero.description")}
+          image={heroImage}
+          imageAlt={t("hero.title")}
+          imageSlot="events.hero"
+          breadcrumbs={[
+            { label: nav("home"), href: "/" },
+            { label: nav("company") },
+            { label: t("hero.breadcrumb") },
+          ]}
+        />
+        <CompanyTabs key="tabs" />
+        <section
+          key="events"
+          style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}
+        >
+          <Container style={{ display: "grid", gap: "var(--s-8)" }}>
+            {showEmpty ? (
+              <ComingSoon
+                title={t("empty.title")}
+                description={t("empty.description")}
+              />
+            ) : (
+              <>
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <LiveSearch
+                    placeholder={t("searchPlaceholder")}
+                    ariaLabel={t("search")}
+                    size="sm"
+                    style={{ width: "min(320px, 100%)" }}
+                  />
+                </div>
 
-              <div>
-                <h2 style={sectionHeading}>{t("upcoming")}</h2>
-                {upcoming.length === 0 ? (
-                  <p style={{ color: "var(--color-text-muted)" }}>
-                    {t("noUpcoming")}
-                  </p>
-                ) : (
-                  <div style={grid}>
-                    {upcoming.map((e, i) => (
-                      <Reveal key={String(e._id)} delay={(i % 3) * 70}>
-                        <EventCard event={e} locale={l} />
-                      </Reveal>
-                    ))}
+                <div>
+                  <h2 style={sectionHeading}>{t("upcoming")}</h2>
+                  {upcoming.length === 0 ? (
+                    <p style={{ color: "var(--color-text-muted)" }}>
+                      {t("noUpcoming")}
+                    </p>
+                  ) : (
+                    <div style={grid}>
+                      {upcoming.map((e, i) => (
+                        <Reveal key={String(e._id)} delay={(i % 3) * 70}>
+                          <EventCard event={e} locale={l} />
+                        </Reveal>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {past.length > 0 && (
+                  <div>
+                    <h2 style={sectionHeading}>{t("past")}</h2>
+                    <div style={grid}>
+                      {past.map((e, i) => (
+                        <Reveal key={String(e._id)} delay={(i % 3) * 70}>
+                          <EventCard event={e} locale={l} />
+                        </Reveal>
+                      ))}
+                    </div>
                   </div>
                 )}
-              </div>
-
-              {past.length > 0 && (
-                <div>
-                  <h2 style={sectionHeading}>{t("past")}</h2>
-                  <div style={grid}>
-                    {past.map((e, i) => (
-                      <Reveal key={String(e._id)} delay={(i % 3) * 70}>
-                        <EventCard event={e} locale={l} />
-                      </Reveal>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </Container>
-      </section>
+              </>
+            )}
+          </Container>
+        </section>
+      </PageSections>
       <style>{`
         .event-card { transition: transform 320ms cubic-bezier(.16,1,.3,1), box-shadow 320ms cubic-bezier(.16,1,.3,1), border-color 320ms; }
         .event-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--teal-300); }

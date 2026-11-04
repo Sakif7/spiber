@@ -1,3 +1,5 @@
+import { AREA_LISTS } from "./pages/lists";
+import type { EmptyItem } from "./pages/types";
 import { isUnder } from "./paths";
 
 /**
@@ -91,6 +93,7 @@ const HIDDEN_PREFIXES = [
   "admin",
   "home.capitalEquipment.items",
   "home.businessSegments",
+  "home.divisions",
   "marketplace.landing",
   "marketplace.heroSection",
   "marketplace.trust",
@@ -100,22 +103,92 @@ const HIDDEN_PREFIXES = [
   "pages.contact",
   // A missing record 404s before these are read.
   "tourism.recordFallback",
+  "tourism.why",
+  "tourism.hub.lede",
+  "tourism.hub.exploreDestinations",
+  "tourism.hub.browsePackages",
+  "tourism.hub.popularPackages",
+  "tourism.hub.explore",
+  "tourism.hub.whyTitle",
+  "tourism.hub.whyLede",
+  "tourism.hub.trackCase",
+  "tourism.filters.specialty",
+  "tourism.filters.country",
+  "tourism.filters.category",
+  "tourism.filters.clear",
+  "tourism.case.section",
+  "tourism.case.addDocument",
+  "tourism.partner.documents",
+  "tourism.account.viewQuotation",
+  // No page renders this form.
+  "tourism.travel.transfer",
+  "marketplace.home.shopByCategory",
+  "marketplace.home.deals",
+  "marketplace.home.featured",
+  "shop.hub.shopByCategory",
+  "shop.hub.featured",
+  "shop.hub.browseAll",
+  "shop.listing.apply",
+  "shop.listing.anyRating",
+  "shop.product.shippingBody",
+  "shop.product.frequentlyBought",
+  "shop.product.trustWarranty",
+  "shop.product.trustSupport",
+  "shop.product.requestQuote",
+  "shop.product.payOffline",
+  "shop.product.payOfflineNote",
+  "shop.cart.qty",
+  "shop.confirmation.lookupTitle",
+  "quotation.priceOnRequestNoteShort",
+  "quotation.listPrice",
+  "quotation.floorPrice",
+  "systems.catalog.empty",
+  "systems.product.screenshots",
+  "systems.product.pricingLabel",
+  "academy.course.level",
+  "academy.player.lessonList",
+  "academy.player.freePreview",
+  "academy.player.textLesson",
+  "academy.quiz.title",
+  "academy.enrollment.title",
+  "academy.certificate.invalid",
+  "hubs.academy.title",
+  "hubs.academy.description",
 ];
 
-/** Identifiers inside a list item: code reads these, people do not. */
-const HIDDEN_FIELDS = new Set(["key", "id"]);
+/**
+ * Identifiers on a list entry: code reads and compares these, people do not. Never
+ * offered for editing, and never marked in the preview, where a mark would stop
+ * `kind === "steps"` matching.
+ */
+const IDENTIFIER_FIELDS = new Set([
+  "key",
+  "id",
+  "kind",
+  "icon",
+  "tone",
+  "slug",
+]);
+
+export function isIdentifierField(key: string): boolean {
+  const parts = key.split(".");
+  // Only on an entry of a list: `academy.certificate.id` is a label reading "ID".
+  return (
+    IDENTIFIER_FIELDS.has(parts[parts.length - 1]) &&
+    /^\d+$/.test(parts[parts.length - 2] ?? "")
+  );
+}
 
 export function isHiddenKey(key: string): boolean {
   if (HIDDEN_PREFIXES.some((p) => isUnder(key, p))) return true;
-  return HIDDEN_FIELDS.has(key.slice(key.lastIndexOf(".") + 1));
+  return isIdentifierField(key);
 }
 
 /** The last segment is what kind of value this is: an address is not prose. */
 export function isHrefKey(key: string): boolean {
-  return key.slice(key.lastIndexOf(".") + 1) === "href";
+  const field = key.slice(key.lastIndexOf(".") + 1);
+  return field === "href" || field.endsWith("Href");
 }
-
-type EmptyItem = string | { [field: string]: EmptyItem | EmptyItem[] };
 
 /**
  * Lists a person may add to and remove from. Everything else is edit-in-place:
@@ -143,7 +216,7 @@ export const RESIZABLE_LISTS: { path: string; item: EmptyItem }[] = [
   },
   { path: "home.skillDevelopment.tabs.*.bullets", item: "" },
   { path: "home.skillDevelopment.emptyPoints", item: "" },
-  { path: "home.csr.pillars", item: { title: "", body: "" } },
+  { path: "home.csr.pillars", item: { title: "", body: "", tag: "" } },
   { path: "about.encounter.points", item: "" },
   { path: "about.message.slides.*.paragraphs", item: "" },
   { path: "philosophy.pillars.items", item: { key: "", label: "", body: "" } },
@@ -151,7 +224,7 @@ export const RESIZABLE_LISTS: { path: string; item: EmptyItem }[] = [
   { path: "vision2040.intro.paragraphs", item: "" },
   { path: "vision2040.compass.items", item: { key: "", title: "", body: "" } },
   { path: "vision2040.transformations.items", item: { title: "", body: "" } },
-  { path: "career.hiring.steps", item: { title: "", body: "" } },
+  { path: "career.hiring.steps", item: { title: "", desc: "" } },
   { path: "footer.nav.*.links", item: { label: "", href: "" } },
   { path: "footer.nav.*.sections.*.links", item: { label: "", href: "" } },
   {
@@ -172,7 +245,7 @@ export const RESIZABLE_LISTS: { path: string; item: EmptyItem }[] = [
   },
   { path: "pages.refundShipping.sections.*.paragraphs", item: "" },
   { path: "chat.starters", item: "" },
-  { path: "tourism.services.*.items", item: "" },
+  ...AREA_LISTS,
 ];
 
 function matches(pattern: string, path: string): boolean {

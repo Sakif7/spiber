@@ -5,18 +5,32 @@ import { siteContentSaveSchema } from "@/lib/schemas/site-content";
 import {
   getContentEntry,
   getListValues,
+  listContent,
   resetSiteContent,
   saveSiteContent,
 } from "@/lib/services/site-content.service";
-import { writeAudit } from "@/lib/repositories/audit.repo";
 
 export const dynamic = "force-dynamic";
 
-/** One editable entry: the click-to-edit panel asks for what it just clicked. */
+/**
+ * One entry by `key`, or a search over every text. These writes only touch drafts,
+ * saved as someone types: the audit trail starts at Publish, which is what reaches
+ * visitors, and each draft row carries who changed it.
+ */
 export async function GET(req: Request) {
   const admin = await requireSuperAdmin();
   if (!admin) return fail({ code: "forbidden" }, 403);
-  const key = new URL(req.url).searchParams.get("key") ?? "";
+  const params = new URL(req.url).searchParams;
+  const key = params.get("key");
+  if (key === null) {
+    return ok(
+      await listContent({
+        q: params.get("q") ?? undefined,
+        page: Math.max(1, Number(params.get("page")) || 1),
+        pageSize: 40,
+      }),
+    );
+  }
   const entry = await getContentEntry(key);
   if (!entry) return fail({ code: "not_found" }, 404);
   return ok({
@@ -39,34 +53,15 @@ export async function PUT(req: Request) {
       result.code === "not_found" ? 404 : 400,
     );
   }
-  await writeAudit(
-    {
-      actorId: admin.sub,
-      action: "website.content.save",
-      entityType: "SiteContent",
-      entityId: parsed.data.key,
-      after: parsed.data,
-    },
-    req,
-  );
   return ok({ key: parsed.data.key });
 }
 
-/** Back to what shipped. */
+/** Back to what shipped, as a draft like any other change. */
 export async function DELETE(req: Request) {
   const admin = await requireSuperAdmin();
   if (!admin) return fail({ code: "forbidden" }, 403);
   const key = new URL(req.url).searchParams.get("key") ?? "";
   const result = await resetSiteContent(key, admin);
   if (!result.ok) return fail({ code: result.code }, 404);
-  await writeAudit(
-    {
-      actorId: admin.sub,
-      action: "website.content.reset",
-      entityType: "SiteContent",
-      entityId: key,
-    },
-    req,
-  );
   return ok({ key });
 }

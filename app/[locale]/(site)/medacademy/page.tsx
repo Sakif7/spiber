@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ComingSoon } from "@/components/ui/coming-soon";
 import { CardGrid } from "@/components/ui/card-grid";
 import { CtaButton } from "@/components/ui/cta-button";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { CourseCard } from "@/components/academy/course-card";
 import { listCourses } from "@/lib/repositories/courses.repo";
 import { getSiteImage } from "@/lib/site-content/site-data";
@@ -49,12 +50,14 @@ export default async function AcademyHub({
   }
 
   return (
-    <>
+    <PageSections page="medacademy">
       <PageHeader
+        key="header"
         eyebrow={hub("eyebrow")}
         title={t("hub.title")}
         description={t("hub.lede")}
         image={await getSiteImage("academy.hero")}
+        imageSlot="academy.hero"
         imageAlt={t("hub.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
@@ -62,9 +65,12 @@ export default async function AcademyHub({
         ]}
       />
       {courses.length === 0 ? (
-        <ComingSoon />
+        <ComingSoon key="featured" />
       ) : (
-        <section style={{ paddingBlock: "clamp(48px, 6vw, 96px)" }}>
+        <section
+          key="featured"
+          style={{ paddingBlock: "clamp(48px, 6vw, 96px)" }}
+        >
           <Container
             style={{
               display: "flex",
@@ -89,7 +95,7 @@ export default async function AcademyHub({
               >
                 {t("hub.featured")}
               </h2>
-              <CtaButton href="/medacademy/courses" variant="ghost">
+              <CtaButton href={t("hub.browseAllHref")} variant="ghost">
                 {t("hub.browseAll")}
               </CtaButton>
             </div>
@@ -101,6 +107,6 @@ export default async function AcademyHub({
           </Container>
         </section>
       )}
-    </>
+    </PageSections>
   );
 }

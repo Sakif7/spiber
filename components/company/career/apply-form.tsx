@@ -196,7 +196,7 @@ export function ApplyForm({ jobId }: { jobId: string }) {
           {t("success.reference")}: {success}
         </p>
         <Link
-          href="/company/career"
+          href={t("success.anotherHref")}
           style={{
             marginTop: 4,
             color: "var(--color-brand-deep)",

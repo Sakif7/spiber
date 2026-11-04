@@ -833,7 +833,9 @@ export function CaseLookupForm() {
           />
         </Field>
         <div>
-          <CtaButton onClick={submit}>{busy ? "…" : t("submit")}</CtaButton>
+          <CtaButton onClick={submit}>
+            {busy ? t("submitting") : t("submit")}
+          </CtaButton>
         </div>
       </div>
 

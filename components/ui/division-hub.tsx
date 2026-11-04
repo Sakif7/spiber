@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "./page-header";
 import { ComingSoon } from "./coming-soon";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { getSiteImage } from "@/lib/site-content/site-data";
 import type { SiteImageSlot } from "@/lib/site-content/images";
 import type { Locale } from "@/i18n/routing";
@@ -13,7 +14,8 @@ const DIVISION_HERO: Record<string, SiteImageSlot | undefined> = {
 
 /**
  * Standard division/blog hub: localized page header + branded "Coming soon"
- * empty state. Reads copy from the `hubs.<division>` catalog namespace.
+ * empty state. Reads copy from the `hubs.<division>` catalog namespace; the
+ * division is also its page id in the website editor (`lib/site-content/pages`).
  */
 export async function DivisionHub({
   locale,
@@ -28,16 +30,18 @@ export async function DivisionHub({
   const image = slot ? await getSiteImage(slot) : undefined;
 
   return (
-    <>
+    <PageSections page={division}>
       <PageHeader
+        key="header"
         eyebrow={t("eyebrow")}
         title={t("title")}
         description={t("description")}
         image={image}
+        imageSlot={slot}
         imageAlt={t("title")}
         breadcrumbs={[{ label: nav("home"), href: "/" }, { label: t("title") }]}
       />
-      <ComingSoon />
-    </>
+      <ComingSoon key="comingSoon" />
+    </PageSections>
   );
 }

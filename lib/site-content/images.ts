@@ -4,7 +4,13 @@
  * Client-safe. Photos that belong to a record (a product, a post, a doctor) are
  * edited on that record, not here.
  */
-export type SiteImage = { group: string; label: string; src: string };
+export type SiteImage = {
+  group: string;
+  label: string;
+  src: string;
+  /** The catalogue object it illustrates: a click on that text offers it too. */
+  near?: string;
+};
 
 const SMILING_TEAM = "/smiling-medical-team-portrait.jpeg";
 const OPERATING_ROOM = "/modern-operating-room-equipment.jpeg";
@@ -41,51 +47,61 @@ export const SITE_IMAGES = {
     group: "Home page",
     label: "Hero tile: Medtrade",
     src: OPERATING_ROOM,
+    near: "home.hero.tiles.medtrade",
   },
   "home.hero.kart": {
     group: "Home page",
     label: "Hero tile: Spiber Kart",
     src: "/icu-patient-blood-pressure-monitor.jpeg",
+    near: "home.hero.tiles.kart",
   },
   "home.hero.digihealth": {
     group: "Home page",
     label: "Hero tile: Digihealth",
     src: "/bento-software.png",
+    near: "home.hero.tiles.digihealth",
   },
   "home.hero.academy": {
     group: "Home page",
     label: "Hero tile: MedAcademy",
     src: CPR_MANIKIN,
+    near: "home.hero.tiles.academy",
   },
   "home.hero.tourism": {
     group: "Home page",
     label: "Hero tile: Tourism",
     src: CHERRY_ROAD,
+    near: "home.hero.tiles.tourism",
   },
   "home.hero.health": {
     group: "Home page",
     label: "Hero tile: Health Corner",
     src: NURSE_HOME_CARE,
+    near: "home.hero.tiles.health",
   },
   "home.pillars.1": {
     group: "Home page",
     label: "Pillar card 1",
     src: SMILING_TEAM,
+    near: "home.pillars.items.0",
   },
   "home.pillars.2": {
     group: "Home page",
     label: "Pillar card 2",
     src: OPERATING_ROOM,
+    near: "home.pillars.items.1",
   },
   "home.pillars.3": {
     group: "Home page",
     label: "Pillar card 3",
     src: NURSE_REASSURING,
+    near: "home.pillars.items.2",
   },
   "home.pillars.4": {
     group: "Home page",
     label: "Pillar card 4",
     src: LAB_TECHNICIAN,
+    near: "home.pillars.items.3",
   },
   "home.testimonials.1": {
     group: "Home page",
@@ -103,11 +119,13 @@ export const SITE_IMAGES = {
     group: "About",
     label: "Page header",
     src: "/doctor-intern.png",
+    near: "about.hero",
   },
   "about.reception": {
     group: "About",
     label: "Reception photo",
     src: "/reception.png",
+    near: "about.passion",
   },
   "about.passion.1": {
     group: "About",
@@ -133,6 +151,7 @@ export const SITE_IMAGES = {
     group: "About",
     label: "Encounter section",
     src: OPERATING_ROOM,
+    near: "about.encounter",
   },
   "about.message.portrait": {
     group: "About",
@@ -144,42 +163,59 @@ export const SITE_IMAGES = {
     label: "Managing director's signature",
     src: "/signature.png",
   },
+  "about.message.portrait.2": {
+    group: "About",
+    label: "Portrait for another leadership message",
+    src: SMILING_TEAM,
+  },
+  "about.message.portrait.3": {
+    group: "About",
+    label: "Portrait for a further leadership message",
+    src: SMILING_TEAM,
+  },
 
   // ── Company pages ──────────────────────────────────────────────────────
   "philosophy.hero": {
     group: "Company pages",
     label: "Corporate philosophy: page header",
     src: SMILING_TEAM,
+    near: "philosophy.hero",
   },
   "philosophy.intro": {
     group: "Company pages",
     label: "Corporate philosophy: introduction",
     src: NURSE_HOME_CARE,
+    near: "philosophy.intro",
   },
   "philosophy.values": {
     group: "Company pages",
     label: "Corporate philosophy: values",
     src: "/medical-team-thumbs-up-from-above.jpeg",
+    near: "philosophy.values",
   },
   "vision.hero": {
     group: "Company pages",
     label: "Vision 2040: page header",
     src: SURGEON_SCREEN,
+    near: "vision2040.hero",
   },
   "vision.intro": {
     group: "Company pages",
     label: "Vision 2040: introduction",
     src: "/radiology-technician-by-ct-scanner.jpeg",
+    near: "vision2040.intro",
   },
   "team.hero": {
     group: "Company pages",
     label: "Managing Body: page header",
     src: SMILING_TEAM,
+    near: "pages.team",
   },
   "career.hero": {
     group: "Company pages",
     label: "Careers: page header",
     src: SMILING_TEAM,
+    near: "career.hero",
   },
   "career.job": {
     group: "Company pages",
@@ -190,11 +226,95 @@ export const SITE_IMAGES = {
     group: "Company pages",
     label: "Events: page header, and any event with no cover",
     src: CPR_MANIKIN,
+    near: "events.hero",
   },
   "gallery.hero": {
     group: "Company pages",
     label: "Gallery: page header, and any album with no cover",
     src: TEAM_CHEERING,
+    near: "gallery.hero",
+  },
+
+  // ── User guide ─────────────────────────────────────────────────────────
+  "guide.home": {
+    group: "User guide",
+    label: "Screenshot: the home page",
+    src: "/guide/home.jpg",
+  },
+  "guide.medtrade-filters": {
+    group: "User guide",
+    label: "Screenshot: filtering the Medtrade catalogue",
+    src: "/guide/medtrade-filters.jpg",
+  },
+  "guide.medtrade-price-range": {
+    group: "User guide",
+    label: "Screenshot: a negotiable price",
+    src: "/guide/medtrade-price-range.jpg",
+  },
+  "guide.medtrade-checkout": {
+    group: "User guide",
+    label: "Screenshot: Medtrade checkout",
+    src: "/guide/medtrade-checkout.jpg",
+  },
+  "guide.medtrade-invoice": {
+    group: "User guide",
+    label: "Screenshot: an order's invoice",
+    src: "/guide/medtrade-invoice.jpg",
+  },
+  "guide.medtrade-credit": {
+    group: "User guide",
+    label: "Screenshot: the credit facility page",
+    src: "/guide/medtrade-credit.jpg",
+  },
+  "guide.kart-home": {
+    group: "User guide",
+    label: "Screenshot: Spiber Kart",
+    src: "/guide/kart-home.jpg",
+  },
+  "guide.kart-product": {
+    group: "User guide",
+    label: "Screenshot: a discounted product",
+    src: "/guide/kart-product.jpg",
+  },
+  "guide.account-order-detail": {
+    group: "User guide",
+    label: "Screenshot: an order in an account",
+    src: "/guide/account-order-detail.jpg",
+  },
+  "guide.academy-course-detail": {
+    group: "User guide",
+    label: "Screenshot: a course page",
+    src: "/guide/academy-course-detail.jpg",
+  },
+  "guide.digihealth-product": {
+    group: "User guide",
+    label: "Screenshot: a software product page",
+    src: "/guide/digihealth-product.jpg",
+  },
+  "guide.tourism-consultation-form": {
+    group: "User guide",
+    label: "Screenshot: the consultation request",
+    src: "/guide/tourism-consultation-form.jpg",
+  },
+  "guide.tourism-case-lookup": {
+    group: "User guide",
+    label: "Screenshot: tracking a case",
+    src: "/guide/tourism-case-lookup.jpg",
+  },
+  "guide.account-orders": {
+    group: "User guide",
+    label: "Screenshot: the orders in an account",
+    src: "/guide/account-orders.jpg",
+  },
+  "guide.seller-dashboard": {
+    group: "User guide",
+    label: "Screenshot: the seller portal",
+    src: "/guide/seller-dashboard.jpg",
+  },
+  "guide.chat-assistant": {
+    group: "User guide",
+    label: "Screenshot: the chat assistant",
+    src: "/guide/chat-assistant.jpg",
   },
 
   // ── Medtrade ───────────────────────────────────────────────────────────
@@ -207,21 +327,25 @@ export const SITE_IMAGES = {
     group: "Medtrade",
     label: "Home carousel 1",
     src: OPERATING_ROOM,
+    near: "shop.hub",
   },
   "medtrade.carousel.2": {
     group: "Medtrade",
     label: "Home carousel 2",
     src: "/icu-ventilators-between-hospital-beds.jpeg",
+    near: "shop.hub",
   },
   "medtrade.carousel.3": {
     group: "Medtrade",
     label: "Home carousel 3",
     src: "/c-arm-xray-imaging-system.jpeg",
+    near: "shop.hub",
   },
   "medtrade.carousel.4": {
     group: "Medtrade",
     label: "Home carousel 4",
     src: "/radiology-technician-by-ct-scanner.jpeg",
+    near: "shop.hub",
   },
   "medtrade.category.medical-furniture": {
     group: "Medtrade",
@@ -269,21 +393,25 @@ export const SITE_IMAGES = {
     group: "Spiber Kart",
     label: "Shop carousel 1",
     src: TEAM_CHEERING,
+    near: "marketplace.shop",
   },
   "kart.carousel.2": {
     group: "Spiber Kart",
     label: "Shop carousel 2",
     src: "/elderly-patient-bedside-vital-signs-monitor.jpeg",
+    near: "marketplace.shop",
   },
   "kart.carousel.3": {
     group: "Spiber Kart",
     label: "Shop carousel 3",
     src: "/icu-patient-blood-pressure-monitor.jpeg",
+    near: "marketplace.shop",
   },
   "kart.carousel.4": {
     group: "Spiber Kart",
     label: "Shop carousel 4",
     src: "/iv-infusion-pump-bedside.jpeg",
+    near: "marketplace.shop",
   },
   "kart.category.medical": {
     group: "Spiber Kart",
@@ -319,16 +447,19 @@ export const SITE_IMAGES = {
     group: "Spiber Kart",
     label: "Help section photo 1",
     src: SMILING_TEAM,
+    near: "marketplace.support.human",
   },
   "kart.help.2": {
     group: "Spiber Kart",
     label: "Help section photo 2",
     src: NURSE_REASSURING,
+    near: "marketplace.support.returns",
   },
   "kart.help.3": {
     group: "Spiber Kart",
     label: "Help section photo 3",
     src: "/empty-hospital-ward-beds-by-windows.jpeg",
+    near: "marketplace.support.bulk",
   },
 
   // ── Other divisions ────────────────────────────────────────────────────
@@ -336,44 +467,57 @@ export const SITE_IMAGES = {
     group: "Digihealth",
     label: "Page header",
     src: SURGEON_SCREEN,
+    near: "systems.hub",
   },
   "academy.hero": {
     group: "MedAcademy",
     label: "Page header",
     src: CPR_MANIKIN,
+    near: "academy.hub",
   },
   "healthCorner.hero": {
     group: "Health Corner",
     label: "Page header",
     src: NURSE_HOME_CARE,
+    near: "hubs.health-corner",
   },
 
   // ── Tourism ────────────────────────────────────────────────────────────
-  "tourism.hero": { group: "Tourism", label: "Page header", src: CHERRY_ROAD },
+  "tourism.hero": {
+    group: "Tourism",
+    label: "Page header",
+    src: CHERRY_ROAD,
+    near: "hubs.tourism",
+  },
   "tourism.section.doctors": {
     group: "Tourism",
     label: "Doctors: page header",
     src: SMILING_TEAM,
+    near: "tourism.sections.doctors",
   },
   "tourism.section.hospitals": {
     group: "Tourism",
     label: "Hospitals: page header",
     src: OPERATING_ROOM,
+    near: "tourism.sections.hospitals",
   },
   "tourism.section.destinations": {
     group: "Tourism",
     label: "Destinations: page header",
     src: CHERRY_ROAD,
+    near: "tourism.sections.destinations",
   },
   "tourism.section.packages": {
     group: "Tourism",
     label: "Packages: page header",
     src: SURGEONS_CLOSEUP,
+    near: "tourism.sections.packages",
   },
   "tourism.section.medical-tourism": {
     group: "Tourism",
     label: "Medical tourism: page header",
     src: CT_WITH_PATIENT,
+    near: "tourism.sections.medicalTourism",
   },
   "tourism.service.1": {
     group: "Tourism",
@@ -399,11 +543,13 @@ export const SITE_IMAGES = {
     group: "Tourism",
     label: "Call-to-action card",
     src: SMILING_TEAM,
+    near: "tourism.whyChoose",
   },
   "tourism.story": {
     group: "Tourism",
     label: "Story portrait when a story has no photo",
     src: NURSE_REASSURING,
+    near: "tourism.stories",
   },
   "tourism.destination.1": {
     group: "Tourism",
@@ -434,6 +580,14 @@ export const SITE_IMAGES = {
     group: "Tourism",
     label: "Destination with no photo of its own, 6 of 6",
     src: NURSE_REASSURING,
+  },
+
+  // ── Invoices ───────────────────────────────────────────────────────────
+  "invoice.signature": {
+    group: "Invoices",
+    label: "Authorised signatory's signature on an invoice",
+    src: "/signature.png",
+    near: "invoice",
   },
 } satisfies Record<string, SiteImage>;
 

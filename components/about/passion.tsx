@@ -7,6 +7,13 @@ import { Container, Eyebrow, Reveal, Section } from "@/components/ui";
 import { slotPosition } from "@/lib/hero-images";
 import { useSiteImage } from "@/lib/site-content/use-site";
 
+const PILLAR_SLOTS = [
+  "about.passion.1",
+  "about.passion.2",
+  "about.passion.3",
+  "about.passion.4",
+] as const;
+
 /**
  * "A Passion for Healthcare" — intro (copy + photo) followed by the
  * four-pillar "Our Total Solution" row.
@@ -15,12 +22,13 @@ export function AboutPassion() {
   const t = useTranslations("about.passion");
   const pillars = t.raw("pillars") as Array<{ title: string; body: string }>;
   const reception = useSiteImage("about.reception");
-  // "Our Total Solution": one photo per pillar, in the pillars' order.
+  // "Our Total Solution": one photo per pillar, in the pillars' order. The list can
+  // grow in the website editor; a fifth pillar starts over at the first photo.
   const pillarImages = [
-    useSiteImage("about.passion.1"),
-    useSiteImage("about.passion.2"),
-    useSiteImage("about.passion.3"),
-    useSiteImage("about.passion.4"),
+    useSiteImage(PILLAR_SLOTS[0]),
+    useSiteImage(PILLAR_SLOTS[1]),
+    useSiteImage(PILLAR_SLOTS[2]),
+    useSiteImage(PILLAR_SLOTS[3]),
   ];
 
   return (
@@ -83,6 +91,7 @@ export function AboutPassion() {
               }}
             >
               <Image
+                data-site-slot="about.reception"
                 src={reception}
                 alt={t("imageAlt")}
                 fill
@@ -153,9 +162,10 @@ export function AboutPassion() {
             }}
           >
             {pillars.map((p, i) => (
-              <Reveal key={p.title} delay={i * 90}>
+              <Reveal key={i} delay={i * 90}>
                 <Pillar
-                  image={pillarImages[i]}
+                  image={pillarImages[i % pillarImages.length]}
+                  slot={PILLAR_SLOTS[i % PILLAR_SLOTS.length]}
                   index={i + 1}
                   title={p.title}
                   body={p.body}
@@ -171,11 +181,13 @@ export function AboutPassion() {
 
 function Pillar({
   image,
+  slot,
   index,
   title,
   body,
 }: {
   image: string;
+  slot: string;
   index: number;
   title: string;
   body: string;
@@ -227,6 +239,7 @@ function Pillar({
         }}
       >
         <Image
+          data-site-slot={slot}
           src={image}
           alt={title}
           fill

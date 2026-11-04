@@ -85,9 +85,10 @@ export async function InvoiceSheet({
 }) {
   const t = await getTranslations({ locale, namespace: "invoice" });
   const tMeta = await getTranslations({ locale, namespace: "meta" });
-  const [company, wordmark] = await Promise.all([
+  const [company, wordmark, signature] = await Promise.all([
     getCompany(),
     getSiteImage("brand.wordmark"),
+    getSiteImage("invoice.signature"),
   ]);
   const office = company.offices[0];
   const fmtDate = (d: string | Date) =>
@@ -155,6 +156,7 @@ export async function InvoiceSheet({
         >
           <div style={{ display: "grid", gap: 4, maxWidth: "42ch" }}>
             <Image
+              data-site-slot="brand.wordmark"
               src={wordmark}
               alt={tMeta("brand")}
               width={150}
@@ -388,9 +390,9 @@ export async function InvoiceSheet({
           }}
         >
           <div style={{ display: "grid", gap: 4 }}>
-            {/* TODO(client): swap for the official authorised-signatory image. */}
             <Image
-              src="/signature.png"
+              data-site-slot="invoice.signature"
+              src={signature}
               alt=""
               width={150}
               height={48}

@@ -37,6 +37,7 @@ export function AboutEncounter() {
               }}
             >
               <Image
+                data-site-slot="about.encounter"
                 src={photo}
                 alt={t("imageAlt")}
                 fill
@@ -90,7 +91,7 @@ export function AboutEncounter() {
               }}
             >
               {points.map((pt, i) => (
-                <Reveal key={pt} delay={220 + i * 80}>
+                <Reveal key={i} delay={220 + i * 80}>
                   <div
                     style={{
                       display: "flex",

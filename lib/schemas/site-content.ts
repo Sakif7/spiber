@@ -78,7 +78,8 @@ export const companyDetailsSchema = z.object({
 });
 export type CompanyDetailsInput = z.infer<typeof companyDetailsSchema>;
 
-export const homeSectionsSchema = z.object({
+export const siteSectionsSchema = z.object({
+  page: z.string().trim().min(1).max(80),
   sections: z
     .array(
       z.object({

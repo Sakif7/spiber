@@ -12,6 +12,10 @@ export type GuideFigure = {
   caption: string;
   /** Wider than the text column — use for full-page screenshots. */
   wide?: boolean;
+  /** The picture's own address, when it has been replaced in the website editor. */
+  image?: string;
+  /** The photo slot it comes from, so the website editor can tell which. */
+  slot?: string;
 };
 
 export type GuideBlock =

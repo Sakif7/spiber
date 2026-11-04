@@ -38,7 +38,7 @@ export default async function CreditFacilityPage({
     ? await findUserById(session.sub).catch(() => null)
     : null;
 
-  const steps = [t("step1"), t("step2"), t("step3")];
+  const steps = t.raw("steps") as string[];
 
   return (
     <>
@@ -61,49 +61,51 @@ export default async function CreditFacilityPage({
               alignItems: "start",
             }}
           >
-            <div style={{ display: "grid", gap: "var(--s-4)" }}>
-              <h2
-                style={{
-                  margin: 0,
-                  fontFamily: "var(--font-display)",
-                  fontSize: "var(--fs-h4)",
-                  color: "var(--color-text-strong)",
-                }}
-              >
-                {t("howTitle")}
-              </h2>
-              <ol
-                style={{
-                  listStyle: "none",
-                  padding: 0,
-                  margin: 0,
-                  display: "grid",
-                  gap: "var(--s-3)",
-                }}
-              >
-                {steps.map((s, i) => (
-                  <li
-                    key={i}
-                    style={{
-                      display: "flex",
-                      gap: 10,
-                      alignItems: "flex-start",
-                    }}
-                  >
-                    <CheckCircle2
-                      size={18}
-                      aria-hidden
+            {steps.length > 0 && (
+              <div style={{ display: "grid", gap: "var(--s-4)" }}>
+                <h2
+                  style={{
+                    margin: 0,
+                    fontFamily: "var(--font-display)",
+                    fontSize: "var(--fs-h4)",
+                    color: "var(--color-text-strong)",
+                  }}
+                >
+                  {t("howTitle")}
+                </h2>
+                <ol
+                  style={{
+                    listStyle: "none",
+                    padding: 0,
+                    margin: 0,
+                    display: "grid",
+                    gap: "var(--s-3)",
+                  }}
+                >
+                  {steps.map((s, i) => (
+                    <li
+                      key={i}
                       style={{
-                        color: "var(--color-brand)",
-                        flexShrink: 0,
-                        marginTop: 2,
+                        display: "flex",
+                        gap: 10,
+                        alignItems: "flex-start",
                       }}
-                    />
-                    <span>{s}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+                    >
+                      <CheckCircle2
+                        size={18}
+                        aria-hidden
+                        style={{
+                          color: "var(--color-brand)",
+                          flexShrink: 0,
+                          marginTop: 2,
+                        }}
+                      />
+                      <span>{s}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
 
             <div>
               {!session ? (
@@ -117,7 +119,9 @@ export default async function CreditFacilityPage({
                   title={t("activeTitle")}
                   body={t("activeBody", { days: account.termsDays })}
                 >
-                  <CtaButton href="/medtrade">{t("shopMedtrade")}</CtaButton>
+                  <CtaButton href={t("shopMedtradeHref")}>
+                    {t("shopMedtrade")}
+                  </CtaButton>
                 </StatePanel>
               ) : account ? (
                 <StatePanel

@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Arrow } from "@/components/ui";
+import type { RecordsLink } from "@/lib/site-content/pages/types";
 import { useSafeTriangle } from "./use-safe-triangle";
 
 export type CascadeKind =
@@ -25,6 +26,8 @@ export type CascadeNode = {
   group?: string;
   /** Lazy children loader. Absence ⇒ leaf (a navigable link, no deeper column). */
   loadChildren?: () => Promise<CascadeNode[]>;
+  /** A row from the database: where the website editor says it is edited. */
+  editAt?: RecordsLink;
 };
 
 const TIMINGS = { open: 100, keyboardSuppress: 400 } as const;
@@ -411,6 +414,8 @@ function List({
           <Link
             href={node.href}
             data-cascade-item
+            data-site-edit-href={node.editAt?.href}
+            data-site-edit-label={node.editAt?.label}
             role="menuitem"
             aria-haspopup={isBranch ? "true" : undefined}
             aria-expanded={isBranch ? open : undefined}
@@ -489,6 +494,8 @@ function Grid({
             key={p.id}
             href={p.href}
             data-cascade-item
+            data-site-edit-href={p.editAt?.href}
+            data-site-edit-label={p.editAt?.label}
             role="menuitem"
             tabIndex={focusedKey === key ? 0 : -1}
             ref={(el) => registerItem(idx, el as unknown as HTMLElement)}

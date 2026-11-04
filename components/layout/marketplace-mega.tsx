@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Cascade, type CascadeNode } from "@/components/layout/cascade/cascade";
 import { loadCatalogProducts } from "@/components/layout/cascade/load-products";
+import { MENU_RECORDS } from "@/lib/site-content/menus";
 
 type Sub = { id: string; slug: string; name: string };
 type Cat = { id: string; slug: string; name: string; children: Sub[] };
@@ -41,6 +42,7 @@ export function MarketplaceMega({ onNavigate }: { onNavigate?: () => void }) {
       label: c.name,
       kind: "category",
       href: `/kart/category/${c.slug}`,
+      editAt: MENU_RECORDS.kartCategories,
       loadChildren: () => {
         if (c.children.length) {
           return Promise.resolve(
@@ -49,11 +51,13 @@ export function MarketplaceMega({ onNavigate }: { onNavigate?: () => void }) {
               label: sub.name,
               kind: "subcategory" as const,
               href: `/kart/category/${sub.slug}`,
+              editAt: MENU_RECORDS.kartCategories,
               loadChildren: () =>
                 loadCatalogProducts(
                   locale,
                   `storefront=marketplace&categoryId=${sub.id}`,
                   "/kart/product",
+                  MENU_RECORDS.kartProducts,
                 ),
             })),
           );
@@ -62,6 +66,7 @@ export function MarketplaceMega({ onNavigate }: { onNavigate?: () => void }) {
           locale,
           `storefront=marketplace&categoryId=${c.id}`,
           "/kart/product",
+          MENU_RECORDS.kartProducts,
         );
       },
     }));
@@ -70,7 +75,7 @@ export function MarketplaceMega({ onNavigate }: { onNavigate?: () => void }) {
         id: "all",
         label: t("shopAll"),
         kind: "link",
-        href: "/kart/shop",
+        href: t("shopAllHref"),
       },
       ...catNodes,
     ];

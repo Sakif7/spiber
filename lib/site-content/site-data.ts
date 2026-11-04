@@ -16,18 +16,3 @@ export async function getSiteImage(slot: SiteImageSlot): Promise<string> {
 export async function getCompany(): Promise<CompanyDetails> {
   return (await siteData())?.company ?? DEFAULT_COMPANY;
 }
-
-export async function getStoredHomeSections() {
-  return (await siteData())?.homeSections;
-}
-
-/** Every photo slot as it stands now, for click-to-edit to match against. */
-export async function overlayImages() {
-  const stored = (await siteData())?.images ?? [];
-  return Object.entries(SITE_IMAGES).map(([slot, def]) => ({
-    slot,
-    label: `${def.group} › ${def.label}`,
-    src: stored.find((i) => i.slot === slot)?.src ?? def.src,
-    original: def.src,
-  }));
-}

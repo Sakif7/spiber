@@ -10,6 +10,7 @@ import { ViewToggle } from "@/components/shop/view-toggle";
 import { ListingGrid, ListingRows } from "@/components/shop/listing-grid";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductListRow } from "@/components/shop/product-list-row";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   listProducts,
   getProductFacets,
@@ -25,7 +26,7 @@ import {
 import { listWishlistProductIds } from "@/lib/repositories/wishlist.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { localize } from "@/lib/schemas/localized";
-import { medtradeCarousel } from "@/lib/site-content/heroes";
+import { MEDTRADE_CAROUSEL, medtradeCarousel } from "@/lib/site-content/heroes";
 import { toMinor } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
@@ -230,12 +231,14 @@ export default async function InstrumentsHub({
     });
 
   return (
-    <>
+    <PageSections page="medtrade">
       <PageHeader
+        key="header"
         eyebrow={hub("eyebrow")}
         title={t("hub.title")}
         description={t("hub.lede")}
         images={await medtradeCarousel()}
+        imageSlots={MEDTRADE_CAROUSEL}
         imageAlt={t("hub.title")}
         stats={[
           { value: String(brands.length), label: t("listing.allBrands") },
@@ -252,9 +255,12 @@ export default async function InstrumentsHub({
       />
 
       {result.total === 0 && !hasFilter ? (
-        <ComingSoon />
+        <ComingSoon key="listing" />
       ) : (
-        <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
+        <section
+          key="listing"
+          style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}
+        >
           <Container
             style={{ display: "grid", gap: "var(--s-8)", maxWidth: "none" }}
           >
@@ -464,6 +470,6 @@ export default async function InstrumentsHub({
           </Container>
         </section>
       )}
-    </>
+    </PageSections>
   );
 }

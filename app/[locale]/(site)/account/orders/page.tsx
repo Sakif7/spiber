@@ -110,7 +110,7 @@ export default async function AccountOrdersPage({
               >
                 {t("orders.emptyNote")}
               </p>
-              <CtaButton href="/kart" variant="primary">
+              <CtaButton href={t("orders.emptyCtaHref")} variant="primary">
                 {t("orders.emptyCta")}
               </CtaButton>
             </div>

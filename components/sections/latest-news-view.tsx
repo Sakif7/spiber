@@ -49,7 +49,7 @@ export function LatestNewsView({ items }: { items: NewsItem[] }) {
           />
           <Reveal delay={200} style={{ alignSelf: "end" }}>
             <Link
-              href="/blog"
+              href={t("visitBlogHref")}
               style={{
                 alignSelf: "end",
                 justifySelf: "end",

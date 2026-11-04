@@ -10,6 +10,8 @@ export type AnimatedTestimonial = {
   name: string;
   designation: string;
   src: string;
+  /** The photo slot `src` came from, so the website editor can tell which. */
+  slot?: string;
 };
 
 const QUOTE_LINE_CLAMP = 7;
@@ -26,26 +28,25 @@ export function AnimatedTestimonials({
   intervalMs?: number;
 }) {
   const labels = useTranslations("home.testimonials");
-  const [active, setActive] = useState(0);
+  const [step, setStep] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const count = testimonials.length;
+  // The list can get shorter while this is on screen, in the editor's preview.
+  const active = count > 0 ? step % count : 0;
 
   const rotations = useMemo(
     () => testimonials.map((_, i) => ROT_SEQUENCE[i % ROT_SEQUENCE.length]),
     [testimonials],
   );
 
-  const handleNext = () => setActive((p) => (p + 1) % testimonials.length);
-  const handlePrev = () =>
-    setActive((p) => (p - 1 + testimonials.length) % testimonials.length);
+  const handleNext = () => setStep((active + 1) % count);
+  const handlePrev = () => setStep((active - 1 + count) % count);
 
   useEffect(() => {
-    if (!autoplay || expanded) return;
-    const id = setInterval(
-      () => setActive((p) => (p + 1) % testimonials.length),
-      intervalMs,
-    );
+    if (!autoplay || expanded || count === 0) return;
+    const id = setInterval(() => setStep((p) => (p + 1) % count), intervalMs);
     return () => clearInterval(id);
-  }, [autoplay, intervalMs, testimonials.length, expanded]);
+  }, [autoplay, intervalMs, count, expanded]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -62,6 +63,7 @@ export function AnimatedTestimonials({
   }, [expanded]);
 
   const current = testimonials[active];
+  if (!current) return null;
 
   return (
     <div
@@ -104,6 +106,7 @@ export function AnimatedTestimonials({
                 }}
               >
                 <Image
+                  data-site-slot={t.slot}
                   src={t.src}
                   alt={t.name}
                   fill
@@ -142,7 +145,8 @@ export function AnimatedTestimonials({
               marginBottom: 14,
             }}
           >
-            0{active + 1} / 0{testimonials.length} · {labels("clientVoice")}
+            {String(active + 1).padStart(2, "0")} /{" "}
+            {String(count).padStart(2, "0")} · {labels("clientVoice")}
           </div>
           <h3
             style={{
@@ -168,6 +172,7 @@ export function AnimatedTestimonials({
           </div>
 
           <p
+            data-site-text={current.quote}
             style={{
               margin: "26px 0 0",
               fontFamily: "var(--font-display)",
@@ -261,7 +266,7 @@ export function AnimatedTestimonials({
             {testimonials.map((_, i) => (
               <button
                 key={i}
-                onClick={() => setActive(i)}
+                onClick={() => setStep(i)}
                 aria-label={labels("show", { n: i + 1 })}
                 style={{
                   width: i === active ? 22 : 6,
@@ -414,6 +419,7 @@ function TestimonialModal({
             }}
           >
             <Image
+              data-site-slot={testimonial.slot}
               src={testimonial.src}
               alt={testimonial.name}
               fill

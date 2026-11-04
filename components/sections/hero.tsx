@@ -20,9 +20,13 @@ import DotGrid from "@/components/ui/dot-grid";
 import { colors } from "@/lib/design-tokens";
 import { cn } from "@/lib/cn";
 import { heroPosition } from "@/lib/hero-images";
+import { MENU_RECORDS, menuHref } from "@/lib/site-content/menus";
+import type { RecordsLink } from "@/lib/site-content/pages/types";
 import { useSiteImage } from "@/lib/site-content/use-site";
 import { Link } from "@/i18n/navigation";
 import { CatalogSearch } from "@/components/search/catalog-search";
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
 
 // `word` is the noun that follows the static "Empowering " prefix in the
 // hero headline; `title` is the source tagline shown in the small indicator
@@ -36,72 +40,75 @@ function TaglineRotator() {
     title: string;
     line: string;
   }>;
-  const [idx, setIdx] = useState(0);
+  const count = taglines.length;
+  const [step, setStep] = useState(0);
   useEffect(() => {
-    const id = setInterval(
-      () => setIdx((i) => (i + 1) % taglines.length),
-      4200,
-    );
+    if (count === 0) return;
+    const id = setInterval(() => setStep((i) => (i + 1) % count), 4200);
     return () => clearInterval(id);
-  }, [taglines.length]);
+  }, [count]);
+  // The list can get shorter while this is on screen, in the editor's preview.
+  const idx = count > 0 ? step % count : 0;
 
   return (
     <div style={{ position: "relative" }}>
       {/* indicator: 01 / 06 — sliding sub-title */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          marginBottom: 22,
-          height: 22,
-          overflow: "hidden",
-        }}
-      >
-        <span
-          style={{
-            fontFamily: "var(--font-mono)",
-            color: "var(--brand-teal)",
-            fontSize: 11,
-            letterSpacing: ".14em",
-          }}
-        >
-          0{idx + 1} / 0{taglines.length}
-        </span>
-        <span
-          style={{ width: 24, height: 1, background: "var(--brand-teal)" }}
-        />
+      {count > 0 && (
         <div
           style={{
-            position: "relative",
-            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            marginBottom: 22,
             height: 22,
             overflow: "hidden",
           }}
         >
-          {taglines.map((tagline, i) => (
-            <div
-              key={i}
-              style={{
-                position: "absolute",
-                inset: 0,
-                display: "flex",
-                alignItems: "center",
-                fontFamily: "var(--font-mono)",
-                fontSize: 11,
-                letterSpacing: ".14em",
-                textTransform: "uppercase",
-                color: "var(--color-text-muted)",
-                whiteSpace: "nowrap",
-                transform: `translateY(${(i - idx) * 100}%)`,
-                transition: "transform .7s cubic-bezier(.4,0,0,1)",
-              }}
-            >
-              {tagline.title}
-            </div>
-          ))}
+          <span
+            style={{
+              fontFamily: "var(--font-mono)",
+              color: "var(--brand-teal)",
+              fontSize: 11,
+              letterSpacing: ".14em",
+            }}
+          >
+            {pad2(idx + 1)} / {pad2(count)}
+          </span>
+          <span
+            style={{ width: 24, height: 1, background: "var(--brand-teal)" }}
+          />
+          <div
+            style={{
+              position: "relative",
+              flex: 1,
+              height: 22,
+              overflow: "hidden",
+            }}
+          >
+            {taglines.map((tagline, i) => (
+              <div
+                key={i}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 11,
+                  letterSpacing: ".14em",
+                  textTransform: "uppercase",
+                  color: "var(--color-text-muted)",
+                  whiteSpace: "nowrap",
+                  transform: `translateY(${(i - idx) * 100}%)`,
+                  transition: "transform .7s cubic-bezier(.4,0,0,1)",
+                }}
+              >
+                {tagline.title}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <h1
         style={{
@@ -116,77 +123,81 @@ function TaglineRotator() {
         }}
       >
         <span style={{ display: "inline-block" }}>{t("headlinePrefix")} </span>
-        <span
-          style={{
-            position: "relative",
-            display: "inline-block",
-            verticalAlign: "baseline",
-          }}
-        >
+        {count > 0 && (
           <span
             style={{
-              display: "inline-block",
-              overflow: "hidden",
-              verticalAlign: "bottom",
               position: "relative",
-              minWidth: 280,
+              display: "inline-block",
+              verticalAlign: "baseline",
             }}
           >
-            {taglines.map((tagline, i) => (
-              <span
-                key={i}
-                style={{
-                  display: "inline-block",
-                  fontStyle: "italic",
-                  fontFamily: "var(--font-serif)",
-                  fontWeight: 400,
-                  color: "var(--brand-teal)",
-                  transform: `translateY(${(i - idx) * 110}%)`,
-                  opacity: i === idx ? 1 : 0,
-                  transition:
-                    "transform .8s cubic-bezier(.4,0,0,1), opacity .5s",
-                  position: i === idx ? "static" : "absolute",
-                  left: 0,
-                  top: 0,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {tagline.word}.
-              </span>
-            ))}
+            <span
+              style={{
+                display: "inline-block",
+                overflow: "hidden",
+                verticalAlign: "bottom",
+                position: "relative",
+                minWidth: 280,
+              }}
+            >
+              {taglines.map((tagline, i) => (
+                <span
+                  key={i}
+                  style={{
+                    display: "inline-block",
+                    fontStyle: "italic",
+                    fontFamily: "var(--font-serif)",
+                    fontWeight: 400,
+                    color: "var(--brand-teal)",
+                    transform: `translateY(${(i - idx) * 110}%)`,
+                    opacity: i === idx ? 1 : 0,
+                    transition:
+                      "transform .8s cubic-bezier(.4,0,0,1), opacity .5s",
+                    position: i === idx ? "static" : "absolute",
+                    left: 0,
+                    top: 0,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {tagline.word}.
+                </span>
+              ))}
+            </span>
           </span>
-        </span>
+        )}
         <br />
         <span>{t("headlineSuffix")}</span>
       </h1>
 
-      <div
-        style={{
-          height: 60,
-          marginTop: 18,
-          position: "relative",
-          overflow: "hidden",
-          maxWidth: 540,
-        }}
-      >
-        {taglines.map((tagline, i) => (
-          <p
-            key={i}
-            style={{
-              position: "absolute",
-              inset: 0,
-              margin: 0,
-              fontSize: "clamp(16px, 1.4vw, 20px)",
-              lineHeight: 1.55,
-              color: "var(--color-text-muted)",
-              transform: `translateY(${(i - idx) * 110}%)`,
-              transition: "transform .7s cubic-bezier(.4,0,0,1)",
-            }}
-          >
-            {tagline.line}
-          </p>
-        ))}
-      </div>
+      {count > 0 && (
+        <div
+          style={{
+            height: 60,
+            marginTop: 18,
+            position: "relative",
+            overflow: "hidden",
+            maxWidth: 540,
+          }}
+        >
+          {taglines.map((tagline, i) => (
+            <p
+              key={i}
+              style={{
+                position: "absolute",
+                inset: 0,
+                margin: 0,
+                fontSize: "clamp(16px, 1.4vw, 20px)",
+                lineHeight: 1.55,
+                color: "var(--color-text-muted)",
+                transform: `translateY(${(i - idx) * 110}%)`,
+                transition: "transform .7s cubic-bezier(.4,0,0,1)",
+              }}
+            >
+              {tagline.line}
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -221,7 +232,6 @@ type IconKey =
 
 type HeroTile = {
   id: HeroTileId;
-  href: string;
   icon: IconKey;
   /** The two 4-column tiles: drop the caption in narrow bentos (CSS). */
   small?: boolean;
@@ -232,38 +242,39 @@ type HeroTile = {
 const HERO_TILES: HeroTile[] = [
   {
     id: "medtrade",
-    href: "/medtrade",
     icon: "instruments",
     priority: true,
   },
   {
     id: "kart",
-    href: "/kart",
     icon: "marketplace",
   },
   {
     id: "digihealth",
-    href: "/digihealth",
     icon: "systems",
     small: true,
   },
   {
     id: "academy",
-    href: "/medacademy",
     icon: "academy",
     small: true,
   },
   {
     id: "tourism",
-    href: "/tourism",
     icon: "plane",
   },
   {
     id: "health",
-    href: "/health-corner",
     icon: "heart",
   },
 ];
+
+/** Where the live chips are edited: they are the catalogue's own categories. */
+const LIVE_CHIP_RECORDS: Partial<Record<HeroTileId, RecordsLink>> = {
+  medtrade: MENU_RECORDS.medtradeCategories,
+  kart: MENU_RECORDS.kartCategories,
+  health: MENU_RECORDS.kartCategories,
+};
 
 /** One photo per tile: the tile's own and the full-bleed copy behind the hero. */
 type HeroTileImages = Record<HeroTileId, string>;
@@ -409,8 +420,6 @@ function HeroBento({
     if (i !== railIndex) setRailIndex(i);
   };
 
-  const pad2 = (n: number) => String(n).padStart(2, "0");
-
   return (
     <>
       <div className="hb-rail-head">
@@ -463,9 +472,9 @@ function HeroBento({
       >
         {HERO_TILES.map((tile) => {
           const open = active === tile.id;
-          const chips =
-            liveChips?.[tile.id] ??
-            (t.raw(`tiles.${tile.id}.chips`) as HeroChip[]);
+          const live = liveChips?.[tile.id];
+          const chips = live ?? (t.raw(`tiles.${tile.id}.chips`) as HeroChip[]);
+          const record = live ? LIVE_CHIP_RECORDS[tile.id] : undefined;
           return (
             <div
               key={tile.id}
@@ -485,6 +494,7 @@ function HeroBento({
                   <div className="hb-photo">
                     <Image
                       src={images[tile.id]}
+                      data-site-slot={`home.hero.${tile.id}`}
                       alt={t(`tiles.${tile.id}.imageAlt`)}
                       fill
                       priority={tile.priority}
@@ -501,7 +511,10 @@ function HeroBento({
                 <div className="hb-content">
                   <div className="hb-tblock">
                     <h3 className="hb-title">
-                      <Link href={tile.href} onClick={onTitleClick(tile.id)}>
+                      <Link
+                        href={t(`tiles.${tile.id}.href`)}
+                        onClick={onTitleClick(tile.id)}
+                      >
                         {t(`tiles.${tile.id}.title`)}
                       </Link>
                     </h3>
@@ -512,10 +525,14 @@ function HeroBento({
                   </div>
                   <div className="hb-detail">
                     <p className="hb-desc">{t(`tiles.${tile.id}.desc`)}</p>
-                    <ul className="hb-chips">
-                      {chips.map((c) => (
-                        <li key={`${c.href}|${c.label}`}>
-                          <Link href={c.href}>{c.label}</Link>
+                    <ul
+                      className="hb-chips"
+                      data-site-edit-href={record?.href}
+                      data-site-edit-label={record?.label}
+                    >
+                      {chips.map((c, i) => (
+                        <li key={i}>
+                          <Link href={menuHref(c.href)}>{c.label}</Link>
                         </li>
                       ))}
                     </ul>
@@ -605,6 +622,7 @@ function HeroBackground({
         >
           <Image
             src={images[tile.id]}
+            data-site-slot={`home.hero.${tile.id}`}
             alt=""
             fill
             // Mounted on first open, so "eager" just means "now" — and it keeps
@@ -753,7 +771,7 @@ export function Hero({ chips }: { chips?: HeroLiveChips }) {
                 }}
               >
                 <Link
-                  href="/kart"
+                  href={t("ctaMarketplaceHref")}
                   style={{
                     background: "var(--color-surface)",
                     color: "var(--color-text-strong)",
@@ -776,7 +794,7 @@ export function Hero({ chips }: { chips?: HeroLiveChips }) {
                 </Link>
                 <Link
                   ref={ctaMag}
-                  href="/medtrade"
+                  href={t("ctaQuoteHref")}
                   style={{
                     background: "var(--color-brand)",
                     color: "white",

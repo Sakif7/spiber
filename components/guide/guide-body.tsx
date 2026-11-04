@@ -154,7 +154,8 @@ function BlockView({
         <figure className={t.figure}>
           <div className={cn(t.figureFrame, block.figure.wide && t.figureWide)}>
             <Image
-              src={`${imageBase}/${block.figure.src}.jpg`}
+              data-site-slot={block.figure.slot}
+              src={block.figure.image ?? `${imageBase}/${block.figure.src}.jpg`}
               alt={block.figure.caption}
               width={1000}
               height={700}

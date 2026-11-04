@@ -92,6 +92,14 @@ export async function listMedicalCases(params: MedicalCaseListParams = {}) {
   });
 }
 
+/** By reference alone, for the website editor's preview: never for a customer. */
+export async function getAnyMedicalCaseByNumber(caseNumber: string) {
+  await connectToDatabase();
+  return MedicalCase.findOne({ caseNumber, deletedAt: null })
+    .lean<Lean<IMedicalCase>>()
+    .exec();
+}
+
 export async function listMedicalCasesByUser(userId: string) {
   await connectToDatabase();
   if (!mongoose.isValidObjectId(userId)) return [];

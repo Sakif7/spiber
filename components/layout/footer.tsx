@@ -7,18 +7,13 @@ import { Container } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { localize } from "@/lib/schemas/localized";
 import { phoneHref } from "@/lib/site-content/company";
+import { menuHref } from "@/lib/site-content/menus";
 import { useCompany, useSiteImage } from "@/lib/site-content/use-site";
 import type { Locale } from "@/i18n/routing";
 import { SOCIALS, socialLinkProps } from "./social-links";
 
-/** Destinations for the footer legal row, in the order the labels appear. */
-const LEGAL_HREFS = [
-  "/guide",
-  "/privacy",
-  "/terms",
-  "/privacy#cookies",
-  "/sitemap.xml",
-];
+/** A generated file, not an app route: the locale-aware `Link` would break it. */
+const SITEMAP_HREF = "/sitemap.xml";
 
 function NewsletterForm() {
   const t = useTranslations("footer");
@@ -104,6 +99,14 @@ export function Footer() {
   const locale = useLocale() as Locale;
   const company = useCompany();
   const wordmark = useSiteImage("brand.wordmark");
+  const columns = t.raw("nav") as Array<{
+    title?: string;
+    links?: Array<{ label: string; href: string }>;
+    sections?: Array<{
+      title: string;
+      links: Array<{ label: string; href: string }>;
+    }>;
+  }>;
   return (
     <footer
       style={{
@@ -118,7 +121,7 @@ export function Footer() {
           className="footer-grid"
           style={{
             display: "grid",
-            gridTemplateColumns: "1.4fr 1fr 1fr 1fr 1.2fr",
+            gridTemplateColumns: `1.4fr ${"1fr ".repeat(columns.length)}1.2fr`,
             gap: 36,
             paddingBottom: 40,
             borderBottom: "1px solid rgba(255,255,255,.10)",
@@ -127,6 +130,7 @@ export function Footer() {
           <div>
             <Image
               src={wordmark}
+              data-site-slot="brand.wordmark"
               alt={t("logoAlt")}
               width={932}
               height={355}
@@ -172,16 +176,7 @@ export function Footer() {
             </div>
           </div>
 
-          {(
-            t.raw("nav") as Array<{
-              title?: string;
-              links?: Array<{ label: string; href: string }>;
-              sections?: Array<{
-                title: string;
-                links: Array<{ label: string; href: string }>;
-              }>;
-            }>
-          ).map((col, ci) => {
+          {columns.map((col, ci) => {
             // A column is either a single titled group or several stacked
             // sections (e.g. Products + Services share one column).
             const sections = col.sections ?? [
@@ -189,11 +184,11 @@ export function Footer() {
             ];
             return (
               <div
-                key={col.title ?? ci}
+                key={ci}
                 style={{ display: "flex", flexDirection: "column", gap: 28 }}
               >
-                {sections.map((sec) => (
-                  <div key={sec.title}>
+                {sections.map((sec, si) => (
+                  <div key={si}>
                     <div
                       style={{
                         fontFamily: "var(--font-display)",
@@ -214,10 +209,10 @@ export function Footer() {
                         gap: 10,
                       }}
                     >
-                      {sec.links.map((l) => (
+                      {sec.links.map((l, li) => (
                         <Link
-                          key={l.href + l.label}
-                          href={l.href}
+                          key={li}
+                          href={menuHref(l.href)}
                           className="footer-link"
                           style={{
                             fontSize: 14,
@@ -312,22 +307,20 @@ export function Footer() {
         >
           <div>{t("copyright")}</div>
           <div style={{ display: "flex", gap: 24 }}>
-            {(t.raw("legal") as string[]).map((label, i) => {
-              // Positional, matching the `footer.legal` array in every locale:
-              // guide, privacy, terms, cookies (the privacy policy's cookie
-              // section), sitemap. The sitemap is a generated file, not an app
-              // route.
-              const href = LEGAL_HREFS[i] ?? "/privacy";
-              return href === "/sitemap.xml" ? (
-                <a key={i} href={href}>
-                  {label}
-                </a>
-              ) : (
-                <Link key={i} href={href}>
-                  {label}
-                </Link>
-              );
-            })}
+            {(t.raw("legal") as { label: string; href: string }[]).map(
+              (item, i) => {
+                const href = menuHref(item.href);
+                return href === SITEMAP_HREF ? (
+                  <a key={i} href={href}>
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link key={i} href={href}>
+                    {item.label}
+                  </Link>
+                );
+              },
+            )}
           </div>
         </div>
       </Container>

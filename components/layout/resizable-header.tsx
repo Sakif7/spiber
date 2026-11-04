@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { Arrow, LocaleSwitcher } from "@/components/ui";
 import { Link, usePathname } from "@/i18n/navigation";
+import { menuHref } from "@/lib/site-content/menus";
 import { useSiteImage } from "@/lib/site-content/use-site";
 import { StorefrontAction } from "@/components/shop/storefront-action";
 import { UserMenu } from "@/components/layout/user-menu";
@@ -13,10 +14,7 @@ import { ProductsMega } from "@/components/layout/products-mega";
 import { ServicesMega } from "@/components/layout/services-mega";
 import { MarketplaceMega } from "@/components/layout/marketplace-mega";
 import { CompanyMega } from "@/components/layout/company-mega";
-import {
-  MobileDrawers,
-  MobileCompanyDrawer,
-} from "@/components/layout/mobile-drawers";
+import { MobileDrawers } from "@/components/layout/mobile-drawers";
 import { useSession, workspaceFor } from "@/components/auth/use-session";
 import { useAuthModal } from "@/components/auth/auth-modal";
 import {
@@ -44,116 +42,80 @@ const PANEL_DARK_VARS: React.CSSProperties = {
   "--color-surface-2": "rgba(255,255,255,0.08)",
 } as React.CSSProperties;
 
-// Only these nav items open a drawer (gate the chevron/aria on the ID, not
-// link==='#': Spiber Kart has a real href yet still opens a drawer).
-const NAV_DRAWERS = new Set(["kart", "products", "services", "company"]);
-
 const MotionLink = motion.create(Link);
 
-// `id` drives the drawers and the DOM ids; `label` is the `nav.*` message, so a
-// translated or edited label can never change which drawer opens.
-const NAV_ITEMS = [
-  { id: "home", label: "home", link: "/" },
-  { id: "kart", label: "marketplace", link: "/kart" },
-  { id: "products", label: "products", link: "#" },
-  { id: "services", label: "services", link: "#" },
-  { id: "blog", label: "blog", link: "/blog" },
-  { id: "company", label: "company", link: "#" },
-];
+/**
+ * The main menu, a list in the catalogue (`nav.mainMenu`). `id` drives the drawers
+ * and the DOM ids, and is never offered for editing, so a translated or edited
+ * label can never change which drawer opens.
+ */
+type MainEntry = { id: string; label: string; href: string };
 
-// Two-tone division scheme: products are teal, services are orange.
-type Tone = "teal" | "orange";
-
-/** A drawer entry's address; its words are `nav.menus.<key>` in the messages. */
-type MegaEntry = {
-  key: string;
-  href: string;
-  tone: Tone;
-  links?: { key: string; href: string }[];
-};
-
+/** A card in the Products or Services drawer (`nav.productsMenu`, `nav.servicesMenu`). */
 type MegaItem = {
   key: string;
   kicker: string;
   title: string;
   desc: string;
   href: string;
-  tone: Tone;
   links?: { label: string; href: string }[];
 };
 
-const MEGA_MENUS: Record<"products" | "services", MegaEntry[]> = {
-  products: [
-    { key: "instruments", href: "/medtrade", tone: "teal" },
-    { key: "systems", href: "/digihealth", tone: "teal" },
-  ],
-  services: [
-    {
-      key: "academy",
-      href: "/medacademy",
-      tone: "orange",
-      links: [
-        { key: "courses", href: "/medacademy/courses" },
-        { key: "programmes", href: "/medacademy" },
-      ],
-    },
-    {
-      key: "tourism",
-      href: "/tourism",
-      tone: "orange",
-      links: [
-        { key: "medicalTourism", href: "/tourism/medical-tourism" },
-        { key: "doctors", href: "/tourism/doctors" },
-        { key: "hospitals", href: "/tourism/hospitals" },
-        { key: "packages", href: "/tourism/packages" },
-        { key: "telemedicine", href: "/tourism/telemedicine" },
-        { key: "airTickets", href: "/tourism/air-tickets" },
-        { key: "visa", href: "/tourism/visa" },
-        { key: "partner", href: "/tourism/partner" },
-      ],
-    },
-    {
-      key: "health-corner",
-      href: "/health-corner",
-      tone: "orange",
-      links: [{ key: "explore", href: "/health-corner" }],
-    },
-  ],
-};
+/** A row in the Company drawer (`nav.companyMenu`): a title and nothing else. */
+type CompanyItem = { key: string; title: string; href: string };
 
-// Company rows show a title and nothing else.
-const COMPANY_MENU = [
-  { key: "about", href: "/company/about" },
-  { key: "team", href: "/company/team" },
-  { key: "philosophy", href: "/company/corporate-philosophy" },
-  { key: "vision", href: "/company/vision-2040" },
-  { key: "career", href: "/company/career" },
-  { key: "gallery", href: "/company/gallery" },
-  { key: "events", href: "/company/events" },
-];
-
-function useMegaMenus() {
-  const t = useTranslations("nav.menus");
-  const withWords = (entry: MegaEntry): MegaItem => ({
-    ...entry,
-    kicker: t(`${entry.key}.kicker`),
-    title: t(`${entry.key}.title`),
-    desc: t(`${entry.key}.desc`),
-    links: entry.links?.map((l) => ({
-      label: t(`${entry.key}.links.${l.key}`),
-      href: l.href,
-    })),
+function useMenus() {
+  const t = useTranslations("nav");
+  const linked = <T extends { href: string }>(item: T): T => ({
+    ...item,
+    href: menuHref(item.href),
   });
   return {
-    products: MEGA_MENUS.products.map(withWords),
-    services: MEGA_MENUS.services.map(withWords),
-    company: COMPANY_MENU.map((c) => ({ ...c, title: t(`${c.key}.title`) })),
+    main: (t.raw("mainMenu") as MainEntry[]).map(linked),
+    products: (t.raw("productsMenu") as MegaItem[]).map(linked),
+    services: (t.raw("servicesMenu") as MegaItem[]).map((s) => ({
+      ...linked(s),
+      links: s.links?.map(linked),
+    })),
+    company: (t.raw("companyMenu") as CompanyItem[]).map(linked),
   };
+}
+
+type Menus = ReturnType<typeof useMenus>;
+
+/**
+ * Which main-menu entries open a drawer, by id (gate the chevron/aria on the ID,
+ * not link==='#': Spiber Kart has a real href yet still opens a drawer). Any other
+ * id is a plain link, and so is an entry whose drawer has been emptied. Spiber
+ * Kart's rows come from the catalogue, so it always has something to show.
+ */
+function openableDrawers(menus: Menus): Set<string> {
+  const drawers = new Set(["kart"]);
+  if (menus.products.length > 0) drawers.add("products");
+  if (menus.services.length > 0) drawers.add("services");
+  if (menus.company.length > 0) drawers.add("company");
+  return drawers;
+}
+
+/**
+ * The main menu as the phone shows it: neighbouring drawers share one accordion,
+ * and a link between two starts another.
+ */
+function mobileRuns(items: MainEntry[], drawers: Set<string>) {
+  const runs: { drawers: boolean; items: MainEntry[] }[] = [];
+  for (const item of items) {
+    const last = runs[runs.length - 1];
+    const isDrawer = drawers.has(item.id);
+    if (isDrawer && last?.drawers) last.items.push(item);
+    else runs.push({ drawers: isDrawer, items: [item] });
+  }
+  return runs;
 }
 
 export function ResizableHeader() {
   const t = useTranslations("nav");
-  const menus = useMegaMenus();
+  const menus = useMenus();
+  const drawers = openableDrawers(menus);
   const [open, setOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState<string | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -223,7 +185,7 @@ export function ResizableHeader() {
     }
   };
   const onItemHover = (id: string | null) => {
-    if (id && NAV_DRAWERS.has(id)) scheduleOpen(id);
+    if (id && drawers.has(id)) scheduleOpen(id);
     else scheduleClose();
   };
   const setTrigger = (id: string, el: HTMLAnchorElement | null) => {
@@ -231,10 +193,10 @@ export function ResizableHeader() {
     else triggers.current.delete(id);
   };
 
-  const navItems = NAV_ITEMS.map((item) => ({
+  const navItems = menus.main.map((item) => ({
     id: item.id,
-    name: t(item.label),
-    link: item.link,
+    name: item.label,
+    link: item.href,
   }));
   const workspace = user ? workspaceFor(user) : null;
 
@@ -244,7 +206,7 @@ export function ResizableHeader() {
         <Logo />
         <NavItems
           items={navItems}
-          drawerItems={NAV_DRAWERS}
+          drawerItems={drawers}
           openId={megaOpen}
           onTriggerRef={setTrigger}
           onItemHover={onItemHover}
@@ -257,6 +219,7 @@ export function ResizableHeader() {
         open={megaOpen}
         label={navItems.find((item) => item.id === megaOpen)?.name}
         menus={menus}
+        drawers={drawers}
         onMouseEnter={cancelClose}
         onMouseLeave={scheduleClose}
         onNavigate={() => setMegaOpen(null)}
@@ -271,21 +234,26 @@ export function ResizableHeader() {
           </div>
         </MobileNavHeader>
         <MobileNavMenu isOpen={open} onClose={() => setOpen(false)}>
-          <MobileLink href="/" onClick={() => setOpen(false)}>
-            {t("home")}
-          </MobileLink>
-          <MobileDrawers
-            products={menus.products}
-            services={menus.services}
-            onNavigate={() => setOpen(false)}
-          />
-          <MobileLink href="/blog" onClick={() => setOpen(false)}>
-            {t("blog")}
-          </MobileLink>
-          <MobileCompanyDrawer
-            items={menus.company}
-            onNavigate={() => setOpen(false)}
-          />
+          {mobileRuns(menus.main, drawers).map((run) =>
+            run.drawers ? (
+              <MobileDrawers
+                key={run.items[0].id}
+                entries={run.items}
+                products={menus.products}
+                services={menus.services}
+                company={menus.company}
+                onNavigate={() => setOpen(false)}
+              />
+            ) : (
+              <MobileLink
+                key={run.items[0].id}
+                href={run.items[0].href}
+                onClick={() => setOpen(false)}
+              >
+                {run.items[0].label}
+              </MobileLink>
+            ),
+          )}
           <div
             style={{ display: "flex", gap: 10, marginTop: 14, width: "100%" }}
           >
@@ -393,13 +361,15 @@ function MegaMenu({
   open,
   label,
   menus,
+  drawers,
   onMouseEnter,
   onMouseLeave,
   onNavigate,
 }: {
   open: string | null;
   label?: string;
-  menus: ReturnType<typeof useMegaMenus>;
+  menus: Menus;
+  drawers: Set<string>;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onNavigate: () => void;
@@ -410,7 +380,7 @@ function MegaMenu({
   const isMarketplace = open === "kart";
   const isCompany = open === "company";
   const services = open === "services" ? menus.services : null;
-  const show = isProducts || isMarketplace || isCompany || !!services;
+  const show = open !== null && drawers.has(open);
 
   // Shared positioning + fit for EVERY drawer. Anchor the panel's left edge
   // under its own trigger, then shift it LEFT as far as needed (down to a 16px
@@ -581,6 +551,7 @@ function Logo() {
     >
       <Image
         src={src}
+        data-site-slot="brand.wordmark"
         alt={t("logoAlt")}
         width={932}
         height={355}
@@ -615,7 +586,7 @@ function CtaButton({ style }: { style?: React.CSSProperties }) {
   const t = useTranslations("nav");
   return (
     <MotionLink
-      href="/contact"
+      href={t("contactHref")}
       whileHover={{ y: -2 }}
       whileTap={{ y: 0, scale: 0.98 }}
       transition={{ type: "spring", stiffness: 400, damping: 26 }}

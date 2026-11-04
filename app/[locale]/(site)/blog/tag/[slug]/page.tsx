@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { CardGrid } from "@/components/ui/card-grid";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { Link } from "@/i18n/navigation";
 import { PostCard } from "@/components/blog/post-card";
 import { listPublishedPosts } from "@/lib/repositories/blog.repo";
@@ -54,8 +55,9 @@ export default async function BlogTagPage({
   const result = await listPublishedPosts({ tagId: String(tag._id), page });
 
   return (
-    <>
+    <PageSections page="blog/tag/:slug">
       <PageHeader
+        key="header"
         eyebrow={t("tag")}
         title={`#${localize(tag.name, l)}`}
         breadcrumbs={[
@@ -64,7 +66,7 @@ export default async function BlogTagPage({
           { label: localize(tag.name, l) },
         ]}
       />
-      <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
+      <section key="posts" style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
         <Container style={{ display: "grid", gap: "var(--s-6)" }}>
           {result.items.length === 0 ? (
             <p style={{ color: "var(--color-text-muted)" }}>{t("empty")}</p>
@@ -111,6 +113,6 @@ export default async function BlogTagPage({
           )}
         </Container>
       </section>
-    </>
+    </PageSections>
   );
 }

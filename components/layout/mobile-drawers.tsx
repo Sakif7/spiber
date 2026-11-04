@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
+import { MENU_RECORDS } from "@/lib/site-content/menus";
+import type { RecordsLink } from "@/lib/site-content/pages/types";
 
 type MegaItem = {
   key: string;
@@ -18,90 +20,71 @@ type MpCat = { slug: string; name: string };
 
 /**
  * Mobile / touch navigation drawers — a tap-to-expand accordion (NO hover).
- * One top section open at a time; Marketplace / Products / Systems / Services
- * lazy-fetch their catalog data on first expand and cache it. Subcategory depth
- * is intentionally cut on mobile: category taps jump to the listing page.
+ * One section of a group open at a time; Marketplace / Products / Systems /
+ * Services lazy-fetch their catalog data on first expand and cache it.
+ * Subcategory depth is intentionally cut on mobile: category taps jump to the
+ * listing page.
+ *
+ * `entries` are the neighbouring drawers of the main menu, in its order; a link
+ * between two of them starts another group, so the mobile order matches desktop.
  */
 export function MobileDrawers({
+  entries,
   products,
   services,
+  company,
   onNavigate,
 }: {
+  entries: { id: string; label: string }[];
   products: MegaItem[];
   services: MegaItem[];
+  company: MegaItem[];
   onNavigate: () => void;
 }) {
-  const t = useTranslations("nav");
   const [open, setOpen] = useState<string | null>(null);
   const toggle = (id: string) => setOpen((cur) => (cur === id ? null : id));
 
   return (
     <div style={{ width: "100%", display: "flex", flexDirection: "column" }}>
-      <Section
-        id="kart"
-        label={t("marketplace")}
-        open={open === "kart"}
-        onToggle={() => toggle("kart")}
-      >
-        <MarketplacePanel onNavigate={onNavigate} />
-      </Section>
-
-      <Section
-        id="products"
-        label={t("products")}
-        open={open === "products"}
-        onToggle={() => toggle("products")}
-      >
-        <ProductsPanel divisions={products} onNavigate={onNavigate} />
-      </Section>
-
-      <Section
-        id="services"
-        label={t("services")}
-        open={open === "services"}
-        onToggle={() => toggle("services")}
-      >
-        <ServicesPanel services={services} onNavigate={onNavigate} />
-      </Section>
+      {entries.map((entry) => (
+        <Section
+          key={entry.id}
+          id={entry.id}
+          label={entry.label}
+          open={open === entry.id}
+          onToggle={() => toggle(entry.id)}
+        >
+          {entry.id === "kart" && <MarketplacePanel onNavigate={onNavigate} />}
+          {entry.id === "products" && (
+            <ProductsPanel divisions={products} onNavigate={onNavigate} />
+          )}
+          {entry.id === "services" && (
+            <ServicesPanel services={services} onNavigate={onNavigate} />
+          )}
+          {entry.id === "company" && (
+            <CompanyPanel items={company} onNavigate={onNavigate} />
+          )}
+        </Section>
+      ))}
     </div>
   );
 }
 
-/**
- * Stand-alone Company accordion — rendered after the Blog link so the mobile
- * order matches desktop (… Blog, Company). The six company pages are static
- * links, so no lazy fetch.
- */
-export function MobileCompanyDrawer({
+/** The company pages are static links, so no lazy fetch. */
+function CompanyPanel({
   items,
   onNavigate,
 }: {
   items: MegaItem[];
   onNavigate: () => void;
 }) {
-  const t = useTranslations("nav");
-  const [open, setOpen] = useState(false);
   return (
-    <div style={{ width: "100%" }}>
-      <Section
-        id="company"
-        label={t("company")}
-        open={open}
-        onToggle={() => setOpen((o) => !o)}
-      >
-        <div>
-          {items.map((it) => (
-            <MobileLink
-              key={it.key}
-              href={it.href}
-              onNavigate={onNavigate}
-              strong
-            >
-              {it.title}
-            </MobileLink>
-          ))}
-        </div>
-      </Section>
+    <div>
+      {items.map((it) => (
+        <MobileLink key={it.key} href={it.href} onNavigate={onNavigate} strong>
+          {it.title}
+        </MobileLink>
+      ))}
     </div>
   );
 }
@@ -190,6 +173,7 @@ function MobileLink({
   strong,
   indent,
   deep,
+  editAt,
 }: {
   href: string;
   onNavigate: () => void;
@@ -198,12 +182,16 @@ function MobileLink({
   indent?: boolean;
   /** Second-level (subcategory) indent. */
   deep?: boolean;
+  /** A row from the database: where the website editor says it is edited. */
+  editAt?: RecordsLink;
 }) {
   const padLeft = deep ? 28 : indent ? 16 : 8;
   return (
     <Link
       href={href}
       onClick={onNavigate}
+      data-site-edit-href={editAt?.href}
+      data-site-edit-label={editAt?.label}
       style={{
         display: "block",
         minHeight: deep ? 40 : 44,
@@ -235,7 +223,7 @@ function MarketplacePanel({ onNavigate }: { onNavigate: () => void }) {
   }, [locale]);
   return (
     <div>
-      <MobileLink href="/kart" onNavigate={onNavigate} strong>
+      <MobileLink href={t("shopAllMobileHref")} onNavigate={onNavigate} strong>
         {t("shopAll")}
       </MobileLink>
       {cats === null && <Loading />}
@@ -245,6 +233,7 @@ function MarketplacePanel({ onNavigate }: { onNavigate: () => void }) {
           href={`/kart/category/${c.slug}`}
           onNavigate={onNavigate}
           indent
+          editAt={MENU_RECORDS.kartCategories}
         >
           {c.name}
         </MobileLink>
@@ -277,58 +266,60 @@ function ProductsPanel({
       .catch(() => setSystems([]));
   }, [locale]);
 
-  const instruments = divisions.find((d) => d.key === "instruments");
-  const systemsDiv = divisions.find((d) => d.key === "systems");
-
+  // `key` says which card has rows from the database behind it.
   return (
     <div>
-      {instruments && (
-        <>
-          <MobileLink href={instruments.href} onNavigate={onNavigate} strong>
-            {instruments.title}
+      {divisions.map((d) => (
+        <Fragment key={d.key}>
+          <MobileLink href={d.href} onNavigate={onNavigate} strong>
+            {d.title}
           </MobileLink>
-          {cats === null && <Loading />}
-          {cats?.map((c) => (
-            <div key={c.id}>
-              <MobileLink
-                href={`/medtrade/${c.slug}`}
-                onNavigate={onNavigate}
-                indent
-              >
-                {c.name}
-              </MobileLink>
-              {c.children?.map((sub) => (
+          {d.key === "instruments" && (
+            <>
+              {cats === null && <Loading />}
+              {cats?.map((c) => (
+                <div key={c.id}>
+                  <MobileLink
+                    href={`/medtrade/${c.slug}`}
+                    onNavigate={onNavigate}
+                    indent
+                    editAt={MENU_RECORDS.medtradeCategories}
+                  >
+                    {c.name}
+                  </MobileLink>
+                  {c.children?.map((sub) => (
+                    <MobileLink
+                      key={sub.id}
+                      href={`/medtrade/${sub.slug}`}
+                      onNavigate={onNavigate}
+                      deep
+                      editAt={MENU_RECORDS.medtradeCategories}
+                    >
+                      {sub.name}
+                    </MobileLink>
+                  ))}
+                </div>
+              ))}
+            </>
+          )}
+          {d.key === "systems" && (
+            <>
+              {systems === null && <Loading />}
+              {systems?.map((p) => (
                 <MobileLink
-                  key={sub.id}
-                  href={`/medtrade/${sub.slug}`}
+                  key={p.slug}
+                  href={`/digihealth/product/${p.slug}`}
                   onNavigate={onNavigate}
-                  deep
+                  indent
+                  editAt={MENU_RECORDS.software}
                 >
-                  {sub.name}
+                  {p.name}
                 </MobileLink>
               ))}
-            </div>
-          ))}
-        </>
-      )}
-      {systemsDiv && (
-        <>
-          <MobileLink href={systemsDiv.href} onNavigate={onNavigate} strong>
-            {systemsDiv.title}
-          </MobileLink>
-          {systems === null && <Loading />}
-          {systems?.map((p) => (
-            <MobileLink
-              key={p.slug}
-              href={`/digihealth/product/${p.slug}`}
-              onNavigate={onNavigate}
-              indent
-            >
-              {p.name}
-            </MobileLink>
-          ))}
-        </>
-      )}
+            </>
+          )}
+        </Fragment>
+      ))}
     </div>
   );
 }
@@ -347,13 +338,8 @@ function ServicesPanel({
           <MobileLink href={s.href} onNavigate={onNavigate} strong>
             {s.title}
           </MobileLink>
-          {s.links?.map((l) => (
-            <MobileLink
-              key={l.href + l.label}
-              href={l.href}
-              onNavigate={onNavigate}
-              indent
-            >
+          {s.links?.map((l, i) => (
+            <MobileLink key={i} href={l.href} onNavigate={onNavigate} indent>
               {l.label}
             </MobileLink>
           ))}

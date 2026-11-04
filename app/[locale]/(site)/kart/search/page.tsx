@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { MarketplaceProductListing } from "@/components/marketplace/product-listing";
+import { PageSections } from "@/components/site-editor/page-sections";
 import {
   listProducts,
   type ProductSort,
@@ -111,8 +112,9 @@ export default async function MarketplaceSearch({
   const title = q ? tm("resultsFor", { q }) : tm("allProducts");
 
   return (
-    <>
+    <PageSections page="kart/search">
       <PageHeader
+        key="header"
         title={title}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
@@ -120,7 +122,7 @@ export default async function MarketplaceSearch({
           { label: tm("allProducts") },
         ]}
       />
-      <Section py="clamp(40px, 5vw, 80px)">
+      <Section key="listing" py="clamp(40px, 5vw, 80px)">
         <Container>
           <MarketplaceProductListing
             locale={l}
@@ -134,6 +136,6 @@ export default async function MarketplaceSearch({
           />
         </Container>
       </Section>
-    </>
+    </PageSections>
   );
 }

@@ -35,6 +35,8 @@ export type TextEntry = {
   edited: boolean;
   /** It has its own row, so it can go back to the original by itself. */
   resettable: boolean;
+  /** Changed in the editor and not published yet. */
+  unpublished: boolean;
   /** `{name}` slots the original has; the form says to keep them. */
   slots: string[];
   /** Read with `t.raw`, so never compiled as ICU. */
@@ -50,6 +52,7 @@ export type ListEntry = {
   where: string;
   count: number;
   edited: boolean;
+  unpublished: boolean;
 };
 
 export type ContentEntry = TextEntry | ListEntry;
@@ -63,7 +66,10 @@ function textAt(root: unknown, key: string): string {
  * Everything a person can edit, read from the catalogue as it stands now, so an
  * entry added to a list shows up and a removed one does not.
  */
-export function listContentEntries(rows: SiteContentRow[]): ContentEntry[] {
+export function listContentEntries(
+  rows: SiteContentRow[],
+  draftKeys: Set<string> = new Set(),
+): ContentEntry[] {
   const merged = Object.fromEntries(
     routing.locales.map((l) => [l, applyRows(CATALOGUE[l], rows, l)]),
   ) as Record<Locale, Record<string, unknown>>;
@@ -98,6 +104,8 @@ export function listContentEntries(rows: SiteContentRow[]): ContentEntry[] {
         edited:
           editedKeys.has(path) || (listKey !== null && editedKeys.has(listKey)),
         resettable: editedKeys.has(path),
+        unpublished:
+          draftKeys.has(path) || (listKey !== null && draftKeys.has(listKey)),
         slots: messageSlots(original),
         raw: inArray,
         listKey,
@@ -113,6 +121,7 @@ export function listContentEntries(rows: SiteContentRow[]): ContentEntry[] {
           where: whereOf(path),
           count: node.length,
           edited: editedKeys.has(path),
+          unpublished: draftKeys.has(path),
         });
       }
       node.forEach((item, i) => walk(item, `${path}.${i}`, true));

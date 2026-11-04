@@ -72,11 +72,7 @@ export default async function AccountCasesPage({
               }}
             >
               <p style={{ color: "var(--color-text-muted)" }}>{t("empty")}</p>
-              <CtaButton href="/tourism/request-consultation">
-                {(await getTranslations({ locale, namespace: "tourism.hub" }))(
-                  "startCase",
-                )}
-              </CtaButton>
+              <CtaButton href={t("startCaseHref")}>{t("startCase")}</CtaButton>
             </div>
           ) : (
             <div

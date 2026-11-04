@@ -217,6 +217,25 @@ function ShellInner({
     setMobileOpen(false);
   }
 
+  // The website editor needs the whole screen: its own top bar replaces this one.
+  if (viewer.isSuperAdmin && /\/admin\/company\/website\/?$/.test(pathname)) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <TooltipProvider delayDuration={120}>
+          <div
+            className={cn(
+              "admin-root bg-background text-foreground",
+              fontClassName,
+            )}
+          >
+            {children}
+          </div>
+          <Toaster />
+        </TooltipProvider>
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={120}>

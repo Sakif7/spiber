@@ -79,8 +79,8 @@ export async function ProsePage({
                   )}
                   {s.links && (
                     <ul>
-                      {s.links.map((l) => (
-                        <li key={l.href}>
+                      {s.links.map((l, i) => (
+                        <li key={i}>
                           <a
                             href={l.href}
                             target="_blank"

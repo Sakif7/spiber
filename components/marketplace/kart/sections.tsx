@@ -24,7 +24,7 @@ export async function KartBrandRow({
     <div>
       <div className="kart-head">
         <h2>{t("title")}</h2>
-        <Link href="/kart/brands" className="kart-more">
+        <Link href={t("viewAllHref")} className="kart-more">
           {t("viewAll")}
           <ArrowRight size={15} aria-hidden />
         </Link>
@@ -69,30 +69,33 @@ export async function KartBrandRow({
 export async function KartHelpBento({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "marketplace.support" });
   const large = {
-    href: "/contact",
+    href: t("human.href"),
     image: await getSiteImage("kart.help.1"),
-    title: t("humanTitle"),
-    note: t("humanNote"),
-    cta: t("humanCta"),
+    title: t("human.title"),
+    note: t("human.note"),
+    cta: t("human.cta"),
   };
   const small = [
     {
-      href: "/contact",
+      slot: "kart.help.2",
+      href: t("returns.href"),
       image: await getSiteImage("kart.help.2"),
-      title: t("returnsTitle"),
-      cta: t("returnsCta"),
+      title: t("returns.title"),
+      cta: t("returns.cta"),
     },
     {
-      href: "/medtrade",
+      slot: "kart.help.3",
+      href: t("bulk.href"),
       image: await getSiteImage("kart.help.3"),
-      title: t("bulkTitle"),
-      cta: t("bulkCta"),
+      title: t("bulk.title"),
+      cta: t("bulk.cta"),
     },
   ];
   return (
     <div className="kart-help">
       <Link href={large.href} className="kart-help-lg kart-tile">
         <Image
+          data-site-slot="kart.help.1"
           src={large.image}
           alt=""
           fill
@@ -114,8 +117,9 @@ export async function KartHelpBento({ locale }: { locale: Locale }) {
       </Link>
       <div className="kart-help-col">
         {small.map((s) => (
-          <Link key={s.title} href={s.href} className="kart-help-sm kart-tile">
+          <Link key={s.slot} href={s.href} className="kart-help-sm kart-tile">
             <Image
+              data-site-slot={s.slot}
               src={s.image}
               alt=""
               fill

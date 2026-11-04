@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Fragment, type ReactNode } from "react";
-import { draftMode } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -27,29 +25,9 @@ import {
   type CategoryNode,
 } from "@/lib/repositories/taxonomy.repo";
 import { localize } from "@/lib/schemas/localized";
-import {
-  resolveHomeSections,
-  type HomeSectionId,
-} from "@/lib/site-content/home-sections";
-import { getStoredHomeSections } from "@/lib/site-content/site-data";
+import { PageSections } from "@/components/site-editor/page-sections";
 
 export const revalidate = 60;
-
-/**
- * Sections drawn from their own records, so click-to-edit can say where they
- * are edited instead of doing nothing.
- */
-const EDITED_ELSEWHERE: Partial<
-  Record<HomeSectionId, { href: string; label: string }>
-> = {
-  capitalEquipment: { href: "/admin/products", label: "Capital equipment" },
-  testimonials: { href: "/admin/testimonials", label: "Testimonials" },
-  management: {
-    href: "/admin/company/website/team",
-    label: "The managing body",
-  },
-  news: { href: "/admin/blog/posts", label: "Latest news" },
-};
 
 /**
  * Live chips for the hero bento: the first four top-level Medtrade and Spiber
@@ -121,46 +99,21 @@ export default async function Home({
       src: x.imageSrc as string,
     }));
 
-  const SECTIONS: Record<HomeSectionId, ReactNode> = {
-    hero: <Hero chips={heroChips} />,
-    pillars: <Pillars />,
-    skillDevelopment: <SkillDevelopment />,
-    capitalEquipment: <CapitalEquipment />,
-    csr: <CSRBand />,
-    stats: <StatsBand />,
-    testimonials: (
+  return (
+    <PageSections page="home">
+      <Hero key="hero" chips={heroChips} />
+      <Pillars key="pillars" />
+      <SkillDevelopment key="skillDevelopment" />
+      <CapitalEquipment key="capitalEquipment" />
+      <CSRBand key="csr" />
+      <StatsBand key="stats" />
       <Testimonials
+        key="testimonials"
         items={dbTestimonials.length ? dbTestimonials : undefined}
       />
-    ),
-    management: <Management team={team.filter((m) => m.onHome)} />,
-    news: <LatestNews />,
-    cta: <CTABand />,
-  };
-  const sections = resolveHomeSections(await getStoredHomeSections());
-  const editing = (await draftMode()).isEnabled;
-
-  return (
-    <>
-      {sections
-        .filter((s) => s.visible)
-        .map((s) => {
-          const elsewhere = editing ? EDITED_ELSEWHERE[s.id] : undefined;
-          return (
-            <Fragment key={s.id}>
-              {elsewhere ? (
-                <div
-                  data-site-edit-href={elsewhere.href}
-                  data-site-edit-label={elsewhere.label}
-                >
-                  {SECTIONS[s.id]}
-                </div>
-              ) : (
-                SECTIONS[s.id]
-              )}
-            </Fragment>
-          );
-        })}
-    </>
+      <Management key="management" team={team.filter((m) => m.onHome)} />
+      <LatestNews key="news" />
+      <CTABand key="cta" />
+    </PageSections>
   );
 }

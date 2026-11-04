@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/container";
@@ -11,11 +12,19 @@ export const dynamic = "force-dynamic";
 
 // One client's prices: never indexed, and the token in the address never
 // travels anywhere else in a Referer header.
-export const metadata = {
-  title: "Your proposal",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "quotation.proposal" });
+  return {
+    title: t("metaTitle"),
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 
 /**
  * A proposal, on its own page: what was offered, and the customer's answer to
@@ -76,7 +85,9 @@ export default async function ProposalPage({
             }}
           >
             {t("reference", { ref: view.reference })}
-            {view.version ? ` · v${view.version}` : ""}
+            {view.version
+              ? ` · ${t("version", { version: view.version })}`
+              : ""}
           </div>
           <h1
             style={{

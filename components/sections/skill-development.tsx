@@ -152,9 +152,9 @@ function NoProgrammesYet() {
             gap: 10,
           }}
         >
-          {points.map((b) => (
+          {points.map((b, i) => (
             <li
-              key={b}
+              key={i}
               style={{
                 display: "flex",
                 gap: 12,
@@ -182,7 +182,7 @@ function NoProgrammesYet() {
           style={{ display: "flex", gap: 12, marginTop: 8, flexWrap: "wrap" }}
         >
           <Link
-            href="/medacademy"
+            href={t("emptyPrimaryCtaHref")}
             style={{
               background: "var(--color-brand)",
               color: "white",
@@ -201,7 +201,7 @@ function NoProgrammesYet() {
             {t("emptyPrimaryCta")} <Arrow />
           </Link>
           <Link
-            href="/contact"
+            href={t("emptySecondaryCtaHref")}
             style={{
               background: "transparent",
               color: "var(--color-text-strong)",
@@ -343,7 +343,8 @@ function NoProgrammesYet() {
 function ProgrammeTabs({ tabs: TABS }: { tabs: Tab[] }) {
   const t = useTranslations("home.skillDevelopment");
   const [tab, setTab] = useState(0);
-  const active = TABS[tab];
+  // The list can get shorter while this is on screen, in the editor's preview.
+  const active = TABS[tab] ?? TABS[0];
   const accreditedBy = t("accreditedByName");
 
   return (
@@ -369,7 +370,7 @@ function ProgrammeTabs({ tabs: TABS }: { tabs: Tab[] }) {
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {TABS.map((t, i) => (
             <button
-              key={t.name}
+              key={i}
               onClick={() => setTab(i)}
               style={{
                 background:
@@ -462,9 +463,9 @@ function ProgrammeTabs({ tabs: TABS }: { tabs: Tab[] }) {
               gap: 10,
             }}
           >
-            {active.bullets.map((b) => (
+            {active.bullets.map((b, i) => (
               <li
-                key={b}
+                key={i}
                 style={{
                   display: "flex",
                   gap: 12,
@@ -490,7 +491,7 @@ function ProgrammeTabs({ tabs: TABS }: { tabs: Tab[] }) {
 
           <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
             <Link
-              href="/medacademy"
+              href={t("applyCtaHref")}
               style={{
                 background: "var(--color-brand)",
                 color: "white",
@@ -509,7 +510,7 @@ function ProgrammeTabs({ tabs: TABS }: { tabs: Tab[] }) {
               {t("applyCta")} <Arrow />
             </Link>
             <Link
-              href="/medacademy"
+              href={t("curriculumCtaHref")}
               style={{
                 background: "transparent",
                 color: "var(--color-text-strong)",

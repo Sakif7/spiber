@@ -8,6 +8,7 @@ import { ComingSoon } from "@/components/ui/coming-soon";
 import { CardGrid } from "@/components/ui/card-grid";
 import { CatalogCard } from "@/components/ui/catalog-card";
 import { CtaButton } from "@/components/ui/cta-button";
+import { PageSections } from "@/components/site-editor/page-sections";
 import { listDestinations } from "@/lib/repositories/destinations.repo";
 import { listPackages } from "@/lib/repositories/packages.repo";
 import { localize } from "@/lib/schemas/localized";
@@ -64,100 +65,100 @@ export default async function MedicalTourismPage({
   const empty = destinations.length === 0 && packages.length === 0;
 
   return (
-    <>
+    <PageSections page="tourism/medical-tourism">
       <PageHeader
+        key="header"
         eyebrow={nav("tourism")}
         title={t("sections.medicalTourism.title")}
         description={t("sections.medicalTourism.lede")}
         image={await getSiteImage("tourism.section.medical-tourism")}
         imageAlt={t("sections.medicalTourism.title")}
+        imageSlot="tourism.section.medical-tourism"
         breadcrumbs={[
           { label: nav("home"), href: "/" },
           { label: nav("tourism"), href: "/tourism" },
           { label: t("sections.medicalTourism.title") },
         ]}
       />
-      <TourismTabs />
+      <TourismTabs key="tabs" />
 
+      {/* With nothing to list, the notice stands where the first list would. */}
       {empty ? (
-        <ComingSoon />
+        <ComingSoon key="destinations" />
       ) : (
-        <>
-          {destinations.length > 0 && (
-            <Section>
-              <Container>
-                <SectionTitle
-                  title={t("sections.destinations.title")}
-                  lede={t("sections.destinations.lede")}
-                />
-                <CardGrid columns={3}>
-                  {destinations.map((d) => (
-                    <CatalogCard
-                      key={String(d._id)}
-                      href={`/tourism/destination/${d.slug}`}
-                      image={d.heroImage}
-                      imageAlt={localize(d.name, l)}
-                      placeholderLabel={localize(d.name, l)}
-                      placeholderTone="orange"
-                      title={localize(d.name, l)}
-                      footerLeft={
-                        <span
-                          style={{
-                            fontSize: 12,
-                            color: "var(--color-text-muted)",
-                          }}
-                        >
-                          {costRangeLabel(d.costRange, l) ?? ""}
-                        </span>
-                      }
-                      action={t("destination.view")}
-                    />
-                  ))}
-                </CardGrid>
-              </Container>
-            </Section>
-          )}
-
-          {packages.length > 0 && (
-            <Section mesh>
-              <Container>
-                <SectionTitle
-                  title={t("sections.packages.title")}
-                  lede={t("sections.packages.lede")}
-                />
-                <CardGrid columns={3}>
-                  {packages.map((p) => (
-                    <CatalogCard
-                      key={String(p._id)}
-                      href={`/tourism/package/${p.slug}`}
-                      image={null}
-                      imageAlt={localize(p.name, l)}
-                      placeholderLabel={localize(p.name, l)}
-                      placeholderTone="orange"
-                      topLabel={t(`categoryLabels.${p.category}`)}
-                      title={localize(p.name, l)}
-                      footerLeft={
-                        <span
-                          style={{
-                            fontSize: 12,
-                            color: "var(--color-text-muted)",
-                          }}
-                        >
-                          {costRangeLabel(p.costRange, l) ??
-                            t("cost.onRequest")}
-                        </span>
-                      }
-                      action={t("package.view")}
-                    />
-                  ))}
-                </CardGrid>
-              </Container>
-            </Section>
-          )}
-        </>
+        destinations.length > 0 && (
+          <Section key="destinations">
+            <Container>
+              <SectionTitle
+                title={t("sections.destinations.title")}
+                lede={t("sections.destinations.lede")}
+              />
+              <CardGrid columns={3}>
+                {destinations.map((d) => (
+                  <CatalogCard
+                    key={String(d._id)}
+                    href={`/tourism/destination/${d.slug}`}
+                    image={d.heroImage}
+                    imageAlt={localize(d.name, l)}
+                    placeholderLabel={localize(d.name, l)}
+                    placeholderTone="orange"
+                    title={localize(d.name, l)}
+                    footerLeft={
+                      <span
+                        style={{
+                          fontSize: 12,
+                          color: "var(--color-text-muted)",
+                        }}
+                      >
+                        {costRangeLabel(d.costRange, l) ?? ""}
+                      </span>
+                    }
+                    action={t("destination.view")}
+                  />
+                ))}
+              </CardGrid>
+            </Container>
+          </Section>
+        )
       )}
 
-      <Section dark>
+      {packages.length > 0 && (
+        <Section key="packages" mesh>
+          <Container>
+            <SectionTitle
+              title={t("sections.packages.title")}
+              lede={t("sections.packages.lede")}
+            />
+            <CardGrid columns={3}>
+              {packages.map((p) => (
+                <CatalogCard
+                  key={String(p._id)}
+                  href={`/tourism/package/${p.slug}`}
+                  image={null}
+                  imageAlt={localize(p.name, l)}
+                  placeholderLabel={localize(p.name, l)}
+                  placeholderTone="orange"
+                  topLabel={t(`categoryLabels.${p.category}`)}
+                  title={localize(p.name, l)}
+                  footerLeft={
+                    <span
+                      style={{
+                        fontSize: 12,
+                        color: "var(--color-text-muted)",
+                      }}
+                    >
+                      {costRangeLabel(p.costRange, l) ?? t("cost.onRequest")}
+                    </span>
+                  }
+                  action={t("package.view")}
+                />
+              ))}
+            </CardGrid>
+          </Container>
+        </Section>
+      )}
+
+      <Section key="cta" dark>
         <Container
           style={{
             display: "grid",
@@ -172,11 +173,11 @@ export default async function MedicalTourismPage({
             title={t("hub.startCase")}
             lede={t("case.lede")}
           />
-          <CtaButton href="/tourism/request-consultation">
+          <CtaButton href={t("hub.startCaseHref")}>
             {t("hub.startCase")}
           </CtaButton>
         </Container>
       </Section>
-    </>
+    </PageSections>
   );
 }

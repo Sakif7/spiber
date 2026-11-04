@@ -1,12 +1,23 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
+import { PreviewBridge } from "@/components/site-editor/preview-bridge";
+import { canEditSite } from "@/lib/site-content/edit-mode";
+
+/**
+ * This page renders outside the site's shell, where the website editor's bridge
+ * lives, so a preview that lands here brings its own. Visitors get nothing.
+ */
+async function EditorBridge() {
+  return (await canEditSite()) ? <PreviewBridge /> : null;
+}
 
 export default function NotFound() {
   const t = useTranslations("notFound");
 
   return (
     <Container>
+      <EditorBridge />
       <div
         style={{
           minHeight: "60vh",
@@ -48,7 +59,7 @@ export default function NotFound() {
           {t("description")}
         </p>
         <Link
-          href="/"
+          href={t("backHomeHref")}
           style={{
             marginTop: "var(--s-2)",
             display: "inline-flex",

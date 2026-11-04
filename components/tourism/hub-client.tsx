@@ -46,41 +46,57 @@ import {
   CheckCircle2,
   ArrowRight,
   type LucideIcon,
+  type LucideProps,
 } from "lucide-react";
 
 const ORANGE = "var(--color-secondary)";
 const SECTION_PY = "clamp(44px, 5.5vw, 72px)";
 const MotionLink = motion.create(Link);
 
+/* Each catalogue list below names its entries' icons here, so an icon stays with
+   its entry when the entry moves. */
+const ICONS: Record<string, LucideIcon> = {
+  activity: Activity,
+  baby: Baby,
+  bedDouble: BedDouble,
+  bone: Bone,
+  brain: Brain,
+  briefcase: Briefcase,
+  building: Building2,
+  car: Car,
+  fileCheck: FileCheck,
+  fileUp: FileUp,
+  globe: Globe,
+  heartHandshake: HeartHandshake,
+  heartPulse: HeartPulse,
+  languages: Languages,
+  monitorSmartphone: MonitorSmartphone,
+  plane: Plane,
+  shieldCheck: ShieldCheck,
+  sparkles: Sparkles,
+  userCheck: UserCheck,
+};
+
+/** An entry's icon. One added in the website editor names none and shows `fallback`. */
+function EntryIcon({
+  name,
+  fallback: Fallback,
+  ...props
+}: LucideProps & { name?: string; fallback: LucideIcon }) {
+  const Icon = name && Object.hasOwn(ICONS, name) ? ICONS[name] : Fallback;
+  return <Icon {...props} />;
+}
+
 /* ============================================ SERVICE NARRATIVE
    The old 4-up feature-card grid, rebuilt as alternating prose + photo
    narrative blocks (image left/right, staggered reveals). */
-const SERVICES: {
-  key: string;
-  icon: LucideIcon;
+type ServiceRow = {
+  title: string;
+  lede: string;
+  items: string[];
   href: string;
-}[] = [
-  {
-    key: "bangladesh",
-    icon: HeartPulse,
-    href: "/tourism/doctors",
-  },
-  {
-    key: "international",
-    icon: Globe,
-    href: "/tourism/medical-tourism",
-  },
-  {
-    key: "travelDesk",
-    icon: Briefcase,
-    href: "/tourism/air-tickets",
-  },
-  {
-    key: "telemedicine",
-    icon: MonitorSmartphone,
-    href: "/tourism/telemedicine",
-  },
-];
+  icon?: string;
+};
 
 export function ServiceOverview() {
   const t = useTranslations("tourism.services");
@@ -90,6 +106,7 @@ export function ServiceOverview() {
     useSiteImage("tourism.service.3"),
     useSiteImage("tourism.service.4"),
   ];
+  const rows = t.raw("items") as ServiceRow[];
   return (
     <Section py={SECTION_PY}>
       <Container>
@@ -101,13 +118,13 @@ export function ServiceOverview() {
           maxLede="56ch"
         />
         <div className="tourism-narrative" style={{ marginTop: "var(--s-10)" }}>
-          {SERVICES.map((s, i) => {
-            const Icon = s.icon;
-            const items = t.raw(`${s.key}.items`) as string[];
+          {rows.map((s, i) => {
             const reverse = i % 2 === 1;
+            // Past the fourth row the photos go round again.
+            const photo = i % images.length;
             return (
               <div
-                key={s.key}
+                key={i}
                 className={cn("tourism-narrative-row", reverse && "reverse")}
               >
                 <Reveal
@@ -122,8 +139,9 @@ export function ServiceOverview() {
                   }}
                 >
                   <Image
-                    src={images[i]}
-                    alt={t(`${s.key}.title`)}
+                    data-site-slot={`tourism.service.${photo + 1}`}
+                    src={images[photo]}
+                    alt={s.title}
                     fill
                     sizes="(max-width: 860px) 92vw, 520px"
                     style={{ objectFit: "cover" }}
@@ -145,7 +163,12 @@ export function ServiceOverview() {
                       boxShadow: "var(--shadow-sm)",
                     }}
                   >
-                    <Icon size={22} aria-hidden />
+                    <EntryIcon
+                      name={s.icon}
+                      fallback={Globe}
+                      size={22}
+                      aria-hidden
+                    />
                   </span>
                 </Reveal>
 
@@ -164,7 +187,7 @@ export function ServiceOverview() {
                       fontWeight: 600,
                     }}
                   >
-                    {String(i + 1).padStart(2, "0")} · {t(`${s.key}.title`)}
+                    {String(i + 1).padStart(2, "0")} · {s.title}
                   </span>
                   <h3
                     style={{
@@ -176,7 +199,7 @@ export function ServiceOverview() {
                       color: "var(--color-text-strong)",
                     }}
                   >
-                    {t(`${s.key}.title`)}
+                    {s.title}
                   </h3>
                   <p
                     style={{
@@ -187,7 +210,7 @@ export function ServiceOverview() {
                       maxWidth: "52ch",
                     }}
                   >
-                    {t(`${s.key}.lede`)}
+                    {s.lede}
                   </p>
                   <ul
                     className="tourism-narrative-checks"
@@ -197,7 +220,7 @@ export function ServiceOverview() {
                       padding: 0,
                     }}
                   >
-                    {items.map((it, j) => (
+                    {(s.items ?? []).map((it, j) => (
                       <li
                         key={j}
                         style={{
@@ -221,12 +244,14 @@ export function ServiceOverview() {
                       </li>
                     ))}
                   </ul>
-                  <Link
-                    href={s.href}
-                    style={{ ...learnMore, marginTop: "var(--s-2)" }}
-                  >
-                    {t("learnMore")} <ArrowRight size={15} aria-hidden />
-                  </Link>
+                  {s.href && (
+                    <Link
+                      href={s.href}
+                      style={{ ...learnMore, marginTop: "var(--s-2)" }}
+                    >
+                      {t("learnMore")} <ArrowRight size={15} aria-hidden />
+                    </Link>
+                  )}
                 </Reveal>
               </div>
             );
@@ -245,6 +270,8 @@ export type DestinationItem = {
   href: string;
   title: string;
   image: string;
+  /** The photo slot `image` came from, when the record has no photo of its own. */
+  slot?: string;
 };
 
 export function DestinationsGrid({ items }: { items: DestinationItem[] }) {
@@ -256,6 +283,7 @@ export function DestinationsGrid({ items }: { items: DestinationItem[] }) {
           <DestinationCard
             href={d.href}
             image={d.image}
+            slot={d.slot}
             title={d.title}
             subtitle={t("destination.triad")}
             cta={t("destination.explore")}
@@ -269,12 +297,14 @@ export function DestinationsGrid({ items }: { items: DestinationItem[] }) {
 function DestinationCard({
   href,
   image,
+  slot,
   title,
   subtitle,
   cta,
 }: {
   href: string;
   image: string;
+  slot?: string;
   title: string;
   subtitle: string;
   cta: string;
@@ -305,6 +335,7 @@ function DestinationCard({
         style={{ position: "absolute", inset: 0 }}
       >
         <Image
+          data-site-slot={slot}
           src={image}
           alt={title}
           fill
@@ -384,16 +415,16 @@ function DestinationCard({
 }
 
 /* ================================ POPULAR TREATMENTS */
+type TreatmentCard = {
+  title: string;
+  desc: string;
+  href: string;
+  icon?: string;
+};
+
 export function PopularTreatments() {
   const t = useTranslations("tourism.treatments");
-  const cards: { key: string; icon: LucideIcon }[] = [
-    { key: "cardiac", icon: HeartPulse },
-    { key: "ortho", icon: Bone },
-    { key: "neuro", icon: Brain },
-    { key: "oncology", icon: Activity },
-    { key: "ivf", icon: Baby },
-    { key: "cosmetic", icon: Sparkles },
-  ];
+  const cards = t.raw("items") as TreatmentCard[];
   return (
     <Section py={SECTION_PY}>
       <Container>
@@ -404,54 +435,56 @@ export function PopularTreatments() {
           maxLede="50ch"
         />
         <div className="tourism-treatments" style={{ marginTop: "var(--s-8)" }}>
-          {cards.map((c, i) => {
-            const Icon = c.icon;
-            return (
-              <Reveal key={c.key} delay={i * 60} style={{ height: "100%" }}>
-                <Link
-                  href={`/tourism/packages?category=${c.key}`}
-                  className="tourism-card"
+          {cards.map((c, i) => (
+            <Reveal key={i} delay={i * 60} style={{ height: "100%" }}>
+              <Link
+                href={c.href || "/tourism/packages"}
+                className="tourism-card"
+                style={{
+                  ...cardBox,
+                  alignItems: "center",
+                  textAlign: "center",
+                  gap: 8,
+                }}
+              >
+                <span style={iconChip}>
+                  <EntryIcon
+                    name={c.icon}
+                    fallback={HeartPulse}
+                    size={24}
+                    aria-hidden
+                  />
+                </span>
+                <strong
                   style={{
-                    ...cardBox,
-                    alignItems: "center",
-                    textAlign: "center",
-                    gap: 8,
+                    fontFamily: "var(--font-display)",
+                    fontSize: "var(--fs-body)",
+                    color: "var(--color-text-strong)",
                   }}
                 >
-                  <span style={iconChip}>
-                    <Icon size={24} aria-hidden />
-                  </span>
-                  <strong
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "var(--fs-body)",
-                      color: "var(--color-text-strong)",
-                    }}
-                  >
-                    {t(`${c.key}.title`)}
-                  </strong>
-                  <span
-                    style={{
-                      color: "var(--color-text-muted)",
-                      fontSize: "var(--fs-caption)",
-                      flex: 1,
-                    }}
-                  >
-                    {t(`${c.key}.desc`)}
-                  </span>
-                  <span
-                    style={{
-                      ...learnMore,
-                      marginTop: 2,
-                      justifyContent: "center",
-                    }}
-                  >
-                    {t("viewPackage")} <ArrowRight size={13} aria-hidden />
-                  </span>
-                </Link>
-              </Reveal>
-            );
-          })}
+                  {c.title}
+                </strong>
+                <span
+                  style={{
+                    color: "var(--color-text-muted)",
+                    fontSize: "var(--fs-caption)",
+                    flex: 1,
+                  }}
+                >
+                  {c.desc}
+                </span>
+                <span
+                  style={{
+                    ...learnMore,
+                    marginTop: 2,
+                    justifyContent: "center",
+                  }}
+                >
+                  {t("viewPackage")} <ArrowRight size={13} aria-hidden />
+                </span>
+              </Link>
+            </Reveal>
+          ))}
         </div>
       </Container>
     </Section>
@@ -459,16 +492,11 @@ export function PopularTreatments() {
 }
 
 /* ================================= HOW IT WORKS — vertical scroll stepper */
-const STEPS: { n: string; icon: LucideIcon }[] = [
-  { n: "1", icon: FileUp },
-  { n: "2", icon: UserCheck },
-  { n: "3", icon: Building2 },
-  { n: "4", icon: Plane },
-  { n: "5", icon: HeartHandshake },
-];
+type HowStep = { title: string; desc: string; icon?: string };
 
 export function HowItWorks() {
   const t = useTranslations("tourism.steps");
+  const steps = t.raw("items") as HowStep[];
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -500,13 +528,13 @@ export function HowItWorks() {
             aria-hidden
             style={{ scaleY: reduced ? 1 : fillScale }}
           />
-          {STEPS.map((s) => (
+          {steps.map((s, i) => (
             <Step
-              key={s.n}
-              n={s.n}
+              key={i}
+              n={String(i + 1)}
               icon={s.icon}
-              title={t(`${s.n}.title`)}
-              desc={t(`${s.n}.desc`)}
+              title={s.title}
+              desc={s.desc}
               reduced={!!reduced}
             />
           ))}
@@ -518,13 +546,13 @@ export function HowItWorks() {
 
 function Step({
   n,
-  icon: Icon,
+  icon,
   title,
   desc,
   reduced,
 }: {
   n: string;
-  icon: LucideIcon;
+  icon?: string;
   title: string;
   desc: string;
   reduced: boolean;
@@ -557,7 +585,9 @@ function Step({
         style={{ display: "grid", gap: 4, paddingTop: 4 }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Icon
+          <EntryIcon
+            name={icon}
+            fallback={CheckCircle2}
             size={17}
             style={{ color: "var(--color-brand-deep)" }}
             aria-hidden
@@ -590,15 +620,7 @@ function Step({
 /* ============================= TRAVEL & HOSPITALITY SUPPORT */
 export function TravelSupport() {
   const t = useTranslations("tourism.support");
-  const items: { key: string; icon: LucideIcon }[] = [
-    { key: "air", icon: Plane },
-    { key: "hotel", icon: BedDouble },
-    { key: "visa", icon: FileCheck },
-    { key: "airport", icon: Car },
-    { key: "translator", icon: Languages },
-    { key: "insurance", icon: ShieldCheck },
-    { key: "corporate", icon: Briefcase },
-  ];
+  const items = t.raw("items") as { label: string; icon?: string }[];
   return (
     <section
       style={{
@@ -645,36 +667,38 @@ export function TravelSupport() {
           </p>
         </Reveal>
         <div className="tourism-support-items">
-          {items.map((it, i) => {
-            const Icon = it.icon;
-            return (
-              <Reveal
-                key={it.key}
-                delay={i * 50}
+          {items.map((it, i) => (
+            <Reveal
+              key={i}
+              delay={i * 50}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                textAlign: "center",
+                gap: 8,
+              }}
+            >
+              <span style={supportChip}>
+                <EntryIcon
+                  name={it.icon}
+                  fallback={ShieldCheck}
+                  size={22}
+                  aria-hidden
+                />
+              </span>
+              <span
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  textAlign: "center",
-                  gap: 8,
+                  fontSize: "var(--fs-caption)",
+                  color: "var(--color-text-strong)",
+                  fontWeight: 500,
+                  lineHeight: 1.35,
                 }}
               >
-                <span style={supportChip}>
-                  <Icon size={22} aria-hidden />
-                </span>
-                <span
-                  style={{
-                    fontSize: "var(--fs-caption)",
-                    color: "var(--color-text-strong)",
-                    fontWeight: 500,
-                    lineHeight: 1.35,
-                  }}
-                >
-                  {t(it.key)}
-                </span>
-              </Reveal>
-            );
-          })}
+                {it.label}
+              </span>
+            </Reveal>
+          ))}
         </div>
       </Container>
     </section>
@@ -686,7 +710,7 @@ export function WhyChoose() {
   const t = useTranslations("tourism.whyChoose");
   const hub = useTranslations("tourism.hub");
   const photo = useSiteImage("tourism.cta");
-  const points = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
+  const points = t.raw("points") as string[];
   return (
     <Section py={SECTION_PY}>
       <Container className="tourism-why">
@@ -707,9 +731,9 @@ export function WhyChoose() {
             </p>
           </div>
           <div className="tourism-why-points">
-            {points.map((p) => (
+            {points.map((p, i) => (
               <div
-                key={p}
+                key={i}
                 style={{
                   display: "flex",
                   gap: 10,
@@ -735,7 +759,7 @@ export function WhyChoose() {
                     color: "var(--color-text)",
                   }}
                 >
-                  {t(p)}
+                  {p}
                 </span>
               </div>
             ))}
@@ -772,10 +796,7 @@ export function WhyChoose() {
               {t("ctaBody")}
             </p>
             <div>
-              <Link
-                href="/tourism/request-consultation"
-                style={solidBtn(ORANGE)}
-              >
+              <Link href={hub("startCaseHref")} style={solidBtn(ORANGE)}>
                 {hub("startCase")}
                 <ArrowRight size={16} aria-hidden />
               </Link>
@@ -803,6 +824,7 @@ export function WhyChoose() {
             }}
           >
             <Image
+              data-site-slot="tourism.cta"
               src={photo}
               alt=""
               fill

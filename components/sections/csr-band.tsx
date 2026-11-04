@@ -270,7 +270,7 @@ export function CSRBand() {
         >
           {pillars.map((p, i) => (
             <ManifestoRow
-              key={p.title}
+              key={i}
               index={i + 1}
               title={p.title}
               body={p.body}
@@ -303,7 +303,7 @@ export function CSRBand() {
               {t("commitmentLabel")}
             </div>
             <MotionLink
-              href="/company/about"
+              href={t("ctaHref")}
               whileHover={{ x: 4 }}
               transition={{ type: "spring", stiffness: 380, damping: 26 }}
               style={{

@@ -95,7 +95,9 @@ export function EnrollButton({
         <span
           style={{ color: "var(--color-error)", fontSize: "var(--fs-caption)" }}
         >
-          {error === "already_enrolled" ? t("alreadyEnrolled") : error}
+          {error === "already_enrolled"
+            ? t("alreadyEnrolled")
+            : t("enrollError")}
         </span>
       )}
     </div>
