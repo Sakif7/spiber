@@ -2,12 +2,17 @@
 
 import { usePathname } from "@/i18n/navigation";
 import { CartButton } from "./cart-button";
-import { QuoteButton } from "./quote-button";
+import { useQuoteList } from "./use-quote-list";
+
+/** Medtrade's one cart holds what can be bought and what needs a proposal. */
+function MedtradeCartButton() {
+  const { count } = useQuoteList();
+  return <CartButton storefront="instruments" extraCount={count} />;
+}
 
 /**
  * Header action that adapts to the current storefront:
- *  - /medtrade/* → cart + "Request for Quotation" list (priced instruments are
- *    buyable, price-less ones are quote-only, so both affordances belong here)
+ *  - /medtrade/* → the Medtrade cart, counting both kinds of item
  *  - /kart/* → shopping cart (CartButton)
  *  - everywhere else → nothing (no shopping affordance on corporate pages)
  *
@@ -18,12 +23,7 @@ import { QuoteButton } from "./quote-button";
 export function StorefrontAction() {
   const pathname = usePathname();
   if (pathname.startsWith("/medtrade")) {
-    return (
-      <>
-        <CartButton storefront="instruments" />
-        <QuoteButton />
-      </>
-    );
+    return <MedtradeCartButton />;
   }
   if (pathname.startsWith("/kart")) return <CartButton />;
   return null;

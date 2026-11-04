@@ -143,6 +143,41 @@ export async function addLeadActivity(
 }
 
 /** Is this client code free? Codes appear on invoices, so they must be unique. */
+/**
+ * Live leads that look like this contact: the same phone (separators ignored,
+ * last ten digits, so +880 and 0 prefixes meet), the same email, or the same
+ * organisation name give or take case and spacing.
+ */
+export async function findLeadsByContact(contact: {
+  phone?: string | null;
+  email?: string | null;
+  organisation?: string | null;
+}): Promise<Lean<ISalesLead>[]> {
+  await connectToDatabase();
+  const or: Record<string, unknown>[] = [];
+  const digits = (contact.phone ?? "").replace(/\D/g, "").slice(-10);
+  if (digits.length >= 7) {
+    or.push({ phone: new RegExp(digits.split("").join("\\D*")) });
+  }
+  const email = contact.email?.trim().toLowerCase();
+  if (email) or.push({ email });
+  const words = (contact.organisation ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (words.length > 0) {
+    or.push({
+      organisation: new RegExp(`^\\s*${words.join("\\s+")}\\s*$`, "i"),
+    });
+  }
+  if (or.length === 0) return [];
+  return SalesLead.find({ deletedAt: null, $or: or })
+    .limit(8)
+    .lean<Lean<ISalesLead>[]>()
+    .exec();
+}
+
 export async function leadCodeTaken(
   code: string,
   exceptId?: string,
@@ -213,6 +248,65 @@ export async function getSalesOrderById(
   await connectToDatabase();
   if (!mongoose.isValidObjectId(id)) return null;
   return SalesOrder.findOne({ _id: id, deletedAt: null })
+    .lean<Lean<ISalesOrder>>()
+    .exec();
+}
+
+export async function getSalesOrderByAccessToken(
+  token: string,
+): Promise<Lean<ISalesOrder> | null> {
+  await connectToDatabase();
+  if (!token || token.length > 128) return null;
+  return SalesOrder.findOne({
+    "customerAccess.token": token,
+    deletedAt: null,
+  })
+    .lean<Lean<ISalesOrder>>()
+    .exec();
+}
+
+/**
+ * Record a customer's answer to a proposal, in one conditional write: the order
+ * must still be waiting on one, and they must not already have accepted this
+ * version. A double click, or an admin moving the order at the same moment,
+ * lands exactly one answer.
+ */
+export async function recordCustomerResponseIf(
+  id: string,
+  response: NonNullable<ISalesOrder["customerResponse"]>,
+  fromStatus: SalesOrderStatus,
+  body: string,
+): Promise<Lean<ISalesOrder> | null> {
+  await connectToDatabase();
+  return SalesOrder.findOneAndUpdate(
+    {
+      _id: id,
+      deletedAt: null,
+      status: fromStatus,
+      $nor: [
+        {
+          "customerResponse.kind": "accepted",
+          "customerResponse.proposalVersion": response.proposalVersion,
+        },
+      ],
+    },
+    {
+      $set: {
+        status: "proposal_returned",
+        customerResponse: response,
+      },
+      $push: {
+        activity: {
+          authorId: null,
+          body,
+          at: response.at,
+          from: fromStatus,
+          to: "proposal_returned",
+        },
+      },
+    },
+    { returnDocument: "after" },
+  )
     .lean<Lean<ISalesOrder>>()
     .exec();
 }

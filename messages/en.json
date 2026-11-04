@@ -158,7 +158,10 @@
       "reference": "Your reference",
       "forDoctor": "Consultation with",
       "forHospital": "Treatment at",
-      "forPackage": "Package"
+      "forPackage": "Package",
+      "uploadFailed": "Upload failed.",
+      "requiredFields": "Please complete the required fields.",
+      "submitFailed": "Could not submit. Please try again."
     },
     "appointment": {
       "title": "Request a teleconsultation",
@@ -241,7 +244,8 @@
       "notFound": "No case found for that reference and email.",
       "statusLabel": "Status",
       "checklist": "Arrangements",
-      "quotation": "Quotation"
+      "quotation": "Quotation",
+      "caseNumberPlaceholder": "SPM-CASE-…"
     },
     "account": {
       "title": "My cases",
@@ -279,7 +283,9 @@
       "countries": "Destination countries",
       "hospitals": "Hospital partners",
       "visa": "Visa & travel support",
-      "followup": "Post-treatment follow-up"
+      "followup": "Post-treatment follow-up",
+      "countriesValue": "10+",
+      "hospitalsValue": "200+"
     },
     "services": {
       "eyebrow": "What we do",
@@ -428,7 +434,8 @@
       "email": "Email",
       "statCountries": "Countries",
       "statHospitals": "Hospital partners",
-      "statSatisfaction": "Patient satisfaction"
+      "statSatisfaction": "Patient satisfaction",
+      "statSatisfactionValue": "98%"
     },
     "consult": {
       "heading": "Request a consultation",
@@ -443,6 +450,21 @@
       "openNote": "Your quotation can be paid online now: {amount}.",
       "payOnline": "Pay {amount} online",
       "paid": "Paid {amount} online — thank you."
+    },
+    "recordFallback": {
+      "destination": "Destination",
+      "doctor": "Doctor",
+      "hospital": "Hospital",
+      "package": "Package"
+    },
+    "categoryLabels": {
+      "cardiac": "cardiac",
+      "ortho": "ortho",
+      "neuro": "neuro",
+      "oncology": "oncology",
+      "ivf": "ivf",
+      "cosmetic": "cosmetic",
+      "health-check": "health check"
     }
   },
   "meta": {
@@ -458,7 +480,10 @@
     "loading": "Loading…",
     "view": "View details",
     "read": "Read article",
-    "from": "From"
+    "from": "From",
+    "showSlide": "Show slide {n}",
+    "decrease": "Decrease",
+    "increase": "Increase"
   },
   "search": {
     "placeholder": "Search instruments, courses, software…",
@@ -508,7 +533,91 @@
     "blog": "Blog",
     "marketplace": "Spiber Kart",
     "company": "Company",
-    "viewAllIn": "View all in {name}"
+    "viewAllIn": "View all in {name}",
+    "products": "Products & Solutions",
+    "services": "Services",
+    "login": "Login",
+    "signOut": "Sign out",
+    "myAccount": "My account",
+    "myOrders": "My orders",
+    "shopAll": "Shop all products",
+    "byCategory": "By category",
+    "byBrand": "By brand",
+    "comingOnline": "Coming online soon.",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "breadcrumb": "Breadcrumb",
+    "workspace": {
+      "admin": "Admin",
+      "desk": "My desk",
+      "seller": "Seller portal"
+    },
+    "menus": {
+      "instruments": {
+        "kicker": "Medical Devices",
+        "title": "Spiber Medtrade",
+        "desc": "Clinical-grade medical and surgical equipment, calibrated for real clinical workloads and serviced for the long run."
+      },
+      "systems": {
+        "kicker": "Digital Health",
+        "title": "Spiber Digihealth",
+        "desc": "HIS, EMR, and telemedicine platforms, plus custom digital-health builds hosted in Bangladesh."
+      },
+      "academy": {
+        "kicker": "Training & Education",
+        "title": "Spiber MedAcademy",
+        "desc": "Accredited programmes and hands-on training for doctors, nurses, and biomedical technicians.",
+        "links": {
+          "courses": "Browse courses",
+          "programmes": "All programmes"
+        }
+      },
+      "tourism": {
+        "kicker": "Medical Tourism",
+        "title": "Spiber Tourism",
+        "desc": "Curated treatment packages with accredited partner facilities, plus travel and air-ticket support.",
+        "links": {
+          "medicalTourism": "Medical tourism",
+          "doctors": "Find a doctor",
+          "hospitals": "Hospitals network",
+          "packages": "Surgery & health packages",
+          "telemedicine": "Teleconsultation",
+          "airTickets": "Air tickets",
+          "visa": "Visa assistance",
+          "partner": "Partner with us"
+        }
+      },
+      "health-corner": {
+        "kicker": "Wellness & Resources",
+        "title": "Spiber Health Corner",
+        "desc": "Trusted health information, wellness tips and everyday care resources — coming soon.",
+        "links": {
+          "explore": "Explore Health Corner"
+        }
+      },
+      "about": {
+        "title": "About us"
+      },
+      "team": {
+        "title": "Managing Body"
+      },
+      "philosophy": {
+        "title": "Corporate Philosophy"
+      },
+      "vision": {
+        "title": "Design the Future 2040"
+      },
+      "career": {
+        "title": "Career"
+      },
+      "gallery": {
+        "title": "Gallery"
+      },
+      "events": {
+        "title": "Events"
+      }
+    }
   },
   "localeSwitcher": {
     "label": "Language",
@@ -702,12 +811,14 @@
     "terms": {
       "title": "Terms of Service",
       "description": "The terms that govern your use of Spiber Med services.",
-      "body": "These terms govern your use of our website and services. Full terms will be published here. By using the site you agree to these terms."
+      "body": "These terms govern your use of our website and services. Full terms will be published here. By using the site you agree to these terms.",
+      "sections": []
     },
     "refundShipping": {
       "title": "Refund & Shipping Policy",
       "description": "Our shipping methods, timelines, and refund process.",
-      "body": "This page describes our shipping and refund processes. Detailed policies will be published here ahead of store launch."
+      "body": "This page describes our shipping and refund processes. Detailed policies will be published here ahead of store launch.",
+      "sections": []
     },
     "corporatePhilosophy": {
       "title": "Corporate Philosophy",
@@ -737,7 +848,9 @@
     "guide": {
       "title": "Using Spiber Med",
       "description": "How to find equipment, ask for a price, place an order, book treatment abroad and manage your account.",
-      "englishOnly": "This guide is currently available in English only. A translated version is on the way."
+      "englishOnly": "This guide is currently available in English only. A translated version is on the way.",
+      "onThisPage": "On this page",
+      "contents": "Contents"
     }
   },
   "sectionTabs": {
@@ -827,7 +940,8 @@
           "imageAlt": "Dr. Md Jahidul Islam, Managing Director of Spiber Med",
           "signatureAlt": "Signature of Dr. Md Jahidul Islam"
         }
-      ]
+      ],
+      "roleCarousel": "carousel"
     },
     "cta": {
       "title": "Ready to build a better healthcare solution?",
@@ -1278,7 +1392,8 @@
       "sentHint": "The link works for one hour. Check your spam folder if it hasn't arrived in a few minutes.",
       "back": "Back to sign in",
       "errorRateLimited": "Too many requests — please wait a minute and try again.",
-      "errorGeneric": "Something went wrong. Please try again."
+      "errorGeneric": "Something went wrong. Please try again.",
+      "errorEmail": "Enter a valid email address"
     },
     "reset": {
       "title": "Reset password",
@@ -1306,7 +1421,14 @@
       "inviteDescription": "Welcome to Spiber Med. Choose a password for your account and company mailbox.",
       "inviteSubmit": "Set password",
       "inviteSuccess": "Your password is set. Sign in to open your desk.",
-      "inviteExpired": "This invite link is invalid or has expired. Ask your administrator to send a new one."
+      "inviteExpired": "This invite link is invalid or has expired. Ask your administrator to send a new one.",
+      "errorMismatch": "Passwords do not match"
+    },
+    "modal": {
+      "brandName": "Spiber",
+      "brandAccent": "Med",
+      "close": "Close",
+      "tabsLabel": "Authentication"
     }
   },
   "admin": {
@@ -1521,7 +1643,20 @@
             }
           ]
         }
-      }
+      },
+      "partners": [
+        "Aichi Healthcare Group",
+        "TOP MRI & Medicto",
+        "Mirror Hospital",
+        "East West Medical",
+        "Square Hospitals",
+        "Labaid Hospital",
+        "United Hospital",
+        "Evercare Hospital",
+        "Ibn Sina Hospital",
+        "Popular Diagnostic",
+        "Birdem General"
+      ]
     },
     "pillars": {
       "eyebrow": "WHO WE ARE",
@@ -1536,7 +1671,8 @@
           "body": "Procurement, planning, training, and post-installation service — handled end-to-end, so clinical teams stay focused on patients. The relationship continues long after the equipment is in the ward.",
           "metricLabel": "Partner hospitals · 8 divisions",
           "ctaLabel": "View partner hospitals",
-          "imageAlt": "Medical team standing together in a hospital corridor"
+          "imageAlt": "Medical team standing together in a hospital corridor",
+          "metric": "248"
         },
         {
           "category": "Equipment",
@@ -1544,7 +1680,8 @@
           "body": "From OR tables to OEM-sourced imaging suites — each line is chosen for clinical accuracy, serviceability, and a 7–10 year operating life. Spec sheets are the easy part; what survives a third shift in a busy ward is the hard part.",
           "metricLabel": "OEM partners across 14 countries",
           "ctaLabel": "Browse the catalogue",
-          "imageAlt": "Modern operating room with surgical robotics and imaging systems"
+          "imageAlt": "Modern operating room with surgical robotics and imaging systems",
+          "metric": "60+"
         },
         {
           "category": "Outreach",
@@ -1552,7 +1689,8 @@
           "body": "Equipment donations, screening camps, and clinician training in the districts the supply chain usually forgets. Impact is measured in training hours delivered and kilometres covered — not photo opportunities.",
           "metricLabel": "Training hours delivered",
           "ctaLabel": "Read the CSR brief",
-          "imageAlt": "Nurse holding a patient's hand in reassurance"
+          "imageAlt": "Nurse holding a patient's hand in reassurance",
+          "metric": "14k+"
         },
         {
           "category": "Talent",
@@ -1560,7 +1698,8 @@
           "body": "Hands-on apprenticeships, OEM certification, and overseas postings for biomedical engineers and clinical specialists. The reason hospitals call us back is usually a person, not a product.",
           "metricLabel": "Biomedical engineers certified",
           "ctaLabel": "Open careers",
-          "imageAlt": "Lab technician operating a clinical analyzer machine"
+          "imageAlt": "Lab technician operating a clinical analyzer machine",
+          "metric": "120+"
         }
       ]
     },
@@ -1613,56 +1752,28 @@
     },
     "skillDevelopment": {
       "eyebrow": "SKILL DEVELOPMENT & TRAINING",
-      "title": "A center of excellence for professional skills.",
-      "lede": "Through \"SPINE — Future Skills Bangladesh,\" we are accelerating the creation of a Skilled Bangladesh — accredited programmes for clinicians and health technicians.",
+      "title": "Building skills for healthcare professionals.",
+      "lede": "We are preparing training for clinicians and health technicians. Programmes will be announced here as soon as they are ready.",
       "programmeLabel": "PROGRAMME",
       "durationLabel": "DURATION",
       "cohortLabel": "COHORT",
       "applyCta": "Apply now",
       "curriculumCta": "Curriculum PDF",
       "accreditedByLabel": "ACCREDITED BY",
-      "accreditedByName": "Bangladesh Skill Development Authority · TVET",
-      "tabs": [
-        {
-          "name": "Doctors",
-          "duration": "12–24 months",
-          "seats": "120 seats / year",
-          "placeholder": "doctor training photo",
-          "bullets": [
-            "Post-graduate clinical exposure with hospital partners",
-            "International placement pathway (Japan, Germany, UK)",
-            "Specialty rotations: critical care, surgery, radiology",
-            "Capstone research with academic mentor"
-          ],
-          "heading": "Advancing physician practice, locally and abroad."
-        },
-        {
-          "name": "Registered Nurses",
-          "duration": "9–18 months",
-          "seats": "300 seats / year",
-          "placeholder": "nursing training photo",
-          "bullets": [
-            "Bedside competency framework, OSCE-style",
-            "ICU & emergency simulation lab access",
-            "English-language clinical communication track",
-            "Overseas employment placement support"
-          ],
-          "heading": "Career-grade nursing, global opportunity."
-        },
-        {
-          "name": "Caregivers & Technicians",
-          "duration": "6–12 months",
-          "seats": "480 seats / year",
-          "placeholder": "technician training",
-          "bullets": [
-            "Hands-on biomedical equipment training",
-            "Geriatric & home-care specialization",
-            "Industry-recognized certifications",
-            "Job-placement guarantee through partner network"
-          ],
-          "heading": "Hands-on careers in healthcare technology."
-        }
-      ]
+      "accreditedByName": "",
+      "tabs": [],
+      "emptyStatus": "Opening soon",
+      "emptyHeading": "No programmes are open yet.",
+      "emptyNote": "The first ones are being prepared. When a programme opens, you will find here:",
+      "emptyPoints": [
+        "Its dates, duration and seats",
+        "Who it is for and how to apply",
+        "The full curriculum to download"
+      ],
+      "emptyPrimaryCta": "See MedAcademy",
+      "emptySecondaryCta": "Contact us",
+      "emptyIntakeLabel": "FIRST INTAKE",
+      "emptyIntakeNote": "Dates will be announced here"
     },
     "capitalEquipment": {
       "eyebrow": "OUR CAPITAL EQUIPMENT",
@@ -1751,7 +1862,8 @@
           "catLabel": "Surgical",
           "placeholder": "ESU device"
         }
-      ]
+      ],
+      "placeholderLabel": "Instrument"
     },
     "csr": {
       "eyebrow": "CORPORATE SOCIAL RESPONSIBILITY",
@@ -1792,26 +1904,63 @@
       "items": [
         {
           "label": "Completed projects",
-          "sub": "Across 8 divisions of Bangladesh"
+          "sub": "Across 8 divisions of Bangladesh",
+          "value": "100",
+          "suffix": "+"
         },
         {
           "label": "Happy clients",
-          "sub": "Hospitals · clinics · labs · academies"
+          "sub": "Hospitals · clinics · labs · academies",
+          "value": "120",
+          "suffix": "+"
         },
         {
           "label": "Countries",
-          "sub": "OEM & service partnerships"
+          "sub": "OEM & service partnerships",
+          "value": "3",
+          "suffix": "+"
         },
         {
           "label": "Positive reviews",
-          "sub": "From verified clients"
+          "sub": "From verified clients",
+          "value": "250",
+          "suffix": "+"
         }
+      ],
+      "partners": [
+        "AICHI HEALTHCARE GROUP",
+        "TOP MRI & MEDICTO",
+        "MIRROR HOSPITAL",
+        "EAST WEST MEDICAL",
+        "SQUARE HOSPITALS",
+        "LABAID HOSPITAL",
+        "UNITED HOSPITAL",
+        "EVERCARE HOSPITAL"
       ]
     },
     "testimonials": {
       "eyebrow": "TESTIMONIAL",
       "heading": "In the words of the people we work with.",
-      "description": "Hospital chairs, founders of imaging centres, and clinical directors on what it's like to partner with SPIBER MED."
+      "description": "Hospital chairs, founders of imaging centres, and clinical directors on what it's like to partner with SPIBER MED.",
+      "fallback": [
+        {
+          "quote": "I have had the pleasure of working with SPIBER Healthcare Ltd. for all our medical equipment needs, and I can confidently say they are one of the best in the industry. Their commitment to quality, reliability, and customer satisfaction is unmatched. From the moment we reached out, their team demonstrated exceptional professionalism, offering expert advice tailored to our specific requirements. The equipment we received was of the highest standard, delivered promptly, and supported by comprehensive training and after-sales service. In a field where precision and dependability are non-negotiable, SPIBER Healthcare Ltd. consistently goes above and beyond to ensure we have the tools we need to provide top-tier care.",
+          "name": "Prof. Dr. Md. Moazzem Hossain",
+          "designation": "Chairman · Aichi Healthcare Group"
+        },
+        {
+          "quote": "I am delighted to share my positive experience with SPIBER Healthcare Ltd., a remarkable partner that has truly earned my confidence in just a few months of our collaboration. Their proactive approach to addressing our needs has been nothing short of impressive. From the outset, the company demonstrated a keen understanding of our requirements, swiftly adapting and providing solutions that exceeded our expectations.",
+          "name": "Arpit Ahuja",
+          "designation": "Founder & Director · TOP MRI & Medicto"
+        }
+      ],
+      "clientVoice": "CLIENT VOICE",
+      "readFull": "Read full testimonial",
+      "previous": "Previous testimonial",
+      "next": "Next testimonial",
+      "show": "Show testimonial {n}",
+      "fullFrom": "Full testimonial from {name}",
+      "close": "Close"
     },
     "management": {
       "eyebrow": "MANAGEMENT BODY",
@@ -1819,80 +1968,8 @@
       "lede": "A team of clinicians, operators, and builders — combined decades of work across hospital systems, manufacturing, and medical education.",
       "seeFullLeadership": "See full leadership",
       "viewFullTeam": "View full team",
-      "members": [
-        {
-          "role": "Chairman",
-          "bio": "Chair of the board — sets SPIBER MED's long-term vision and governance across its healthcare and technology ventures.",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "Email"
-            }
-          ]
-        },
-        {
-          "role": "Managing Director",
-          "bio": "Two decades of clinical leadership — championed major hospital partnerships and ICU rollouts across Bangladesh.",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "Email"
-            }
-          ]
-        },
-        {
-          "role": "Director · COO",
-          "bio": "Operations and supply-chain lead — runs SPIBER's biomedical service, parts logistics, and 24×7 field support.",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "Email"
-            }
-          ]
-        },
-        {
-          "role": "Director · CMO",
-          "bio": "Marketing and brand — leads SPIBER's clinical-education programs and partner outreach across the region.",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "Email"
-            }
-          ]
-        },
-        {
-          "role": "Director · CTO",
-          "bio": "Technology lead — architects SPIBER MED's digital platform, e-commerce, and data systems across its healthcare divisions.",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "Email"
-            }
-          ]
-        },
-        {
-          "role": "Associate Director · Digital Transformation",
-          "bio": "Digital transformation lead — drives SPIBER MED's technology adoption, process automation, and digital service delivery across its healthcare divisions.",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "Email"
-            }
-          ]
-        }
-      ]
+      "linkedin": "LinkedIn",
+      "email": "Email"
     },
     "latestNews": {
       "eyebrow": "LATEST NEWS",
@@ -1921,8 +1998,6 @@
     "newsletterPlaceholder": "you@hospital.bd",
     "subscribe": "Subscribe",
     "subscribed": "Subscribed",
-    "addressLine1": "Road-06, House-47, Level-01, Block-C,",
-    "addressLine2": "Banani, Dhaka-1213, Bangladesh",
     "copyright": "© 2026 SPIBER MED LTD. ALL RIGHTS RESERVED.",
     "nav": [
       {
@@ -2022,7 +2097,9 @@
         ]
       }
     ],
-    "legal": ["USER GUIDE", "PRIVACY", "TERMS", "COOKIES", "SITEMAP"]
+    "legal": ["USER GUIDE", "PRIVACY", "TERMS", "COOKIES", "SITEMAP"],
+    "headOffice": "Head Office:",
+    "regionalOffice": "Regional Office:"
   },
   "utilityBar": {
     "location": "Banani · Dhaka 1213, Bangladesh",
@@ -2106,7 +2183,8 @@
       "deliveryNote": "On orders across Bangladesh, 2–5 business days.",
       "genuineNote": "Genuine products with manufacturer warranty.",
       "bulletCategory": "Category",
-      "bulletAvailability": "Availability"
+      "bulletAvailability": "Availability",
+      "viewImage": "View image {n}"
     },
     "wishlist": {
       "add": "Add to wishlist",
@@ -2213,7 +2291,8 @@
       "paymentUnconfirmed": "We have not had confirmation of a payment yet. If you paid, a confirmation email is on its way; if not, you can try again.",
       "payNow": "Pay now",
       "payNowNote": "You can pay this order online now — bKash, Nagad, Rocket, Upay or card.",
-      "paidOnlineNoCollect": "Paid online — nothing to pay on delivery."
+      "paidOnlineNoCollect": "Paid online — nothing to pay on delivery.",
+      "emailPlaceholder": "Email"
     },
     "common": {
       "from": "From",
@@ -2283,7 +2362,8 @@
       "lessonList": "Lessons",
       "freePreview": "Free preview",
       "enrollToContinue": "Enroll to unlock this lesson.",
-      "textLesson": "Reading"
+      "textLesson": "Reading",
+      "videoProcessing": "Video processing…"
     },
     "quiz": {
       "title": "Quiz",
@@ -2306,7 +2386,8 @@
       "goToCourse": "Go to course",
       "viewCourses": "My courses",
       "pendingOnlineNote": "Pay now and your course opens straight away.",
-      "rounding": "Rounding"
+      "rounding": "Rounding",
+      "free": "Free"
     },
     "certificate": {
       "title": "Certificate of Completion",
@@ -2433,22 +2514,24 @@
     "tag": "Tag",
     "inCategory": "In {name}",
     "taggedWith": "Tagged {name}",
-    "advertisements": "Advertisements"
+    "advertisements": "Advertisements",
+    "feedTitle": "{brand} — Blog",
+    "feedDescription": "Insights & updates from the Spiber Med team."
   },
   "quotation": {
     "quantity": "Quantity",
     "adding": "Adding…",
-    "addToQuote": "Add to quote",
-    "addedToQuote": "Added to your quote list",
-    "requestQuotation": "Request quotation",
-    "requestQuotationShort": "Request quote",
-    "viewQuoteList": "View quote list",
+    "addToQuote": "Add to cart",
+    "addedToQuote": "Added to your cart",
+    "requestQuotation": "Request proposal",
+    "requestQuotationShort": "Request proposal",
+    "viewQuoteList": "View cart",
     "priceOnRequest": "Price on request",
-    "priceOnRequestNote": "Pricing for medical instruments is provided per request. Add items to your quote list and request a tailored quotation.",
-    "priceOnRequestNoteShort": "Request a tailored quotation",
-    "pageTitle": "Request for Quotation",
-    "pageLede": "Review your selected instruments, set quantities, and submit a single quotation request. Our team will respond with pricing and availability.",
-    "myQuotations": "My quotations",
+    "priceOnRequestNote": "The price of this item changes with the market. Add it to your cart and request a proposal, and our team will send you today's price.",
+    "priceOnRequestNoteShort": "Request a proposal",
+    "pageTitle": "Request a proposal",
+    "pageLede": "Tell us who the proposal is for. Our team will email it to you with today's prices and availability.",
+    "myQuotations": "My proposal requests",
     "reference": "Reference",
     "date": "Date",
     "items": "Items",
@@ -2457,14 +2540,14 @@
     "deliverTo": "Deliver to",
     "validUntil": "Valid until",
     "downloadQuote": "Download quote (PDF)",
-    "emptyTitle": "Your quote list is empty",
-    "emptyNote": "Browse the instruments catalog and add products to your quote list to request a quotation.",
+    "emptyTitle": "Nothing to request yet",
+    "emptyNote": "Add items without a listed price to your cart, then request a proposal for them here.",
     "browseCatalog": "Browse catalog",
     "itemsTitle": "Items in this request",
-    "detailsTitle": "Your details",
-    "name": "Full name",
+    "detailsTitle": "Who is the proposal for?",
+    "name": "Contact person",
     "email": "Email",
-    "organization": "Organization",
+    "organization": "Hospital or organisation",
     "phone": "Phone",
     "district": "District",
     "city": "City / area",
@@ -2472,25 +2555,78 @@
     "timelinePlaceholder": "e.g. within 2 weeks",
     "notes": "Notes",
     "remove": "Remove",
-    "submitRequest": "Submit quotation request",
+    "submitRequest": "Request proposal",
     "submitting": "Submitting…",
     "error": "Something went wrong. Please try again.",
-    "successTitle": "Quotation request received",
-    "successNote": "Thanks — we've received your request and emailed you a confirmation. Our team will respond with a quotation shortly.",
+    "successTitle": "Proposal request received",
+    "successNote": "Thank you. We have emailed you a confirmation, and our team will send your proposal with today's prices.",
     "continueBrowsing": "Continue browsing",
-    "viewMyQuotations": "View my quotations",
+    "viewMyQuotations": "View my requests",
     "statuses": {
-      "new": "New",
-      "quoted": "Quoted",
-      "negotiating": "Negotiating",
-      "won": "Won",
-      "lost": "Lost"
+      "new": "Received",
+      "quoted": "Proposal sent",
+      "negotiating": "In discussion",
+      "won": "Invoiced",
+      "lost": "Closed"
     },
-    "negotiableNote": "Price negotiable within this range. Request a quotation for volume or contract pricing.",
-    "negotiatePrice": "Negotiate price",
+    "negotiableNote": "Price negotiable within this range. Request a proposal for volume or contract pricing.",
+    "negotiatePrice": "Request a proposal instead",
     "medtradeDeliveryNote": "Delivery within 24–36 hours after order confirmation.",
     "listPrice": "List price",
-    "floorPrice": "Floor price"
+    "floorPrice": "Floor price",
+    "outOfStockNote": "Not in stock right now. Request a proposal and our team will confirm the price and delivery time.",
+    "designation": "Addressed to",
+    "designationPlaceholder": "e.g. Director, Procurement",
+    "department": "Department",
+    "address": "Delivery address",
+    "districtPlaceholder": "Choose a district",
+    "viewProposal": "Review the proposal",
+    "cartRequestTitle": "Needs a proposal",
+    "cartRequestNote": "These items have no fixed price or are not in stock. Request a proposal and our team will send you today's price.",
+    "cartBuyTitle": "Ready to buy",
+    "cartBuyNote": "These items have a price and are in stock. Pay for them now.",
+    "proposal": {
+      "reference": "Proposal {ref}",
+      "issuedOn": "Issued {date}",
+      "validUntil": "Prices valid until {date}",
+      "item": "Item",
+      "qty": "Qty",
+      "unitPrice": "Unit price",
+      "lineTotal": "Total",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "vat": "VAT",
+      "delivery": "Delivery",
+      "total": "Total",
+      "download": "Download this proposal (PDF)",
+      "openTitle": "Your proposal is ready",
+      "openNote": "If the prices are right, accept them and our team will prepare your invoice. If something needs to change, tell us.",
+      "preparingTitle": "We are working on your proposal",
+      "preparingNote": "We will email you as soon as it is ready.",
+      "unpricedTitle": "The price is being confirmed",
+      "unpricedNote": "Our team will confirm the figure. If you have a question, send it here.",
+      "expiredTitle": "These prices have expired",
+      "expiredNote": "They were valid until {date}, and prices change. Ask us for updated prices and we will send a new proposal.",
+      "acceptedTitle": "You accepted this proposal",
+      "acceptedNote": "Thank you. Our team will send your invoice shortly.",
+      "changesTitle": "We have your message",
+      "changesNote": "Our team will review it and send you an updated proposal. You can still accept this one as it stands.",
+      "invoicedTitle": "This proposal has been invoiced",
+      "invoicedNote": "Your invoice has been issued. Our team will be in touch if anything else is needed.",
+      "closedTitle": "This proposal is closed",
+      "closedNote": "It is no longer open. Please contact us if you still need these items.",
+      "yourName": "Your name",
+      "accept": "Accept these prices",
+      "acceptHint": "Accepting asks our team to prepare your invoice. No payment is taken on this page.",
+      "askChanges": "Ask for changes",
+      "changesLabel": "What should change?",
+      "changesPlaceholder": "Quantities, items, delivery, anything else",
+      "sendChanges": "Send to our team",
+      "back": "Back",
+      "sending": "Sending…",
+      "sendError": "That did not go through. Please try again.",
+      "expiredError": "These prices have just expired. Ask us for updated prices."
+    }
   },
   "marketplace": {
     "home": {
@@ -2671,6 +2807,20 @@
       "becomeSeller": "Become a seller",
       "support": "Support",
       "shopAllIn": "Shop all {name}"
+    },
+    "heroCarousel": {
+      "fallbackTitle": "Everything for health, home and life",
+      "fallbackSubtitle": "Trusted medical, wellness and everyday essentials, delivered across Bangladesh.",
+      "fallbackCta": "Shop all products",
+      "shopNow": "Shop now",
+      "regionLabel": "Featured",
+      "roleCarousel": "carousel",
+      "roleSlide": "slide",
+      "slideOf": "{n} of {total}",
+      "previous": "Previous slide",
+      "next": "Next slide",
+      "choose": "Choose slide",
+      "goTo": "Go to slide {n}"
     }
   },
   "productRequest": {
@@ -2786,7 +2936,9 @@
     "signIn": "Sign in",
     "ratingRequired": "Please select a rating.",
     "alreadyReviewed": "You've already reviewed this product.",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "outOfFive": "{value} out of 5",
+    "starLabel": "{count} star"
   },
   "returns": {
     "title": "Returns & Refund Policy",
@@ -2852,7 +3004,14 @@
       "missingDocument": "Please upload your trade licence.",
       "termsRequired": "Please accept the credit terms to continue.",
       "alreadyEnlisted": "You already have a credit account with us.",
-      "alreadyApplied": "You already have an application under review."
+      "alreadyApplied": "You already have an application under review.",
+      "uploadErrors": {
+        "unauthorized": "Please sign in to upload documents.",
+        "rate_limited": "Too many uploads. Please wait a few minutes and try again.",
+        "no_file": "Please choose a file to upload.",
+        "too_large": "That file is too large. The limit is 10 MB.",
+        "bad_type": "Please upload a JPG, PNG, WebP or PDF file."
+      }
     },
     "docs": {
       "trade_license": "Trade licence",
@@ -2897,7 +3056,9 @@
     "viewInvoice": "View invoice",
     "rounding": "Rounding",
     "termsOnline": "Payable online through PayStation (bKash, Nagad, Rocket, Upay or card).",
-    "termsCodPaidOnline": "Paid online — nothing to collect on delivery."
+    "termsCodPaidOnline": "Paid online — nothing to collect on delivery.",
+    "bin": "BIN",
+    "tin": "TIN"
   },
   "payments": {
     "payNow": "Pay now",
@@ -2932,7 +3093,129 @@
       "openNoteQuote": "A payment to Spiber Med for this quote.",
       "paidNoteQuote": "We have received your payment for this quote.",
       "outdatedNoteQuote": "This quote has changed since the link was sent. Please use the link in your latest quote email, or contact us.",
-      "issueNoteQuote": "A payment reached us that could not be applied to this quote. We will refund it — you don't need to do anything."
+      "issueNoteQuote": "A payment reached us that could not be applied to this quote. We will refund it — you don't need to do anything.",
+      "metaTitle": "Pay online"
+    }
+  },
+  "account": {
+    "title": "My account",
+    "breadcrumb": "Account",
+    "status": "Status",
+    "networkError": "Network error. Please try again.",
+    "profileTitle": "Profile",
+    "securityTitle": "Security",
+    "credit": {
+      "title": "Medtrade credit",
+      "active": "Active — you can pay on terms (Net {days}) at Medtrade checkout.",
+      "onHold": "Your credit facility is on hold. Please contact us; cash on delivery is still available.",
+      "pitch": "Buy equipment now and settle on agreed terms. <link>Apply for a credit facility</link>."
+    },
+    "linksTitle": "Your account",
+    "links": {
+      "orders": "Orders",
+      "quotations": "Proposal requests",
+      "wishlist": "Wishlist",
+      "courses": "My courses",
+      "software": "Software",
+      "cases": "Medical cases"
+    },
+    "recent": {
+      "title": "Recent orders",
+      "empty": "No orders yet.",
+      "shop": "Shop Spiber Kart",
+      "viewAll": "View all orders →"
+    },
+    "orderStatus": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "orders": {
+      "title": "My orders",
+      "breadcrumb": "Orders",
+      "emptyTitle": "You have no orders yet.",
+      "emptyNote": "Browse the marketplace and place your first order.",
+      "emptyCta": "Shop marketplace",
+      "number": "Order #",
+      "date": "Date",
+      "total": "Total"
+    },
+    "order": {
+      "placed": "Order placed {date}",
+      "tracking": "Tracking:",
+      "items": "Items",
+      "summary": "Summary",
+      "subtotal": "Subtotal",
+      "shipping": "Shipping",
+      "free": "Free",
+      "discount": "Discount",
+      "vat": "VAT",
+      "vatRate": "VAT ({rate}%)",
+      "rounding": "Rounding",
+      "total": "Total",
+      "shippingTo": "Shipping to",
+      "invoice": "Invoice",
+      "viewInvoice": "View invoice",
+      "help": "Need help with this order?",
+      "timeline": "Timeline"
+    },
+    "selfService": {
+      "cancelNotAllowed": "This order can no longer be cancelled online — please contact support.",
+      "cancelFailed": "Could not cancel the order. Please try again.",
+      "reasonRequired": "Please describe the reason (at least a few words).",
+      "refundNotAllowed": "This order isn't eligible for an online refund request — please contact support.",
+      "refundFailed": "Could not submit the request. Please try again.",
+      "cancelled": "Your order has been cancelled. A confirmation email is on its way.",
+      "refundRequested": "<strong>Refund requested.</strong> Our team is reviewing it — you'll receive an email once it's settled. See our <policy>returns & refund policy</policy>.",
+      "canCancel": "This order hasn't been paid or processed yet — you can still cancel it. See our <policy>returns & refund policy</policy>.",
+      "cancelConfirm": "Cancel this order?",
+      "cancelling": "Cancelling…",
+      "cancelYes": "Yes, cancel it",
+      "keepOrder": "Keep the order",
+      "cancelOrder": "Cancel order",
+      "canRefund": "Something wrong with this order? You can request a refund — our team reviews every request per the <policy>returns & refund policy</policy>.",
+      "reasonPlaceholder": "Tell us what went wrong (damaged item, wrong product, …)",
+      "submitting": "Submitting…",
+      "submitRefund": "Submit refund request",
+      "neverMind": "Never mind",
+      "requestRefund": "Request a refund",
+      "windowClosed": "The refund window for this order has closed. See our <policy>returns & refund policy</policy>, or contact support if something is wrong."
+    },
+    "password": {
+      "tooShort": "New password must be at least 8 characters.",
+      "mismatch": "New passwords don't match.",
+      "wrongCurrent": "Your current password is incorrect.",
+      "failed": "Could not change the password. Please try again.",
+      "current": "Current password",
+      "new": "New password",
+      "hint": "At least 8 characters. Changing it signs out your other devices.",
+      "confirm": "Confirm new password",
+      "changing": "Changing…",
+      "submit": "Change password",
+      "saved": "Password changed. Other devices were signed out."
+    },
+    "profile": {
+      "nameRequired": "Please enter your name.",
+      "addressIncomplete": "An address needs at least line 1, city, and district.",
+      "phoneRequired": "Add a phone number to save an address.",
+      "saveFailed": "Could not save your profile. Please try again.",
+      "name": "Full name",
+      "phone": "Phone",
+      "email": "Email",
+      "emailNote": "Email changes aren't supported yet — contact support if needed.",
+      "addressTitle": "Default shipping address",
+      "line1": "Address line 1",
+      "line2": "Address line 2 (optional)",
+      "city": "City",
+      "district": "District",
+      "postal": "Postal code (optional)",
+      "saving": "Saving…",
+      "save": "Save profile",
+      "saved": "Saved."
     }
   }
 }

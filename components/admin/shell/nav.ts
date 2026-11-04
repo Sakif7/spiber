@@ -20,7 +20,6 @@ import {
   Tags,
   Store,
   Star,
-  FileText,
   PackageSearch,
   ShoppingBag,
   Banknote,
@@ -57,6 +56,9 @@ import {
   ChartNoAxesCombined,
   PenLine,
   Megaphone,
+  Type,
+  Contact,
+  Rows3,
 } from "lucide-react";
 import { routing } from "@/i18n/routing";
 
@@ -145,7 +147,6 @@ export const OPERATIONS_NAV_GROUPS: NavGroup[] = [
         FolderTree,
         "Medtrade categories",
       ),
-      item("medtrade.quotations", "/admin/quotations", "Quotations", FileText),
       item(
         "medtrade.credit-applications",
         "/admin/credit/applications",
@@ -421,6 +422,53 @@ export const COMPANY_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: "Website",
+    // What the public site says and shows, without touching code.
+    superAdminOnly: true,
+    items: [
+      superItem(
+        "company.website-text",
+        "/admin/company/website/text",
+        "Text",
+        Type,
+        "Website text",
+      ),
+      superItem(
+        "company.website-photos",
+        "/admin/company/website/photos",
+        "Photos",
+        ImageIcon,
+        "Website photos",
+      ),
+      superItem(
+        "company.website-team",
+        "/admin/company/website/team",
+        "Managing body",
+        UsersRound,
+        "Managing body on the website",
+      ),
+      superItem(
+        "company.website-company",
+        "/admin/company/website/company",
+        "Company details",
+        Contact,
+      ),
+      superItem(
+        "company.website-home",
+        "/admin/company/website/home",
+        "Homepage sections",
+        Rows3,
+      ),
+      superItem(
+        "company.website-history",
+        "/admin/company/website/history",
+        "Change history",
+        History,
+        "Website change history",
+      ),
+    ],
+  },
+  {
     label: "Mail",
     // The company mailbox, read with the portal login. Shared-mailbox
     // assignment is the super admin's.
@@ -439,6 +487,13 @@ export const COMPANY_NAV_GROUPS: NavGroup[] = [
     // Client pricing, negotiations and the company's revenue.
     superAdminOnly: true,
     items: [
+      superItem(
+        "company.sales-requests",
+        "/admin/company/sales/requests",
+        "Requests",
+        Inbox,
+        "Proposal requests",
+      ),
       superItem(
         "company.leads",
         "/admin/company/sales/leads",

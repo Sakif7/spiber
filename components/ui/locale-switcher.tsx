@@ -8,7 +8,7 @@ import {
   useTransition,
   type CSSProperties,
 } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
@@ -25,6 +25,7 @@ const META: Record<string, { code: string; label: string }> = {
  */
 export function LocaleSwitcher({ style }: { style?: CSSProperties }) {
   const locale = useLocale();
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -61,7 +62,7 @@ export function LocaleSwitcher({ style }: { style?: CSSProperties }) {
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Language"
+        aria-label={t("language")}
         onClick={() => setOpen((o) => !o)}
         style={{
           display: "inline-flex",

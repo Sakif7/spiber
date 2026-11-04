@@ -15,11 +15,11 @@ import {
 import { siteConfig } from "@/lib/site-config";
 import { logger } from "@/lib/log";
 import { quotationNumber } from "@/lib/ids";
-import { notifyAdmins } from "./notification.service";
+import { districtLabel } from "@/lib/bd/districts";
+import { notifySuperAdmins } from "./notification.service";
 import {
   QUOTATION_TRANSITIONS,
   type QuotationCreateInput,
-  type QuotationQuoteInput,
   type QuotationStatus,
 } from "@/lib/schemas/quotation";
 
@@ -83,9 +83,15 @@ export async function createQuotation(
     requesterId: requesterId ? new mongoose.Types.ObjectId(requesterId) : null,
     contact: input.contact,
     items,
-    deliveryLocation: input.deliveryLocation,
+    deliveryLocation: {
+      ...input.deliveryLocation,
+      district:
+        districtLabel(input.deliveryLocation.areaId) ??
+        input.deliveryLocation.areaId,
+    },
     timeline: input.timeline,
     notes: input.notes,
+    locale: input.locale ?? null,
     status: "new",
     quote: null,
     activity: [],
@@ -94,12 +100,12 @@ export async function createQuotation(
   await sendQuotationAck(doc.toObject()).catch((e) =>
     logger.warn("quotation ack email failed", e),
   );
-  await notifyAdmins({
+  await notifySuperAdmins({
     type: "quotation.submitted",
     severity: "info",
-    title: `New quotation request ${doc.quotationNumber}`,
-    body: `${items.length} item(s) · ${input.contact.name}`,
-    href: `/admin/quotations/${String(doc._id)}`,
+    title: `New proposal request ${doc.quotationNumber}`,
+    body: `${items.length} item(s) · ${input.contact.organization}`,
+    href: `/admin/company/sales/requests/${String(doc._id)}`,
     entity: {
       kind: "QuotationRequest",
       id: String(doc._id),
@@ -136,44 +142,6 @@ export async function transitionQuotation(
   return { ok: true, quotation: quotation.toObject() };
 }
 
-export type SetQuoteResult =
-  | { ok: true; quotation: IQuotation }
-  | { ok: false; code: "not_found" };
-
-/** Staff enters a quoted price / validity / attached PDF and notifies the buyer. */
-export async function setQuote(
-  id: string,
-  input: QuotationQuoteInput,
-  actorId?: string,
-): Promise<SetQuoteResult> {
-  await connectToDatabase();
-  const quotation = await getQuotationById(id);
-  if (!quotation) return { ok: false, code: "not_found" };
-
-  quotation.quote = {
-    amountMinor: input.amountMinor ?? null,
-    validUntil: input.validUntil ?? null,
-    fileKey: input.fileKey ?? null,
-    note: input.note ?? null,
-  };
-  // Entering a quote moves a `new` request to `quoted`.
-  if (quotation.status === "new") quotation.status = "quoted";
-  if (actorId) {
-    quotation.activity.push({
-      authorId: new mongoose.Types.ObjectId(actorId),
-      body: input.note
-        ? `Quote sent: ${input.note}`
-        : "Quote sent to requester.",
-      at: new Date(),
-    });
-  }
-  await quotation.save();
-  await sendQuoteReady(quotation.toObject()).catch((e) =>
-    logger.warn("quote-ready email failed", e),
-  );
-  return { ok: true, quotation: quotation.toObject() };
-}
-
 async function sendQuotationAck(quotation: IQuotation) {
   const rows: EmailDetailRow[] = [
     { label: "Reference", value: quotation.quotationNumber },
@@ -187,63 +155,17 @@ async function sendQuotationAck(quotation: IQuotation) {
   ];
   const built = renderEmail({
     accent: "teal",
-    preheader:
-      "We've received your quotation request and will respond shortly.",
-    eyebrow: "Quotation received",
-    heading: "Thanks for your quotation request",
+    preheader: "We've received your request and will send a proposal shortly.",
+    eyebrow: "Request received",
+    heading: "Thanks for your proposal request",
     paragraphs: [
-      `Thanks for your interest in ${siteConfig.brand} Instruments. We've received your request and our team will prepare a quotation and get back to you shortly.`,
+      `Thanks for your interest in ${siteConfig.brand} Medtrade. Our team will check today's prices and availability and send you a proposal shortly.`,
     ],
     details: { title: "Your request", rows },
   });
   await getMailer().send({
     to: quotation.contact.email,
-    subject: `We received your quotation request ${quotation.quotationNumber}`,
-    html: built.html,
-    text: built.text,
-    attachments: built.attachments,
-  });
-}
-
-async function sendQuoteReady(quotation: IQuotation) {
-  const rows: EmailDetailRow[] = [
-    { label: "Reference", value: quotation.quotationNumber },
-  ];
-  if (quotation.quote?.amountMinor != null) {
-    const { formatBDT } = await import("@/lib/money");
-    rows.push({
-      label: "Quoted total",
-      value: formatBDT(quotation.quote.amountMinor),
-      strong: true,
-    });
-  }
-  if (quotation.quote?.validUntil) {
-    rows.push({
-      label: "Valid until",
-      value: new Date(quotation.quote.validUntil).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      }),
-    });
-  }
-  const built = renderEmail({
-    accent: "teal",
-    preheader: "Your quotation is ready.",
-    eyebrow: "Quotation ready",
-    heading: "Your quotation is ready",
-    paragraphs: [
-      `We've prepared a quotation for your request ${quotation.quotationNumber}. ${quotation.quote?.note ?? ""}`.trim(),
-    ],
-    details: { title: "Quotation", rows },
-    button: {
-      label: "View your quotations",
-      url: `${siteConfig.url}/en/account/quotations`,
-    },
-  });
-  await getMailer().send({
-    to: quotation.contact.email,
-    subject: `Your quotation ${quotation.quotationNumber} is ready`,
+    subject: `We received your proposal request ${quotation.quotationNumber}`,
     html: built.html,
     text: built.text,
     attachments: built.attachments,

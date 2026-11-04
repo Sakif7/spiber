@@ -2,8 +2,8 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { formatBDT } from "@/lib/money";
 import { localize, type Localized } from "@/lib/schemas/localized";
-import { siteConfig } from "@/lib/site-config";
-import { LEGAL, OFFICES, CONTACT } from "@/lib/contact";
+import { LEGAL } from "@/lib/contact";
+import { getCompany, getSiteImage } from "@/lib/site-content/site-data";
 import { RETURN_WINDOW_DAYS } from "@/lib/schemas/order";
 import { bcp47 } from "@/lib/i18n/intl-locale";
 import type { Locale } from "@/i18n/routing";
@@ -84,7 +84,12 @@ export async function InvoiceSheet({
   locale: Locale;
 }) {
   const t = await getTranslations({ locale, namespace: "invoice" });
-  const office = OFFICES[0];
+  const tMeta = await getTranslations({ locale, namespace: "meta" });
+  const [company, wordmark] = await Promise.all([
+    getCompany(),
+    getSiteImage("brand.wordmark"),
+  ]);
+  const office = company.offices[0];
   const fmtDate = (d: string | Date) =>
     new Date(d).toLocaleDateString(bcp47(locale), {
       year: "numeric",
@@ -150,8 +155,8 @@ export async function InvoiceSheet({
         >
           <div style={{ display: "grid", gap: 4, maxWidth: "42ch" }}>
             <Image
-              src="/spibermed-wordmark.png"
-              alt={siteConfig.brand}
+              src={wordmark}
+              alt={tMeta("brand")}
               width={150}
               height={34}
               style={{ height: 34, width: "auto", objectFit: "contain" }}
@@ -174,10 +179,10 @@ export async function InvoiceSheet({
                 ))}
             </span>
             <span style={muted}>
-              {CONTACT.phone} · {CONTACT.generalEmail}
+              {company.phone} · {company.email}
             </span>
             <span style={muted}>
-              BIN: {LEGAL.bin || "—"} · TIN: {LEGAL.tin || "—"}
+              {t("bin")}: {LEGAL.bin || "—"} · {t("tin")}: {LEGAL.tin || "—"}
             </span>
           </div>
 

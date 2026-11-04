@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/ui";
 import { CompanyTabs } from "@/components/layout/section-tabs";
 import { namespaceMetadata } from "@/lib/seo/metadata";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
 import {
   PhilosophyIntro,
@@ -35,13 +36,14 @@ export default async function CorporatePhilosophyPage({
   const hero = await getTranslations({ locale, namespace: "philosophy.hero" });
   const cta = await getTranslations({ locale, namespace: "philosophy.cta" });
   const nav = await getTranslations({ locale, namespace: "nav" });
+  const heroImage = await getSiteImage("philosophy.hero");
 
   return (
     <>
       <PageHeader
         title={hero("title")}
         description={hero("description")}
-        image="/smiling-medical-team-portrait.jpeg"
+        image={heroImage}
         imageAlt={hero("title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

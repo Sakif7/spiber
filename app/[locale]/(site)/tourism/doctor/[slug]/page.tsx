@@ -21,10 +21,14 @@ export async function generateMetadata({
 }) {
   const { locale, slug } = await params;
   const doc = await getActiveDoctorBySlug(slug).catch(() => null);
+  const t = await getTranslations({
+    locale,
+    namespace: "tourism.recordFallback",
+  });
   return pageMetadata({
     locale: locale as Locale,
     path: `/tourism/doctor/${slug}`,
-    title: doc?.name ?? "Doctor",
+    title: doc?.name ?? t("doctor"),
     description: doc ? localize(doc.specialty, locale as Locale) : "",
   });
 }

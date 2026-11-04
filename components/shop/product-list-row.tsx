@@ -49,6 +49,14 @@ export function ProductListRow({
         : [];
   const price = prices.length ? Math.min(...prices) : null;
   const from = new Set(prices).size > 1;
+  // What can actually be sold: reserved units are committed to a sales order.
+  const stock =
+    variants.length > 0
+      ? variants.reduce(
+          (s, v) => s + (Number(v.stockQty ?? 0) - Number(v.reservedQty ?? 0)),
+          0,
+        )
+      : Number(product.stockQty ?? 0) - Number(product.reservedQty ?? 0);
   const compareAt = product.compareAtMinor ?? null;
   const onSale =
     !isInstruments && price != null && compareAt != null && compareAt > price;
@@ -226,7 +234,7 @@ export function ProductListRow({
             whiteSpace: "nowrap",
           }}
         >
-          {isInstruments && price == null
+          {isInstruments && (price == null || stock <= 0)
             ? tq("requestQuotationShort")
             : tc("view")}
         </span>

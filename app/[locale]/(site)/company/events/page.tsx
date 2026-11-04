@@ -8,6 +8,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { EventCard } from "@/components/company/events/event-card";
 import { listPublishedEvents } from "@/lib/repositories/events.repo";
 import { namespaceMetadata } from "@/lib/seo/metadata";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
 
@@ -70,6 +71,7 @@ export default async function EventsIndex({
   }
 
   const showEmpty = upcoming.length === 0 && past.length === 0 && !q;
+  const heroImage = await getSiteImage("events.hero");
 
   return (
     <>
@@ -77,7 +79,7 @@ export default async function EventsIndex({
         eyebrow={nav("company")}
         title={t("hero.title")}
         description={t("hero.description")}
-        image="/cpr-training-manikin-with-aed.jpeg"
+        image={heroImage}
         imageAlt={t("hero.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

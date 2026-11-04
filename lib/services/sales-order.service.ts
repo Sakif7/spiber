@@ -32,6 +32,7 @@ import {
   setSalesPaymentIf,
 } from "@/lib/repositories/sales.repo";
 import { cancelOpenRequests } from "@/lib/repositories/payment-requests.repo";
+import { syncRequestStatus } from "@/lib/repositories/quotations.repo";
 import { markSubjectPaymentsForRefund } from "@/lib/repositories/payment-attempts.repo";
 import {
   reserveStock,
@@ -643,12 +644,8 @@ export async function transitionOrder(
   if (to === "invoiced") {
     if (order.items.length === 0) return fail("no_items");
     // A price offer may go out before the figure is agreed; a bill may not.
-    if (
-      (order.kind ?? "consumables") === "equipment" &&
-      order.totalMinor <= 0
-    ) {
-      return fail("no_price");
-    }
+    // Orders raised from a website request start with no prices at all.
+    if (order.totalMinor <= 0) return fail("no_price");
     const reserved = await reserveForInvoice(order, actor);
     if (!reserved.ok) return reserved;
 
@@ -701,6 +698,12 @@ export async function transitionOrder(
   if (to !== "invoiced" && to !== "delivered") {
     await cancelOpenRequests("sales_order", id, `order moved to ${to}`).catch(
       (e) => logger.warn("could not withdraw the payment link", e),
+    );
+  }
+
+  if (order.sourceRequest?.id) {
+    await syncRequestStatus(order.sourceRequest.id, to).catch((e) =>
+      logger.warn("could not update the website request", e),
     );
   }
 

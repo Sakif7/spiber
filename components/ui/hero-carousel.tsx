@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { heroPosition } from "@/lib/hero-images";
 
 /**
@@ -20,6 +21,7 @@ export function HeroCarousel({
   alt?: string;
   intervalMs?: number;
 }) {
+  const t = useTranslations("common");
   const reduce = useReducedMotion() ?? false;
   const [idx, setIdx] = useState(0);
 
@@ -37,7 +39,7 @@ export function HeroCarousel({
       <div style={{ position: "absolute", inset: 0, zIndex: -2 }}>
         {images.map((src, i) => (
           <Image
-            key={src}
+            key={`${i}-${src}`}
             src={src}
             alt={i === 0 ? alt : ""}
             fill
@@ -67,7 +69,7 @@ export function HeroCarousel({
             <button
               key={i}
               type="button"
-              aria-label={`Show slide ${i + 1}`}
+              aria-label={t("showSlide", { n: i + 1 })}
               aria-current={i === idx}
               onClick={() => setIdx(i)}
               style={{

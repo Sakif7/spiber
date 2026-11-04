@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 export type Crumb = { label: string; href?: string };
@@ -10,12 +11,13 @@ export function Breadcrumb({
   items: Crumb[];
   tone?: "default" | "onDark";
 }) {
+  const t = useTranslations("nav");
   const dark = tone === "onDark";
   const muted = dark ? "rgba(255,255,255,0.72)" : "var(--color-text-muted)";
   const current = dark ? "#fff" : "var(--color-text-strong)";
 
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={t("breadcrumb")}>
       <ol
         style={{
           display: "flex",

@@ -10,15 +10,18 @@ import {
   SectionTitle,
 } from "@/components/ui";
 import { TeamMarquee } from "@/components/sections/team-marquee";
+import type { TeamMemberView } from "@/lib/team";
 
 /**
- * Homepage "meet the team" — the managing body drifts through a marquee that
- * fades out on both sides (client decision: everyone appears, cards keep
- * their size, no arrow carousel). The dedicated `/company/team` page still
- * shows the static 3 × 2 `TeamGrid`.
+ * Homepage "meet the team" — the directors drift through a marquee that fades
+ * out on both sides (cards keep their size, no arrow carousel). Everyone else
+ * on the managing body is on the `/company/team` page, whose `TeamGrid` shows
+ * the whole list. Who counts is the "landing page" switch on each card in
+ * Company › Website › Managing body.
  */
-export function Management() {
+export function Management({ team }: { team: TeamMemberView[] }) {
   const t = useTranslations("home.management");
+  if (team.length === 0) return null;
 
   return (
     <Section>
@@ -59,7 +62,7 @@ export function Management() {
         </div>
 
         <Reveal>
-          <TeamMarquee />
+          <TeamMarquee team={team} />
         </Reveal>
       </Container>
     </Section>

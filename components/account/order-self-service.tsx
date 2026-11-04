@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter, Link } from "@/i18n/navigation";
 import { CtaButton } from "@/components/ui/cta-button";
 import type { SelfService } from "@/lib/services/order.service";
@@ -17,6 +18,8 @@ export function OrderSelfService({
   orderNumber: string;
   selfService: SelfService;
 }) {
+  const t = useTranslations("account.selfService");
+  const account = useTranslations("account");
   const router = useRouter();
   const [mode, setMode] = useState<"idle" | "confirm-cancel" | "refund-form">(
     "idle",
@@ -38,8 +41,8 @@ export function OrderSelfService({
       if (!res.ok || !json?.ok) {
         setError(
           json?.error?.code === "not_allowed"
-            ? "This order can no longer be cancelled online — please contact support."
-            : "Could not cancel the order. Please try again.",
+            ? t("cancelNotAllowed")
+            : t("cancelFailed"),
         );
         setBusy(false);
         return;
@@ -47,7 +50,7 @@ export function OrderSelfService({
       setDone("cancelled");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(account("networkError"));
       setBusy(false);
     }
   }
@@ -55,7 +58,7 @@ export function OrderSelfService({
   async function doRefundRequest(e: React.FormEvent) {
     e.preventDefault();
     if (reason.trim().length < 5) {
-      setError("Please describe the reason (at least a few words).");
+      setError(t("reasonRequired"));
       return;
     }
     setBusy(true);
@@ -73,8 +76,8 @@ export function OrderSelfService({
       if (!res.ok || !json?.ok) {
         setError(
           json?.error?.code === "not_allowed"
-            ? "This order isn't eligible for an online refund request — please contact support."
-            : "Could not submit the request. Please try again.",
+            ? t("refundNotAllowed")
+            : t("refundFailed"),
         );
         setBusy(false);
         return;
@@ -82,35 +85,38 @@ export function OrderSelfService({
       setDone("requested");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(account("networkError"));
       setBusy(false);
     }
   }
 
-  const policyLink = (
+  const policy = (chunks: React.ReactNode) => (
     <Link
       href="/kart/returns"
       style={{ color: "var(--color-brand-deep)", fontWeight: 600 }}
     >
-      returns &amp; refund policy
+      {chunks}
     </Link>
   );
 
   if (done === "cancelled") {
     return (
       <p style={{ margin: 0, color: "var(--color-success)" }}>
-        Your order has been cancelled. A confirmation email is on its way.
+        {t("cancelled")}
       </p>
     );
   }
   if (done === "requested" || selfService.refundRequestedAt) {
     return (
       <p style={{ margin: 0, color: "var(--color-text)" }}>
-        <strong style={{ color: "var(--color-brand-deep)" }}>
-          Refund requested.
-        </strong>{" "}
-        Our team is reviewing it — you&apos;ll receive an email once it&apos;s
-        settled. See our {policyLink}.
+        {t.rich("refundRequested", {
+          strong: (chunks) => (
+            <strong style={{ color: "var(--color-brand-deep)" }}>
+              {chunks}
+            </strong>
+          ),
+          policy,
+        })}
       </p>
     );
   }
@@ -119,8 +125,7 @@ export function OrderSelfService({
     return (
       <div style={{ display: "grid", gap: "var(--s-3)" }}>
         <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-          This order hasn&apos;t been paid or processed yet — you can still
-          cancel it. See our {policyLink}.
+          {t.rich("canCancel", { policy })}
         </p>
         {mode === "confirm-cancel" ? (
           <div
@@ -134,10 +139,10 @@ export function OrderSelfService({
             <span
               style={{ color: "var(--color-text-strong)", fontWeight: 600 }}
             >
-              Cancel this order?
+              {t("cancelConfirm")}
             </span>
             <CtaButton onClick={doCancel} variant="secondary">
-              {busy ? "Cancelling…" : "Yes, cancel it"}
+              {busy ? t("cancelling") : t("cancelYes")}
             </CtaButton>
             <button
               type="button"
@@ -150,7 +155,7 @@ export function OrderSelfService({
                 color: "var(--color-text-muted)",
               }}
             >
-              Keep the order
+              {t("keepOrder")}
             </button>
           </div>
         ) : (
@@ -159,7 +164,7 @@ export function OrderSelfService({
               onClick={() => setMode("confirm-cancel")}
               variant="secondary"
             >
-              Cancel order
+              {t("cancelOrder")}
             </CtaButton>
           </div>
         )}
@@ -182,8 +187,7 @@ export function OrderSelfService({
     return (
       <div style={{ display: "grid", gap: "var(--s-3)" }}>
         <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-          Something wrong with this order? You can request a refund — our team
-          reviews every request per the {policyLink}.
+          {t.rich("canRefund", { policy })}
         </p>
         {mode === "refund-form" ? (
           <form
@@ -195,7 +199,7 @@ export function OrderSelfService({
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               maxLength={1000}
-              placeholder="Tell us what went wrong (damaged item, wrong product, …)"
+              placeholder={t("reasonPlaceholder")}
               style={{
                 font: "inherit",
                 padding: "10px 12px",
@@ -208,7 +212,7 @@ export function OrderSelfService({
             />
             <div style={{ display: "flex", gap: "var(--s-3)" }}>
               <CtaButton type="submit" variant="secondary">
-                {busy ? "Submitting…" : "Submit refund request"}
+                {busy ? t("submitting") : t("submitRefund")}
               </CtaButton>
               <button
                 type="button"
@@ -221,7 +225,7 @@ export function OrderSelfService({
                   color: "var(--color-text-muted)",
                 }}
               >
-                Never mind
+                {t("neverMind")}
               </button>
             </div>
           </form>
@@ -231,7 +235,7 @@ export function OrderSelfService({
               onClick={() => setMode("refund-form")}
               variant="secondary"
             >
-              Request a refund
+              {t("requestRefund")}
             </CtaButton>
           </div>
         )}
@@ -253,8 +257,7 @@ export function OrderSelfService({
   if (selfService.refundWindowClosed) {
     return (
       <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-        The refund window for this order has closed. See our {policyLink}, or
-        contact support if something is wrong.
+        {t.rich("windowClosed", { policy })}
       </p>
     );
   }

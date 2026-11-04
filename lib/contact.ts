@@ -7,11 +7,13 @@
  * and the office-cards row on the Contact page all render from it, so adding a
  * third office later is a single entry — no layout changes.
  *
- * Localized fields use the project's `{ en, bn }` content convention so the
- * whole array stays in one place and one entry adds a fully bilingual office.
+ * Localized fields use the project's `{ en, bn, ja }` content convention so the
+ * whole array stays in one place and one entry adds a fully translated office.
+ * Addresses stay in Latin script on Japanese pages, as `messages/ja.json` writes
+ * them; they are what a courier or a map needs.
  */
 
-export type Localized = { en: string; bn: string };
+export type Localized = { en: string; bn: string; ja?: string };
 
 export type Office = {
   id: string;
@@ -52,14 +54,20 @@ export type Office = {
 export const OFFICES: Office[] = [
   {
     id: "banani",
-    shortName: { en: "Spiber Med Office", bn: "ঢাকা কার্যালয়" },
+    shortName: {
+      en: "Spiber Med Office",
+      bn: "ঢাকা কার্যালয়",
+      ja: "ダッカ拠点",
+    },
     name: {
       en: "Spiber Med — Head Office (Dhaka)",
       bn: "স্পাইবার মেড — প্রধান কার্যালয় (ঢাকা)",
+      ja: "Spiber Med — 本社（ダッカ）",
     },
     address: {
       en: "Road-06, House-47, Level-01, Block-C,\nBanani, Dhaka-1213, Bangladesh",
       bn: "Road-06, House-47, Level-01, Block-C,\nবনানী, ঢাকা-১২১৩, বাংলাদেশ",
+      ja: "Road-06, House-47, Level-01, Block-C,\nBanani, Dhaka-1213, Bangladesh",
     },
     phone: "+880 1346 092798",
     phoneHref: "+8801346092798",
@@ -67,6 +75,7 @@ export const OFFICES: Office[] = [
     hours: {
       en: "Mon–Sat · 09:00–18:00 (BST)",
       bn: "সোম–শনি · ০৯:০০–১৮:০০ (BST)",
+      ja: "月〜土 · 09:00〜18:00 (BST)",
     },
     lat: 23.793,
     lng: 90.406,
@@ -79,14 +88,17 @@ export const OFFICES: Office[] = [
     shortName: {
       en: "Regional Office (South-East)",
       bn: "আঞ্চলিক · দক্ষিণ-পূর্ব",
+      ja: "地域拠点（南東部）",
     },
     name: {
       en: "Spiber Med — Regional Office (South-East)",
       bn: "স্পাইবার মেড — আঞ্চলিক কার্যালয় (দক্ষিণ-পূর্ব)",
+      ja: "Spiber Med — 地域拠点（南東部）",
     },
     address: {
       en: "Summer Hill, House-2226/2641,\nPanchlaish, Chittagong-4211, Bangladesh",
       bn: "Summer Hill, House-2226/2641,\nপাঁচলাইশ, চট্টগ্রাম-৪২১১, বাংলাদেশ",
+      ja: "Summer Hill, House-2226/2641,\nPanchlaish, Chittagong-4211, Bangladesh",
     },
     // TODO: confirm the Chittagong regional office's DIRECT phone, email, and
     // opening hours with the client. The footer lists only one shared phone +
@@ -97,6 +109,7 @@ export const OFFICES: Office[] = [
     hours: {
       en: "Mon–Sat · 09:00–18:00 (BST)",
       bn: "সোম–শনি · ০৯:০০–১৮:০০ (BST)",
+      ja: "月〜土 · 09:00〜18:00 (BST)",
     },
     lat: 22.3607,
     lng: 91.8246,

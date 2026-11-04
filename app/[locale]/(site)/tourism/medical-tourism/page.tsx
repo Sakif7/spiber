@@ -12,7 +12,7 @@ import { listDestinations } from "@/lib/repositories/destinations.repo";
 import { listPackages } from "@/lib/repositories/packages.repo";
 import { localize } from "@/lib/schemas/localized";
 import { costRangeLabel } from "@/lib/tourism/format";
-import { tourismHero } from "@/lib/hero-images";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
@@ -69,7 +69,7 @@ export default async function MedicalTourismPage({
         eyebrow={nav("tourism")}
         title={t("sections.medicalTourism.title")}
         description={t("sections.medicalTourism.lede")}
-        image={tourismHero("medical-tourism")}
+        image={await getSiteImage("tourism.section.medical-tourism")}
         imageAlt={t("sections.medicalTourism.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
@@ -134,7 +134,7 @@ export default async function MedicalTourismPage({
                       imageAlt={localize(p.name, l)}
                       placeholderLabel={localize(p.name, l)}
                       placeholderTone="orange"
-                      topLabel={p.category.replace(/-/g, " ")}
+                      topLabel={t(`categoryLabels.${p.category}`)}
                       title={localize(p.name, l)}
                       footerLeft={
                         <span

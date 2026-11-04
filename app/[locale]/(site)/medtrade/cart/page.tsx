@@ -1,7 +1,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
-import { CartView } from "@/components/shop/cart-view";
+import { MedtradeCart } from "@/components/shop/medtrade-cart";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export default async function MedtradeCartPage({
       />
       <section style={{ paddingBlock: "clamp(40px, 5vw, 80px)" }}>
         <Container>
-          <CartView storefront="instruments" basePath="/medtrade" />
+          <MedtradeCart />
         </Container>
       </section>
     </>

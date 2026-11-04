@@ -7,6 +7,7 @@ import { GalleryLightbox } from "@/components/company/gallery/lightbox";
 import { getPublishedAlbumBySlug } from "@/lib/repositories/gallery.repo";
 import { localize } from "@/lib/schemas/localized";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -20,10 +21,11 @@ export async function generateMetadata({
   const album = await getPublishedAlbumBySlug(slug).catch(() => null);
   const l = locale as Locale;
   if (!album) {
+    const t = await getTranslations({ locale, namespace: "gallery.hero" });
     return pageMetadata({
       locale: l,
       path: `/company/gallery/${slug}`,
-      title: "Gallery",
+      title: t("breadcrumb"),
     });
   }
   return pageMetadata({
@@ -51,7 +53,7 @@ export default async function AlbumDetail({
   const cover =
     album.coverImage ||
     album.images?.[0]?.url ||
-    "/diverse-medical-team-cheering.jpeg";
+    (await getSiteImage("gallery.hero"));
   const images = (album.images ?? []).map((im) => ({
     url: im.url,
     caption: im.caption ? localize(im.caption, l) : undefined,

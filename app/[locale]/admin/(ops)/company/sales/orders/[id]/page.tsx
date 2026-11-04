@@ -27,6 +27,7 @@ import {
   SALES_ORDER_KIND_LABEL,
 } from "@/lib/sales/equipment";
 import { StatusBadge } from "@/components/admin/ui/status-badge";
+import { CustomerResponseNotice } from "@/components/admin/sales/customer-response-notice";
 import {
   OrderActions,
   type VersionRow,
@@ -213,6 +214,26 @@ export default async function SalesOrderPage({
           </StatusBadge>
         </p>
       </div>
+
+      {order.sourceRequest && (
+        <p className="text-muted-foreground -mt-4">
+          From website request{" "}
+          <Link
+            href={`/admin/company/sales/requests/${String(order.sourceRequest.id)}`}
+            className="text-primary font-mono text-xs hover:underline"
+          >
+            {order.sourceRequest.number}
+          </Link>
+        </p>
+      )}
+
+      {order.customerResponse && (
+        <CustomerResponseNotice
+          response={order.customerResponse}
+          latestVersion={order.proposals.at(-1)?.version ?? null}
+          currentTotalMinor={order.totalMinor}
+        />
+      )}
 
       {/* Where this order is and what happens next, above everything else. */}
       <StageRail

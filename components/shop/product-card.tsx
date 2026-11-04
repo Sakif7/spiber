@@ -249,7 +249,7 @@ export function ProductCard({
         )
       }
       action={
-        isInstruments && price == null
+        isInstruments && (price == null || stock <= 0)
           ? tq("requestQuotationShort")
           : tc("view")
       }

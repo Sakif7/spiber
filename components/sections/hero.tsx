@@ -20,6 +20,7 @@ import DotGrid from "@/components/ui/dot-grid";
 import { colors } from "@/lib/design-tokens";
 import { cn } from "@/lib/cn";
 import { heroPosition } from "@/lib/hero-images";
+import { useSiteImage } from "@/lib/site-content/use-site";
 import { Link } from "@/i18n/navigation";
 import { CatalogSearch } from "@/components/search/catalog-search";
 
@@ -28,54 +29,7 @@ import { CatalogSearch } from "@/components/search/catalog-search";
 // row above. They are intentionally separate — deriving `word` from `title`
 // (e.g. last token) reads nonsensically for taglines like "...Right at Your
 // Door" → "Empowering Door."
-const HERO_TAGLINES = [
-  {
-    word: "Healthcare",
-    title: "Empowering Healthcare",
-    line: "SPIBER strives to empower and restore healthcare.",
-  },
-  {
-    word: "Innovation",
-    title: "Transforming Healthcare",
-    line: "Committed to providing cutting-edge technology within reach.",
-  },
-  {
-    word: "Access",
-    title: "Cutting-Edge, Right at Your Door",
-    line: "Assuring innovation across the healthcare industry.",
-  },
-  {
-    word: "Care",
-    title: "Uncompromised Medical Care",
-    line: "Quality products for every stage of medical care.",
-  },
-  {
-    word: "Skills",
-    title: "Advancing Academic & Technical Skills",
-    line: "Dazzling professionals with an advanced training system.",
-  },
-  {
-    word: "Reach",
-    title: "We Reach, Where Others Can't",
-    line: "Delivering goods to any location quickly and with ease.",
-  },
-];
-
-const HERO_PARTNERS = [
-  "Aichi Healthcare Group",
-  "TOP MRI & Medicto",
-  "Mirror Hospital",
-  "East West Medical",
-  "Square Hospitals",
-  "Labaid Hospital",
-  "United Hospital",
-  "Evercare Hospital",
-  "Ibn Sina Hospital",
-  "Popular Diagnostic",
-  "Birdem General",
-];
-
-function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
+function TaglineRotator() {
   const t = useTranslations("home.hero");
   const taglines = t.raw("taglines") as Array<{
     word: string;
@@ -84,9 +38,12 @@ function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
   }>;
   const [idx, setIdx] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setIdx((i) => (i + 1) % items.length), 4200);
+    const id = setInterval(
+      () => setIdx((i) => (i + 1) % taglines.length),
+      4200,
+    );
     return () => clearInterval(id);
-  }, [items.length]);
+  }, [taglines.length]);
 
   return (
     <div style={{ position: "relative" }}>
@@ -109,7 +66,7 @@ function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
             letterSpacing: ".14em",
           }}
         >
-          0{idx + 1} / 0{items.length}
+          0{idx + 1} / 0{taglines.length}
         </span>
         <span
           style={{ width: 24, height: 1, background: "var(--brand-teal)" }}
@@ -122,7 +79,7 @@ function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
             overflow: "hidden",
           }}
         >
-          {items.map((t, i) => (
+          {taglines.map((tagline, i) => (
             <div
               key={i}
               style={{
@@ -140,7 +97,7 @@ function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
                 transition: "transform .7s cubic-bezier(.4,0,0,1)",
               }}
             >
-              {taglines[i].title}
+              {tagline.title}
             </div>
           ))}
         </div>
@@ -175,7 +132,7 @@ function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
               minWidth: 280,
             }}
           >
-            {items.map((t, i) => (
+            {taglines.map((tagline, i) => (
               <span
                 key={i}
                 style={{
@@ -194,7 +151,7 @@ function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
                   whiteSpace: "nowrap",
                 }}
               >
-                {taglines[i].word}.
+                {tagline.word}.
               </span>
             ))}
           </span>
@@ -212,7 +169,7 @@ function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
           maxWidth: 540,
         }}
       >
-        {items.map((t, i) => (
+        {taglines.map((tagline, i) => (
           <p
             key={i}
             style={{
@@ -226,7 +183,7 @@ function TaglineRotator({ items }: { items: typeof HERO_TAGLINES }) {
               transition: "transform .7s cubic-bezier(.4,0,0,1)",
             }}
           >
-            {taglines[i].line}
+            {tagline.line}
           </p>
         ))}
       </div>
@@ -265,7 +222,6 @@ type IconKey =
 type HeroTile = {
   id: HeroTileId;
   href: string;
-  image: string;
   icon: IconKey;
   /** The two 4-column tiles: drop the caption in narrow bentos (CSS). */
   small?: boolean;
@@ -277,43 +233,40 @@ const HERO_TILES: HeroTile[] = [
   {
     id: "medtrade",
     href: "/medtrade",
-    image: "/modern-operating-room-equipment.jpeg",
     icon: "instruments",
     priority: true,
   },
   {
     id: "kart",
     href: "/kart",
-    image: "/icu-patient-blood-pressure-monitor.jpeg",
     icon: "marketplace",
   },
   {
     id: "digihealth",
     href: "/digihealth",
-    image: "/bento-software.png",
     icon: "systems",
     small: true,
   },
   {
     id: "academy",
     href: "/medacademy",
-    image: "/cpr-training-manikin-with-aed.jpeg",
     icon: "academy",
     small: true,
   },
   {
     id: "tourism",
     href: "/tourism",
-    image: "/cherry-blossom-tree-lined-road.jpeg",
     icon: "plane",
   },
   {
     id: "health",
     href: "/health-corner",
-    image: "/nurse-comforting-elderly-woman-home-care.jpeg",
     icon: "heart",
   },
 ];
+
+/** One photo per tile: the tile's own and the full-bleed copy behind the hero. */
+type HeroTileImages = Record<HeroTileId, string>;
 
 /** Same `sizes` for the tile photo and the full-bleed background copy, so the
  *  browser fetches ONE optimized variant per photo and reuses it. */
@@ -373,10 +326,12 @@ function isTouchBento() {
 
 function HeroBento({
   liveChips,
+  images,
   active,
   onActiveChange,
 }: {
   liveChips?: HeroLiveChips;
+  images: HeroTileImages;
   active: HeroTileId | null;
   onActiveChange: (id: HeroTileId | null) => void;
 }) {
@@ -529,14 +484,14 @@ function HeroBento({
                 <div className="hb-bg">
                   <div className="hb-photo">
                     <Image
-                      src={tile.image}
+                      src={images[tile.id]}
                       alt={t(`tiles.${tile.id}.imageAlt`)}
                       fill
                       priority={tile.priority}
                       sizes={PHOTO_SIZES}
                       style={{
                         objectFit: "cover",
-                        objectPosition: heroPosition(tile.image),
+                        objectPosition: heroPosition(images[tile.id]),
                       }}
                     />
                   </div>
@@ -594,9 +549,11 @@ function HeroBento({
  *  reveal. Each photo mounts the first time its tile opens (the tile's own
  *  copy is the same optimized variant, so it is normally already cached). */
 function HeroBackground({
+  images,
   activeId,
   seen,
 }: {
+  images: HeroTileImages;
   activeId: HeroTileId | null;
   seen: ReadonlySet<HeroTileId>;
 }) {
@@ -647,7 +604,7 @@ function HeroBackground({
           }}
         >
           <Image
-            src={tile.image}
+            src={images[tile.id]}
             alt=""
             fill
             // Mounted on first open, so "eager" just means "now" — and it keeps
@@ -676,6 +633,8 @@ function HeroBackground({
 }
 
 function PartnerMarquee() {
+  const t = useTranslations("home.hero");
+  const partners = t.raw("partners") as string[];
   return (
     <div
       style={{
@@ -699,7 +658,7 @@ function PartnerMarquee() {
           paddingRight: 64,
         }}
       >
-        {[...HERO_PARTNERS, ...HERO_PARTNERS].map((p, i) => (
+        {[...partners, ...partners].map((p, i) => (
           <div
             key={i}
             style={{
@@ -724,6 +683,14 @@ export function Hero({ chips }: { chips?: HeroLiveChips }) {
   const ctaMag = useMagnetic<HTMLAnchorElement>(0.22, 90);
   const [active, setActive] = useState<HeroTileId | null>(null);
   const [seen, setSeen] = useState<ReadonlySet<HeroTileId>>(() => new Set());
+  const images: HeroTileImages = {
+    medtrade: useSiteImage("home.hero.medtrade"),
+    kart: useSiteImage("home.hero.kart"),
+    digihealth: useSiteImage("home.hero.digihealth"),
+    academy: useSiteImage("home.hero.academy"),
+    tourism: useSiteImage("home.hero.tourism"),
+    health: useSiteImage("home.hero.health"),
+  };
 
   const onActiveChange = (id: HeroTileId | null) => {
     setActive(id);
@@ -740,7 +707,7 @@ export function Hero({ chips }: { chips?: HeroLiveChips }) {
         background: "var(--color-surface)",
       }}
     >
-      <HeroBackground activeId={active} seen={seen} />
+      <HeroBackground images={images} activeId={active} seen={seen} />
       <Container style={{ position: "relative", zIndex: 1 }}>
         <div
           className="hero-grid"
@@ -767,7 +734,7 @@ export function Hero({ chips }: { chips?: HeroLiveChips }) {
               <CatalogSearch mode="overlay" />
             </div>
 
-            <TaglineRotator items={HERO_TAGLINES} />
+            <TaglineRotator />
 
             <div
               style={{
@@ -894,6 +861,7 @@ export function Hero({ chips }: { chips?: HeroLiveChips }) {
           <Reveal>
             <HeroBento
               liveChips={chips}
+              images={images}
               active={active}
               onActiveChange={onActiveChange}
             />

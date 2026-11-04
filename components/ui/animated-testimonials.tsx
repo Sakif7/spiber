@@ -3,6 +3,7 @@
 import { CSSProperties, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 export type AnimatedTestimonial = {
   quote: string;
@@ -24,12 +25,13 @@ export function AnimatedTestimonials({
   autoplay?: boolean;
   intervalMs?: number;
 }) {
+  const labels = useTranslations("home.testimonials");
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState(false);
 
   const rotations = useMemo(
     () => testimonials.map((_, i) => ROT_SEQUENCE[i % ROT_SEQUENCE.length]),
-    [testimonials]
+    [testimonials],
   );
 
   const handleNext = () => setActive((p) => (p + 1) % testimonials.length);
@@ -40,7 +42,7 @@ export function AnimatedTestimonials({
     if (!autoplay || expanded) return;
     const id = setInterval(
       () => setActive((p) => (p + 1) % testimonials.length),
-      intervalMs
+      intervalMs,
     );
     return () => clearInterval(id);
   }, [autoplay, intervalMs, testimonials.length, expanded]);
@@ -71,7 +73,9 @@ export function AnimatedTestimonials({
       }}
       className="anim-testi"
     >
-      <div style={{ position: "relative", aspectRatio: "1 / 1", maxWidth: 440 }}>
+      <div
+        style={{ position: "relative", aspectRatio: "1 / 1", maxWidth: 440 }}
+      >
         <AnimatePresence>
           {testimonials.map((t, i) => {
             const isActive = i === active;
@@ -138,7 +142,7 @@ export function AnimatedTestimonials({
               marginBottom: 14,
             }}
           >
-            0{active + 1} / 0{testimonials.length} · CLIENT VOICE
+            0{active + 1} / 0{testimonials.length} · {labels("clientVoice")}
           </div>
           <h3
             style={{
@@ -215,8 +219,14 @@ export function AnimatedTestimonials({
               gap: 8,
             }}
           >
-            Read full testimonial
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+            {labels("readFull")}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden
+            >
               <path
                 d="M5 12h14M12 5l7 7-7 7"
                 stroke="currentColor"
@@ -228,21 +238,37 @@ export function AnimatedTestimonials({
           </motion.button>
         </motion.div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 24 }}>
-          <NavBtn label="Previous testimonial" onClick={handlePrev} direction="left" />
-          <NavBtn label="Next testimonial" onClick={handleNext} direction="right" />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            marginTop: 24,
+          }}
+        >
+          <NavBtn
+            label={labels("previous")}
+            onClick={handlePrev}
+            direction="left"
+          />
+          <NavBtn
+            label={labels("next")}
+            onClick={handleNext}
+            direction="right"
+          />
 
           <div style={{ display: "flex", gap: 6, marginLeft: 14 }}>
             {testimonials.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setActive(i)}
-                aria-label={`Show testimonial ${i + 1}`}
+                aria-label={labels("show", { n: i + 1 })}
                 style={{
                   width: i === active ? 22 : 6,
                   height: 6,
                   borderRadius: 999,
-                  background: i === active ? "var(--color-brand)" : "var(--color-border)",
+                  background:
+                    i === active ? "var(--color-brand)" : "var(--color-border)",
                   border: "none",
                   padding: 0,
                   cursor: "pointer",
@@ -284,6 +310,7 @@ function TestimonialModal({
   testimonial: AnimatedTestimonial;
   onClose: () => void;
 }) {
+  const labels = useTranslations("home.testimonials");
   return (
     <motion.div
       key="overlay"
@@ -305,7 +332,7 @@ function TestimonialModal({
       }}
       role="dialog"
       aria-modal="true"
-      aria-label={`Full testimonial from ${testimonial.name}`}
+      aria-label={labels("fullFrom", { name: testimonial.name })}
     >
       <motion.div
         key="modal"
@@ -330,7 +357,7 @@ function TestimonialModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={labels("close")}
           style={{
             position: "absolute",
             top: 14,
@@ -348,7 +375,13 @@ function TestimonialModal({
             transition: "all .2s cubic-bezier(.16,1,.3,1)",
           }}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden
+          >
             <path
               d="M18 6L6 18M6 6l12 12"
               stroke="currentColor"

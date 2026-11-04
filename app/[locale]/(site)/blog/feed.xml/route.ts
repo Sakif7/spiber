@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { listVisiblePostsForFeed } from "@/lib/repositories/blog.repo";
 import { localize } from "@/lib/schemas/localized";
 import { excerptFromHtml } from "@/lib/reading-time";
@@ -23,6 +24,7 @@ export async function GET(
   const l = locale as Locale;
   const base = siteConfig.url.replace(/\/$/, "");
   const channelLink = `${base}/${l}/blog`;
+  const t = await getTranslations({ locale, namespace: "blog" });
 
   const posts = await listVisiblePostsForFeed(30).catch(() => []);
   const items = posts
@@ -39,9 +41,9 @@ export async function GET(
     .join("");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${esc(
-    siteConfig.brand,
-  )} — Blog</title><link>${channelLink}</link><description>${esc(
-    "Insights & updates from the Spiber Med team.",
+    t("feedTitle", { brand: siteConfig.brand }),
+  )}</title><link>${channelLink}</link><description>${esc(
+    t("feedDescription"),
   )}</description><language>${l}</language>${items}</channel></rss>`;
 
   return new Response(xml, {

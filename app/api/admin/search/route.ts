@@ -1,5 +1,6 @@
 import { ok, fail } from "@/lib/http/respond";
 import { requireAdmin } from "@/lib/auth/guard";
+import { isSuperAdmin } from "@/lib/auth/rbac";
 import { rateLimit, clientIp } from "@/lib/auth/rate-limit";
 import { searchAdminRecords } from "@/lib/services/admin-search.service";
 import type { AdminSearchResponse } from "@/lib/search/admin-dto";
@@ -25,7 +26,12 @@ export async function GET(req: Request) {
   if (query.length < 2) return ok(empty);
 
   try {
-    return ok(await searchAdminRecords(query, { perGroup: 5 }));
+    return ok(
+      await searchAdminRecords(query, {
+        perGroup: 5,
+        superAdmin: isSuperAdmin(admin),
+      }),
+    );
   } catch (e) {
     logger.error("admin search failed", e);
     return fail({ code: "search_failed" }, 500);

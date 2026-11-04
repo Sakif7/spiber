@@ -281,6 +281,22 @@ export interface ISalesOrder {
    */
   challans?: IDocumentVersion[];
   challanNumber?: string | null;
+  /** The website request this was raised from; absent on every other order. */
+  sourceRequest?: { id: Types.ObjectId | string; number: string } | null;
+  /**
+   * The customer's way in to the proposal page (`/proposal/<token>`), made when
+   * an order is raised from a website request. No sign-in; the token is the key.
+   */
+  customerAccess?: { token: string; locale: string; createdAt: Date } | null;
+  /** Their latest answer, and which version of the proposal it was to. */
+  customerResponse?: {
+    kind: "accepted" | "changes";
+    proposalVersion: number;
+    totalMinor: number;
+    name?: string | null;
+    note?: string | null;
+    at: Date;
+  } | null;
   activity: ISalesOrderActivity[];
   note?: string | null;
   createdBy: Types.ObjectId | string;
@@ -436,6 +452,41 @@ const salesOrderSchema = new Schema<ISalesOrder>(
     withholding: { type: withholdingSchema, default: null },
     costs: { type: [orderCostSchema], default: [] },
     status: { type: String, required: true, default: "draft", index: true },
+    sourceRequest: {
+      type: new Schema(
+        {
+          id: { type: Schema.Types.ObjectId, ref: "Quotation" },
+          number: { type: String },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
+    customerAccess: {
+      type: new Schema(
+        {
+          token: { type: String, required: true },
+          locale: { type: String, default: "en" },
+          createdAt: { type: Date, default: Date.now },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
+    customerResponse: {
+      type: new Schema(
+        {
+          kind: { type: String, enum: ["accepted", "changes"] },
+          proposalVersion: { type: Number },
+          totalMinor: { type: Number },
+          name: { type: String, default: null },
+          note: { type: String, default: null },
+          at: { type: Date },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
     payment: {
       status: { type: String, enum: ["unpaid", "paid"], default: "unpaid" },
       paidAt: { type: Date, default: null },
@@ -461,6 +512,13 @@ const salesOrderSchema = new Schema<ISalesOrder>(
 );
 
 salesOrderSchema.index({ deletedAt: 1, status: 1, createdAt: -1 });
+salesOrderSchema.index(
+  { "customerAccess.token": 1 },
+  {
+    unique: true,
+    partialFilterExpression: { "customerAccess.token": { $type: "string" } },
+  },
+);
 // Revenue: paid orders in a date window (see revenue.repo).
 salesOrderSchema.index({ "payment.status": 1, "payment.paidAt": 1 });
 // An invoice number identifies one order, and is never reused.

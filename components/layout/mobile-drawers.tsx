@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 
@@ -31,21 +31,24 @@ export function MobileDrawers({
   services: MegaItem[];
   onNavigate: () => void;
 }) {
+  const t = useTranslations("nav");
   const [open, setOpen] = useState<string | null>(null);
   const toggle = (id: string) => setOpen((cur) => (cur === id ? null : id));
 
   return (
     <div style={{ width: "100%", display: "flex", flexDirection: "column" }}>
       <Section
-        label="Spiber Kart"
-        open={open === "marketplace"}
-        onToggle={() => toggle("marketplace")}
+        id="kart"
+        label={t("marketplace")}
+        open={open === "kart"}
+        onToggle={() => toggle("kart")}
       >
         <MarketplacePanel onNavigate={onNavigate} />
       </Section>
 
       <Section
-        label="Products & Solutions"
+        id="products"
+        label={t("products")}
         open={open === "products"}
         onToggle={() => toggle("products")}
       >
@@ -53,7 +56,8 @@ export function MobileDrawers({
       </Section>
 
       <Section
-        label="Services"
+        id="services"
+        label={t("services")}
         open={open === "services"}
         onToggle={() => toggle("services")}
       >
@@ -75,10 +79,16 @@ export function MobileCompanyDrawer({
   items: MegaItem[];
   onNavigate: () => void;
 }) {
+  const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   return (
     <div style={{ width: "100%" }}>
-      <Section label="Company" open={open} onToggle={() => setOpen((o) => !o)}>
+      <Section
+        id="company"
+        label={t("company")}
+        open={open}
+        onToggle={() => setOpen((o) => !o)}
+      >
         <div>
           {items.map((it) => (
             <MobileLink
@@ -97,18 +107,20 @@ export function MobileCompanyDrawer({
 }
 
 function Section({
+  id,
   label,
   open,
   onToggle,
   children,
 }: {
+  id: string;
   label: string;
   open: boolean;
   onToggle: () => void;
   children: React.ReactNode;
 }) {
   const reduce = useReducedMotion();
-  const id = `m-${label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  const panelId = `m-${id}`;
   return (
     <div
       style={{ width: "100%", borderTop: "1px solid var(--color-hairline)" }}
@@ -117,7 +129,7 @@ function Section({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={panelId}
         style={{
           display: "flex",
           alignItems: "center",
@@ -155,7 +167,7 @@ function Section({
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            id={id}
+            id={panelId}
             role="region"
             initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
             animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
@@ -209,6 +221,7 @@ function MobileLink({
 
 function MarketplacePanel({ onNavigate }: { onNavigate: () => void }) {
   const locale = useLocale();
+  const t = useTranslations("nav");
   const [cats, setCats] = useState<MpCat[] | null>(null);
   useEffect(() => {
     let alive = true;
@@ -223,7 +236,7 @@ function MarketplacePanel({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div>
       <MobileLink href="/kart" onNavigate={onNavigate} strong>
-        Shop all products
+        {t("shopAll")}
       </MobileLink>
       {cats === null && <Loading />}
       {cats?.map((c) => (

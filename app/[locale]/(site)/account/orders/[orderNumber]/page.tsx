@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect, notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/ui/container";
@@ -7,6 +7,7 @@ import { getSessionUser } from "@/lib/auth/current-user";
 import { getOrderByNumber } from "@/lib/repositories/orders.repo";
 import { formatBDT } from "@/lib/money";
 import { localize } from "@/lib/schemas/localized";
+import { bcp47 } from "@/lib/i18n/intl-locale";
 import { computeSelfService } from "@/lib/services/order.service";
 import {
   customerPaymentState,
@@ -29,11 +30,11 @@ const STATUS_COLORS: Record<string, string> = {
   refunded: "var(--color-error)",
 };
 
-function formatDate(value: unknown): string {
+function formatDate(value: unknown, locale: Locale): string {
   if (!value) return "";
   const d = new Date(value as string | number | Date);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(bcp47(locale), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -50,6 +51,9 @@ export default async function AccountOrderDetailPage({
   const { locale, orderNumber } = await params;
   setRequestLocale(locale);
   const loc = locale as Locale;
+  const t = await getTranslations({ locale, namespace: "account" });
+  const statusLabel = (status: string) =>
+    t.has(`orderStatus.${status}`) ? t(`orderStatus.${status}`) : status;
 
   const user = await getSessionUser();
   if (!user) {
@@ -95,10 +99,10 @@ export default async function AccountOrderDetailPage({
     <>
       <PageHeader
         title={`#${o.orderNumber}`}
-        eyebrow={`Order placed ${formatDate(o.createdAt)}`}
+        eyebrow={t("order.placed", { date: formatDate(o.createdAt, loc) })}
         breadcrumbs={[
-          { label: "Account", href: "/account" },
-          { label: "Orders", href: "/account/orders" },
+          { label: t("breadcrumb"), href: "/account" },
+          { label: t("orders.breadcrumb"), href: "/account/orders" },
           { label: `#${o.orderNumber}` },
         ]}
       />
@@ -129,7 +133,7 @@ export default async function AccountOrderDetailPage({
                   letterSpacing: "0.06em",
                 }}
               >
-                Status
+                {t("status")}
               </span>
               <span
                 style={{
@@ -144,7 +148,7 @@ export default async function AccountOrderDetailPage({
                   textTransform: "capitalize",
                 }}
               >
-                {o.status}
+                {statusLabel(o.status)}
               </span>
               {o.trackingNumber && (
                 <span
@@ -153,7 +157,7 @@ export default async function AccountOrderDetailPage({
                     color: "var(--color-text-muted)",
                   }}
                 >
-                  Tracking:{" "}
+                  {t("order.tracking")}{" "}
                   <span
                     style={{
                       fontFamily: "var(--font-mono)",
@@ -178,7 +182,7 @@ export default async function AccountOrderDetailPage({
 
             {/* Items */}
             <div style={cardStyle}>
-              <h2 style={sectionTitleStyle}>Items</h2>
+              <h2 style={sectionTitleStyle}>{t("order.items")}</h2>
               <div
                 style={{
                   display: "flex",
@@ -255,7 +259,7 @@ export default async function AccountOrderDetailPage({
 
             {/* Totals */}
             <div style={cardStyle}>
-              <h2 style={sectionTitleStyle}>Summary</h2>
+              <h2 style={sectionTitleStyle}>{t("order.summary")}</h2>
               <div
                 style={{
                   display: "flex",
@@ -265,32 +269,36 @@ export default async function AccountOrderDetailPage({
                 }}
               >
                 <TotalRow
-                  label="Subtotal"
+                  label={t("order.subtotal")}
                   value={formatBDT(o.subtotalMinor, loc)}
                 />
                 <TotalRow
-                  label="Shipping"
+                  label={t("order.shipping")}
                   value={
                     o.shippingMinor === 0
-                      ? "Free"
+                      ? t("order.free")
                       : formatBDT(o.shippingMinor, loc)
                   }
                 />
                 {o.discountMinor > 0 && (
                   <TotalRow
-                    label="Discount"
+                    label={t("order.discount")}
                     value={`− ${formatBDT(o.discountMinor, loc)}`}
                   />
                 )}
                 {(o.taxMinor ?? 0) > 0 && (
                   <TotalRow
-                    label={o.taxRateBp ? `VAT (${o.taxRateBp / 100}%)` : "VAT"}
+                    label={
+                      o.taxRateBp
+                        ? t("order.vatRate", { rate: o.taxRateBp / 100 })
+                        : t("order.vat")
+                    }
                     value={formatBDT(o.taxMinor, loc)}
                   />
                 )}
                 {(o.roundingMinor ?? 0) !== 0 && (
                   <TotalRow
-                    label="Rounding"
+                    label={t("order.rounding")}
                     value={`− ${formatBDT(-(o.roundingMinor ?? 0), loc)}`}
                   />
                 )}
@@ -306,7 +314,7 @@ export default async function AccountOrderDetailPage({
                     color: "var(--color-text-strong)",
                   }}
                 >
-                  <span>Total</span>
+                  <span>{t("order.total")}</span>
                   <span>{formatBDT(o.totalMinor, loc)}</span>
                 </div>
               </div>
@@ -314,7 +322,7 @@ export default async function AccountOrderDetailPage({
 
             {/* Shipping address */}
             <div style={cardStyle}>
-              <h2 style={sectionTitleStyle}>Shipping to</h2>
+              <h2 style={sectionTitleStyle}>{t("order.shippingTo")}</h2>
               <address
                 style={{
                   fontStyle: "normal",
@@ -346,12 +354,12 @@ export default async function AccountOrderDetailPage({
 
             {/* Printable invoice (owner-gated by the invoice route). */}
             <div style={cardStyle}>
-              <h2 style={sectionTitleStyle}>Invoice</h2>
+              <h2 style={sectionTitleStyle}>{t("order.invoice")}</h2>
               <Link
                 href={`/invoice/${encodeURIComponent(o.orderNumber)}`}
                 style={{ color: "var(--color-brand-deep)", fontWeight: 600 }}
               >
-                View invoice
+                {t("order.viewInvoice")}
               </Link>
             </div>
 
@@ -361,7 +369,7 @@ export default async function AccountOrderDetailPage({
               selfService.refundWindowClosed ||
               selfService.refundRequestedAt) && (
               <div style={cardStyle}>
-                <h2 style={sectionTitleStyle}>Need help with this order?</h2>
+                <h2 style={sectionTitleStyle}>{t("order.help")}</h2>
                 <OrderSelfService
                   orderNumber={o.orderNumber}
                   selfService={selfService}
@@ -372,7 +380,7 @@ export default async function AccountOrderDetailPage({
             {/* Timeline */}
             {o.timeline && o.timeline.length > 0 && (
               <div style={cardStyle}>
-                <h2 style={sectionTitleStyle}>Timeline</h2>
+                <h2 style={sectionTitleStyle}>{t("order.timeline")}</h2>
                 <ol
                   style={{
                     listStyle: "none",
@@ -420,7 +428,7 @@ export default async function AccountOrderDetailPage({
                             fontSize: "var(--fs-small)",
                           }}
                         >
-                          {entry.status}
+                          {statusLabel(entry.status)}
                         </span>
                         <span
                           style={{
@@ -428,7 +436,7 @@ export default async function AccountOrderDetailPage({
                             color: "var(--color-text-muted)",
                           }}
                         >
-                          {formatDate(entry.at)}
+                          {formatDate(entry.at, loc)}
                         </span>
                         {entry.note && (
                           <span

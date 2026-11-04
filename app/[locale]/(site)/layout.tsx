@@ -12,6 +12,9 @@ import { LightModeGuard } from "@/components/layout/light-mode-guard";
 import { ChatWidget } from "@/components/chat/chat-widget";
 import { JsonLd } from "@/components/ui/json-ld";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
+import { SiteEditOverlay } from "@/components/site-editor/site-edit-overlay";
+import { canEditSite } from "@/lib/site-content/edit-mode";
+import { overlayImages } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
 
 /**
@@ -36,6 +39,8 @@ export default async function SiteLayout({
     (await cookies()).get(COOKIE.refresh)?.value,
   );
 
+  const canEdit = await canEditSite();
+
   return (
     <AuthModalProvider>
       {session || hasRefreshCookie ? <SessionKeepAlive /> : null}
@@ -51,6 +56,7 @@ export default async function SiteLayout({
       <main>{children}</main>
       <Footer />
       <ChatWidget />
+      {canEdit ? <SiteEditOverlay images={await overlayImages()} /> : null}
     </AuthModalProvider>
   );
 }

@@ -136,6 +136,11 @@ export default async function ProductDetail({
       }
     : null;
 
+  // Buying needs a price and something to send. Anything else asks for a
+  // proposal, where a person confirms today's price and availability.
+  const available = unitAvailable(product, null) ?? 0;
+  const buyable = product.priceMinor != null && available > 0;
+
   const mono: React.CSSProperties = {
     fontFamily: "var(--font-mono)",
     fontSize: "var(--fs-caption)",
@@ -208,8 +213,8 @@ export default async function ProductDetail({
               {name}
             </h1>
 
-            {/* Priced products are buyable (a range when a negotiation floor is
-                set); price-less ones stay quotation-only. */}
+            {/* A price where there is one (a range when a negotiation floor is
+                set); otherwise "price on request". */}
             <div
               style={{
                 display: "inline-flex",
@@ -238,10 +243,12 @@ export default async function ProductDetail({
             >
               {product.priceMinor == null
                 ? tq("priceOnRequestNote")
-                : product.floorPriceMinor != null &&
-                    product.floorPriceMinor < product.priceMinor
-                  ? tq("negotiableNote")
-                  : tq("medtradeDeliveryNote")}
+                : !buyable
+                  ? tq("outOfStockNote")
+                  : product.floorPriceMinor != null &&
+                      product.floorPriceMinor < product.priceMinor
+                    ? tq("negotiableNote")
+                    : tq("medtradeDeliveryNote")}
             </p>
 
             <hr
@@ -252,13 +259,10 @@ export default async function ProductDetail({
               }}
             />
 
-            {/* Priced → buyable (cart/buy-now, plus a negotiate CTA into the
-                RFQ pipeline). Price-less → quotation-only, unchanged. */}
-            {product.priceMinor != null ? (
-              <MedtradeBuyBox
-                productId={productId}
-                stockQty={unitAvailable(product, null) ?? 0}
-              />
+            {/* Priced and in stock → cart/buy-now, plus asking for a proposal
+                on volume. Otherwise → the proposal path only. */}
+            {buyable ? (
+              <MedtradeBuyBox productId={productId} stockQty={available} />
             ) : (
               <AddToQuoteBox productId={productId} />
             )}

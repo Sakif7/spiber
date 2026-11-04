@@ -14,8 +14,10 @@ import {
 import { listDestinations } from "@/lib/repositories/destinations.repo";
 import { getTestimonials } from "@/lib/services/landing.service";
 import { localize } from "@/lib/schemas/localized";
-import { HERO, heroPosition } from "@/lib/hero-images";
-import { CONTACT } from "@/lib/contact";
+import { heroPosition } from "@/lib/hero-images";
+import { phoneHref } from "@/lib/site-content/company";
+import type { SiteImageSlot } from "@/lib/site-content/images";
+import { getCompany, getSiteImage } from "@/lib/site-content/site-data";
 import {
   Globe,
   Building2,
@@ -52,11 +54,19 @@ export async function TourismHero() {
   const t = await getTranslations("tourism");
   const hub = await getTranslations("hubs.tourism");
   const nav = await getTranslations("nav");
-  const img = HERO.tourismHub;
+  const img = await getSiteImage("tourism.hero");
 
   const stats: { icon: LucideIcon; value?: string; label: string }[] = [
-    { icon: Globe, value: "10+", label: t("heroStats.countries") },
-    { icon: Building2, value: "200+", label: t("heroStats.hospitals") },
+    {
+      icon: Globe,
+      value: t("heroStats.countriesValue"),
+      label: t("heroStats.countries"),
+    },
+    {
+      icon: Building2,
+      value: t("heroStats.hospitalsValue"),
+      label: t("heroStats.hospitals"),
+    },
     { icon: FileCheck, label: t("heroStats.visa") },
     { icon: HeartHandshake, label: t("heroStats.followup") },
   ];
@@ -228,13 +238,13 @@ export async function TourismHero() {
 }
 
 /* ===================================== FEATURED DESTINATIONS (server data) */
-const DEST_FALLBACK = [
-  "/cherry-blossom-tree-lined-road.jpeg",
-  "/modern-operating-room-equipment.jpeg",
-  "/surgical-team-portrait-in-operating-room.jpeg",
-  "/doctor-and-nurse-holding-xray-corridor.jpeg",
-  "/smiling-medical-team-portrait.jpeg",
-  "/nurse-holding-patient-hand-reassurance.jpeg",
+const DEST_FALLBACK: SiteImageSlot[] = [
+  "tourism.destination.1",
+  "tourism.destination.2",
+  "tourism.destination.3",
+  "tourism.destination.4",
+  "tourism.destination.5",
+  "tourism.destination.6",
 ];
 
 export async function FeaturedDestinations() {
@@ -247,6 +257,9 @@ export async function FeaturedDestinations() {
     docs = [];
   }
   if (docs.length === 0) return null;
+  const fallbacks = await Promise.all(
+    DEST_FALLBACK.map((slot) => getSiteImage(slot)),
+  );
 
   const items: DestinationItem[] = docs.map((d, i) => ({
     id: String(d._id),
@@ -255,7 +268,7 @@ export async function FeaturedDestinations() {
     image:
       typeof d.heroImage === "string" && d.heroImage
         ? d.heroImage
-        : DEST_FALLBACK[i % DEST_FALLBACK.length],
+        : fallbacks[i % fallbacks.length],
   }));
 
   return (
@@ -277,32 +290,50 @@ export async function FeaturedDestinations() {
 }
 
 /* =================================== CARE MANAGER */
+const NAME_TITLE = /^(dr|prof|mr|mrs|ms|md|mst|ডা|ডাঃ|মো|মোঃ|অধ্যাপক)\.?$/i;
+
+/** "Dr. Md Jahidul Islam" → "JI": titles dropped, first and last name. */
+function initialsOf(name: string): string {
+  const words = name.split(/\s+/).filter(Boolean);
+  const names = words.filter((w) => !NAME_TITLE.test(w));
+  const picked = names.length > 0 ? names : words;
+  const ends =
+    picked.length > 1 ? [picked[0], picked[picked.length - 1]] : picked;
+  return ends
+    .map((w) => Array.from(w)[0])
+    .join("")
+    .toUpperCase();
+}
+
 export async function CareManagerCard() {
   const t = await getTranslations("tourism.careManager");
+  const figures = await getTranslations("tourism.heroStats");
+  const company = await getCompany();
+  const whatsapp = company.whatsapp || company.phone;
   const rows = [
     {
       icon: MessageCircle,
       label: t("whatsapp"),
-      value: CONTACT.phone,
-      href: `https://wa.me/${CONTACT.phoneHref.replace(/[^0-9]/g, "")}`,
+      value: whatsapp,
+      href: `https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`,
     },
     {
       icon: Phone,
       label: t("call"),
-      value: CONTACT.phone,
-      href: `tel:${CONTACT.phoneHref}`,
+      value: company.phone,
+      href: `tel:${phoneHref(company.phone)}`,
     },
     {
       icon: Mail,
       label: t("email"),
-      value: "tourism@spibermed.com",
-      href: "mailto:tourism@spibermed.com",
+      value: company.tourismEmail,
+      href: `mailto:${company.tourismEmail}`,
     },
   ];
   const stats = [
-    { value: "10+", label: t("statCountries") },
-    { value: "200+", label: t("statHospitals") },
-    { value: "98%", label: t("statSatisfaction") },
+    { value: figures("countriesValue"), label: t("statCountries") },
+    { value: figures("hospitalsValue"), label: t("statHospitals") },
+    { value: t("statSatisfactionValue"), label: t("statSatisfaction") },
   ];
   return (
     <div
@@ -319,7 +350,7 @@ export async function CareManagerCard() {
       <Eyebrow>{t("eyebrow")}</Eyebrow>
       <div style={{ display: "flex", gap: "var(--s-4)", alignItems: "center" }}>
         <span style={avatar(56)} aria-hidden>
-          FR
+          {initialsOf(t("name"))}
         </span>
         <div style={{ display: "grid", gap: 2 }}>
           <strong style={{ color: "var(--color-text-strong)" }}>
@@ -450,10 +481,9 @@ export async function CareManagerCard() {
 }
 
 /* =================================== PATIENT STORIES (testimonials DB) */
-const STORY_FALLBACK_PHOTO = "/nurse-holding-patient-hand-reassurance.jpeg";
-
 export async function PatientStories() {
   const t = await getTranslations("tourism.stories");
+  const fallbackPhoto = await getSiteImage("tourism.story");
   let testimonials: Awaited<ReturnType<typeof getTestimonials>> = [];
   try {
     testimonials = await getTestimonials("tourism");
@@ -465,7 +495,7 @@ export async function PatientStories() {
     quote: x.quote,
     name: x.name,
     designation: x.role,
-    src: x.imageSrc || STORY_FALLBACK_PHOTO,
+    src: x.imageSrc || fallbackPhoto,
   }));
 
   return (

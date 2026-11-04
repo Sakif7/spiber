@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,6 +33,8 @@ const row = {
  * saved address.
  */
 export function ProfileForm({ initial }: { initial: ProfileInitial }) {
+  const t = useTranslations("account.profile");
+  const account = useTranslations("account");
   const router = useRouter();
   const [name, setName] = useState(initial.name);
   const [phone, setPhone] = useState(initial.phone);
@@ -46,7 +49,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
     e.preventDefault();
     setError(null);
     if (!name.trim()) {
-      setError("Please enter your name.");
+      setError(t("nameRequired"));
       return;
     }
     const hasAddress = Boolean(
@@ -58,11 +61,11 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
     );
     if (hasAddress) {
       if (!addr.line1.trim() || !addr.city.trim() || !addr.district.trim()) {
-        setError("An address needs at least line 1, city, and district.");
+        setError(t("addressIncomplete"));
         return;
       }
       if (!phone.trim()) {
-        setError("Add a phone number to save an address.");
+        setError(t("phoneRequired"));
         return;
       }
     }
@@ -89,7 +92,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.ok) {
-        setError("Could not save your profile. Please try again.");
+        setError(t("saveFailed"));
         setState("idle");
         return;
       }
@@ -97,7 +100,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
       router.refresh();
       window.setTimeout(() => setState("idle"), 2500);
     } catch {
-      setError("Network error. Please try again.");
+      setError(account("networkError"));
       setState("idle");
     }
   }
@@ -106,7 +109,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
     <form onSubmit={onSubmit} style={{ display: "grid", gap: "var(--s-4)" }}>
       <div style={row}>
         <div style={field}>
-          <Label htmlFor="pf-name">Full name</Label>
+          <Label htmlFor="pf-name">{t("name")}</Label>
           <Input
             id="pf-name"
             value={name}
@@ -115,7 +118,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
           />
         </div>
         <div style={field}>
-          <Label htmlFor="pf-phone">Phone</Label>
+          <Label htmlFor="pf-phone">{t("phone")}</Label>
           <Input
             id="pf-phone"
             value={phone}
@@ -126,7 +129,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
         </div>
       </div>
       <div style={field}>
-        <Label htmlFor="pf-email">Email</Label>
+        <Label htmlFor="pf-email">{t("email")}</Label>
         <Input id="pf-email" value={initial.email} disabled />
         <span
           style={{
@@ -134,7 +137,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
             color: "var(--color-text-subtle)",
           }}
         >
-          Email changes aren&apos;t supported yet — contact support if needed.
+          {t("emailNote")}
         </span>
       </div>
 
@@ -145,10 +148,10 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
           color: "var(--color-text-strong)",
         }}
       >
-        Default shipping address
+        {t("addressTitle")}
       </strong>
       <div style={field}>
-        <Label htmlFor="pf-line1">Address line 1</Label>
+        <Label htmlFor="pf-line1">{t("line1")}</Label>
         <Input
           id="pf-line1"
           value={addr.line1}
@@ -157,7 +160,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
         />
       </div>
       <div style={field}>
-        <Label htmlFor="pf-line2">Address line 2 (optional)</Label>
+        <Label htmlFor="pf-line2">{t("line2")}</Label>
         <Input
           id="pf-line2"
           value={addr.line2}
@@ -167,7 +170,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
       </div>
       <div style={row}>
         <div style={field}>
-          <Label htmlFor="pf-city">City</Label>
+          <Label htmlFor="pf-city">{t("city")}</Label>
           <Input
             id="pf-city"
             value={addr.city}
@@ -176,7 +179,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
           />
         </div>
         <div style={field}>
-          <Label htmlFor="pf-district">District</Label>
+          <Label htmlFor="pf-district">{t("district")}</Label>
           <Input
             id="pf-district"
             value={addr.district}
@@ -186,7 +189,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
         </div>
       </div>
       <div style={field}>
-        <Label htmlFor="pf-postal">Postal code (optional)</Label>
+        <Label htmlFor="pf-postal">{t("postal")}</Label>
         <Input
           id="pf-postal"
           value={addr.postalCode}
@@ -202,7 +205,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
       )}
       <div style={{ display: "flex", alignItems: "center", gap: "var(--s-4)" }}>
         <CtaButton type="submit">
-          {state === "saving" ? "Saving…" : "Save profile"}
+          {state === "saving" ? t("saving") : t("save")}
         </CtaButton>
         {state === "saved" && (
           <span
@@ -211,7 +214,7 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
               fontSize: "var(--fs-small)",
             }}
           >
-            Saved.
+            {t("saved")}
           </span>
         )}
       </div>

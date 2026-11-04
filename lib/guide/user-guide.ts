@@ -9,7 +9,7 @@ import type { Guide } from "./types";
 export const USER_GUIDE: Guide = {
   title: "Using Spiber Med",
   lede: "How to find equipment, ask for a price, place an order, book treatment abroad and manage your account.",
-  updated: "Last checked against the live site on 5 September 2026.",
+  updated: "Last checked against the live site on 4 November 2026.",
   sections: [
     {
       id: "overview",
@@ -21,7 +21,7 @@ export const USER_GUIDE: Guide = {
           items: [
             {
               term: "Spiber Medtrade",
-              def: "Medical equipment and consumables for hospitals, clinics and labs. Most items are priced on request, so you ask for a quotation rather than buying straight away.",
+              def: "Medical equipment and consumables for hospitals, clinics and labs. Items with a price and stock can be bought straight away. The rest are priced on request, so you add them to your cart and ask for a proposal.",
             },
             {
               term: "Spiber Kart",
@@ -96,7 +96,7 @@ export const USER_GUIDE: Guide = {
           items: [
             {
               term: "Price on request",
-              def: "No price is published. These items are quoted per order, because the cost depends on configuration, quantity and delivery. There is no Add to cart button; you add the item to a quote list instead.",
+              def: "No price is published. The price of these items changes with the market, so the team confirms it per order. You still add them to your cart, then request a proposal for them there.",
             },
             {
               term: "A single price",
@@ -104,7 +104,7 @@ export const USER_GUIDE: Guide = {
             },
             {
               term: "A price range, for example ৳420 to ৳500",
-              def: "The item has a published price and a negotiable floor. The higher figure is the list price you pay at checkout. The lower figure is as far as Spiber Med will discuss coming down for the right order. To have that conversation, use Negotiate price rather than buying.",
+              def: "The item has a published price and a negotiable floor. The higher figure is the list price you pay at checkout. The lower figure is as far as Spiber Med will discuss coming down for the right order. To have that conversation, choose Request a proposal instead rather than buying.",
             },
           ],
         },
@@ -113,7 +113,7 @@ export const USER_GUIDE: Guide = {
           figure: {
             src: "medtrade-price-range",
             caption:
-              "A negotiable price. Buying now bills the higher figure. Negotiate price opens a quotation instead, where the lower figure is the floor.",
+              "A negotiable price. Buying now bills the higher figure. Requesting a proposal instead lets the team price it, where the lower figure is the floor.",
             wide: true,
           },
         },
@@ -121,38 +121,31 @@ export const USER_GUIDE: Guide = {
           kind: "callout",
           tone: "note",
           title: "Buying never applies the lower price automatically",
-          body: "Checkout always charges the list price. The floor only applies to a price agreed through a quotation, so a discount is always something a person has confirmed.",
+          body: "Checkout always charges the list price. The floor only applies to a price agreed through a proposal, so a discount is always something a person has confirmed.",
         },
       ],
     },
 
     {
       id: "quotation",
-      title: "Asking for a quotation",
-      lede: "A quotation is the normal way to buy equipment. You can request one without an account.",
+      title: "Requesting a proposal",
+      lede: "A proposal is how you buy anything without a fixed price or stock. You can request one without an account.",
       blocks: [
         {
           kind: "steps",
           steps: [
-            "On any Medtrade product, choose Add to quote, or Negotiate price if the item already has a price.",
-            "Keep browsing and add anything else you need. One request can mix priced and quotation-only items.",
-            "Open the quote list and set the quantity for each line.",
-            "Fill in your details. Name, email and district are required; an organisation, phone number and timeline help the team quote accurately.",
+            "On a Medtrade product with no price or stock, choose Add to cart. On one you could buy, choose Request a proposal instead.",
+            "Keep browsing and add anything else you need. Your cart keeps what needs a proposal apart from what you can pay for now.",
+            "Open your cart, set the quantity for each line and choose Request proposal.",
+            "Fill in who the proposal is for: the hospital or organisation, a contact person, phone, email, delivery address and district.",
             "Submit the request. You will be given a reference beginning SPM-RFQ, and a copy is emailed to you.",
+            "The team emails your proposal with today's prices. If they are right, press Accept on the page it links to; if not, ask for changes there. Prices are valid until the date on the proposal.",
+            "Once you accept, the team sends your invoice and, if you would like to pay online, a payment link.",
           ],
         },
         {
-          kind: "figure",
-          figure: {
-            src: "medtrade-quote-list",
-            caption:
-              "The quote list. Collect what you need, set quantities, then send one request for all of it.",
-            wide: true,
-          },
-        },
-        {
           kind: "text",
-          body: "The team replies with a price, how long it is valid for, and any attached document. If you were signed in when you asked, the quotation and its price appear under Quotations in your account. If you asked as a guest, keep the reference from the confirmation email.",
+          body: "If you were signed in when you asked, your request and a link to its proposal appear under My proposal requests in your account. If you asked as a guest, keep the email: its link is your way back to the proposal.",
         },
       ],
     },
@@ -425,7 +418,7 @@ export const USER_GUIDE: Guide = {
           kind: "list",
           items: [
             "Orders: everything you have bought from either storefront, with the invoice and the actions available at each stage.",
-            "Quotations: requests you have made and the prices that came back.",
+            "My proposal requests: what you have asked for, and a link to each proposal.",
             "Cases: medical tourism cases and their progress.",
             "Courses: what you are enrolled on and your certificates.",
             "Software: downloads and licence keys.",
@@ -505,7 +498,7 @@ export const USER_GUIDE: Guide = {
         },
         {
           kind: "text",
-          body: "When you get in touch about something specific, quote its reference. Orders begin SPM, quotations SPM-RFQ, medical cases SPM-CASE and seller applications SPM-SEL. It is the fastest way for anyone to find your record.",
+          body: "When you get in touch about something specific, quote its reference. Orders begin SPM, proposal requests SPM-RFQ, medical cases SPM-CASE and seller applications SPM-SEL. It is the fastest way for anyone to find your record.",
         },
       ],
     },

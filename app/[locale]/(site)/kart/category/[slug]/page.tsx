@@ -19,7 +19,7 @@ import {
 import { listWishlistProductIds } from "@/lib/repositories/wishlist.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { localize } from "@/lib/schemas/localized";
-import { marketplaceHero } from "@/lib/hero-images";
+import { kartCategoryHero } from "@/lib/site-content/heroes";
 import { toMinor } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
@@ -159,7 +159,7 @@ export default async function MarketplaceCategory({
       <PageHeader
         title={localize(cat.name, l)}
         description={cat.description ? localize(cat.description, l) : undefined}
-        image={marketplaceHero(slug)}
+        image={await kartCategoryHero(slug, cat.image)}
         imageAlt={localize(cat.name, l)}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

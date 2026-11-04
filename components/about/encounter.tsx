@@ -5,11 +5,13 @@ import { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2 } from "lucide-react";
 import { Container, Eyebrow, Reveal, Section } from "@/components/ui";
+import { useSiteImage } from "@/lib/site-content/use-site";
 
 /** "Experience That Makes a Difference" — photo (left) + copy & check bullets. */
 export function AboutEncounter() {
   const t = useTranslations("about.encounter");
   const points = t.raw("points") as string[];
+  const photo = useSiteImage("about.encounter");
 
   return (
     <Section>
@@ -24,7 +26,6 @@ export function AboutEncounter() {
           }}
         >
           <Reveal delay={120}>
-            {/* TODO: swap placeholder for a real clinical/OR photo. */}
             <div
               style={{
                 position: "relative",
@@ -36,7 +37,7 @@ export function AboutEncounter() {
               }}
             >
               <Image
-                src="/modern-operating-room-equipment.jpeg"
+                src={photo}
                 alt={t("imageAlt")}
                 fill
                 sizes="(max-width: 980px) 100vw, 46vw"

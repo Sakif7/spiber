@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Placeholder } from "@/components/ui/placeholder";
 import { ZoomImage } from "@/components/ui/zoom-image";
 
@@ -12,6 +13,7 @@ export function ProductGallery({
   images: string[];
   name: string;
 }) {
+  const t = useTranslations("shop.product");
   const [active, setActive] = useState(0);
   const main = images[active];
 
@@ -52,7 +54,7 @@ export function ProductGallery({
               key={i}
               type="button"
               onClick={() => setActive(i)}
-              aria-label={`View image ${i + 1}`}
+              aria-label={t("viewImage", { n: i + 1 })}
               aria-pressed={i === active}
               style={{
                 position: "relative",

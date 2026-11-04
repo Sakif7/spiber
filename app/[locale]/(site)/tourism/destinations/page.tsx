@@ -10,7 +10,7 @@ import { LiveSearch } from "@/components/ui/live-search";
 import { listDestinations } from "@/lib/repositories/destinations.repo";
 import { localize } from "@/lib/schemas/localized";
 import { costRangeLabel } from "@/lib/tourism/format";
-import { tourismHero } from "@/lib/hero-images";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
@@ -74,7 +74,7 @@ export default async function DestinationsPage({
         eyebrow={nav("tourism")}
         title={t("sections.destinations.title")}
         description={t("sections.destinations.lede")}
-        image={tourismHero("destinations")}
+        image={await getSiteImage("tourism.section.destinations")}
         imageAlt={t("sections.destinations.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

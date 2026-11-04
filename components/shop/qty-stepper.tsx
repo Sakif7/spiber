@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 export function QtyStepper({
   value,
   onChange,
@@ -11,6 +13,7 @@ export function QtyStepper({
   max?: number;
   min?: number;
 }) {
+  const t = useTranslations("common");
   const clamp = (v: number) => Math.max(min, Math.min(max, v));
   const btn: React.CSSProperties = {
     width: 36,
@@ -27,7 +30,7 @@ export function QtyStepper({
     <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
       <button
         type="button"
-        aria-label="Decrease"
+        aria-label={t("decrease")}
         style={btn}
         onClick={() => onChange(clamp(value - 1))}
       >
@@ -50,7 +53,7 @@ export function QtyStepper({
       />
       <button
         type="button"
-        aria-label="Increase"
+        aria-label={t("increase")}
         style={btn}
         onClick={() => onChange(clamp(value + 1))}
       >

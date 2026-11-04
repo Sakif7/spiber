@@ -7,27 +7,29 @@ import { useCountUp } from "@/hooks";
 
 /**
  * Impact band — the SAME four figures the homepage StatsBand publishes
- * (read from the shared `home.stats` namespace so labels stay in sync):
- * 100+ / 120+ / 3+ / 250+. Rendered as count-up progress rings.
+ * (read from the shared `home.stats` namespace so they stay in sync).
+ * Rendered as count-up progress rings.
  */
-const VALUES = [100, 120, 3, 250];
-
 const RING_R = 54;
 const RING_C = 2 * Math.PI * RING_R;
 const RING_ARC = 0.72;
 
 function Stat({
   value,
+  suffix,
   label,
   sub,
   delay,
 }: {
-  value: number;
+  value: string;
+  suffix: string;
   label: string;
   sub: string;
   delay: number;
 }) {
-  const [ref, val] = useCountUp(value, 1500);
+  // A whole number counts up; anything else was edited in and shows as typed.
+  const target = /^\d+$/.test(value) ? Number(value) : null;
+  const [ref, val] = useCountUp(target ?? 0, 1500);
   const rawId = useId();
   const gid = "aboutRing" + rawId.replace(/[^a-z0-9]/gi, "");
   return (
@@ -94,10 +96,12 @@ function Stat({
                 fontVariantNumeric: "tabular-nums",
               }}
             >
-              {val}
-              <span style={{ color: "var(--orange-300)", marginLeft: 1 }}>
-                +
-              </span>
+              {target === null ? value : val}
+              {suffix && (
+                <span style={{ color: "var(--orange-300)", marginLeft: 1 }}>
+                  {suffix}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -131,7 +135,12 @@ function Stat({
 
 export function AboutStats() {
   const t = useTranslations("home.stats");
-  const items = t.raw("items") as Array<{ label: string; sub: string }>;
+  const items = t.raw("items") as Array<{
+    value: string;
+    suffix: string;
+    label: string;
+    sub: string;
+  }>;
 
   return (
     <Section
@@ -158,8 +167,9 @@ export function AboutStats() {
         >
           {items.map((it, i) => (
             <Stat
-              key={it.label}
-              value={VALUES[i]}
+              key={i}
+              value={it.value}
+              suffix={it.suffix}
               label={it.label}
               sub={it.sub}
               delay={i * 110}

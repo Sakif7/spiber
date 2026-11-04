@@ -10,6 +10,8 @@ import { formatBDT } from "@/lib/money";
 import { localize } from "@/lib/schemas/localized";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { getQuotationByNumber } from "@/lib/repositories/quotations.repo";
+import { getSalesOrderById } from "@/lib/repositories/sales.repo";
+import { CtaButton } from "@/components/ui/cta-button";
 import { bcp47 } from "@/lib/i18n/intl-locale";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +36,7 @@ export default async function AccountQuotationDetail({
   setRequestLocale(locale);
   const l = locale as Locale;
   const t = await getTranslations({ locale, namespace: "quotation" });
+  const a = await getTranslations({ locale, namespace: "account" });
 
   const user = await getSessionUser();
   if (!user) {
@@ -49,12 +52,20 @@ export default async function AccountQuotationDetail({
   const isAdmin = user.roles?.some((r) => r === "admin" || r === "super_admin");
   if (!isOwner && !isAdmin) notFound();
 
+  const order = q.salesOrderId
+    ? await getSalesOrderById(String(q.salesOrderId)).catch(() => null)
+    : null;
+  const proposalHref =
+    order?.customerAccess?.token && order.proposals.length > 0
+      ? `/proposal/${order.customerAccess.token}`
+      : null;
+
   return (
     <>
       <PageHeader
         title={`${t("pageTitle")} ${q.quotationNumber}`}
         breadcrumbs={[
-          { label: "Account", href: "/account" },
+          { label: a("breadcrumb"), href: "/account" },
           { label: t("myQuotations"), href: "/account/quotations" },
           { label: q.quotationNumber },
         ]}
@@ -143,6 +154,12 @@ export default async function AccountQuotationDetail({
               </div>
             )}
           </div>
+
+          {proposalHref && (
+            <div>
+              <CtaButton href={proposalHref}>{t("viewProposal")}</CtaButton>
+            </div>
+          )}
 
           {/* Line items */}
           <div style={card}>

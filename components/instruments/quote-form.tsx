@@ -1,31 +1,40 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
-import Image from "next/image";
-import { Link } from "@/i18n/navigation";
 import { CtaButton } from "@/components/ui/cta-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QtyStepper } from "@/components/shop/qty-stepper";
+import { ProposalLines } from "@/components/shop/proposal-lines";
 import { useQuoteList } from "@/components/shop/use-quote-list";
+import { DISTRICT_OPTIONS } from "@/lib/bd/districts";
 
 type InitialContact = {
   name?: string;
   email?: string;
   organization?: string;
   phone?: string;
+  designation?: string;
+  department?: string;
+  address?: string;
+  areaId?: string;
+  city?: string;
 };
 
+/**
+ * Asking for a proposal. Everything marked required is what the sales team needs
+ * to make this a lead: the hospital, a person, a phone number and where it goes.
+ */
 export function QuoteForm({
   initialContact,
 }: {
   initialContact?: InitialContact;
 }) {
   const t = useTranslations("quotation");
+  const locale = useLocale();
   const qc = useQueryClient();
-  const { list, update, remove } = useQuoteList();
+  const { list } = useQuoteList();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [ref, setRef] = useState<string | null>(null);
@@ -37,6 +46,10 @@ export function QuoteForm({
     e.preventDefault();
     if (items.length === 0) return;
     const fd = new FormData(e.currentTarget);
+    const text = (name: string) => {
+      const v = fd.get(name);
+      return typeof v === "string" && v.trim() ? v.trim() : undefined;
+    };
     setBusy(true);
     setError(null);
     const res = await fetch("/api/instruments/quotation", {
@@ -44,10 +57,12 @@ export function QuoteForm({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contact: {
-          name: fd.get("name"),
-          email: fd.get("email"),
-          organization: (fd.get("organization") as string) || undefined,
-          phone: (fd.get("phone") as string) || undefined,
+          name: text("name"),
+          email: text("email"),
+          organization: text("organization"),
+          phone: text("phone"),
+          designation: text("designation"),
+          department: text("department"),
         },
         items: items.map((i) => ({
           productId: i.productId,
@@ -55,11 +70,13 @@ export function QuoteForm({
           quantity: i.qty,
         })),
         deliveryLocation: {
-          district: fd.get("district"),
-          city: (fd.get("city") as string) || undefined,
+          address: text("address"),
+          areaId: text("areaId"),
+          city: text("city"),
         },
-        timeline: (fd.get("timeline") as string) || undefined,
-        notes: (fd.get("notes") as string) || undefined,
+        timeline: text("timeline"),
+        notes: text("notes"),
+        locale,
       }),
     });
     const json = await res.json().catch(() => null);
@@ -131,104 +148,29 @@ export function QuoteForm({
       style={{
         display: "grid",
         gap: "var(--s-8)",
-        gridTemplateColumns: "minmax(0, 1.1fr) minmax(0, 0.9fr)",
+        gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
         alignItems: "start",
       }}
-      className="quote-form-grid"
+      className="equal-2col"
     >
       {/* Items */}
-      <div style={{ ...panel, gap: "var(--s-3)" }}>
+      <div style={{ display: "grid", gap: "var(--s-3)" }}>
         <h2 style={sectionTitle}>{t("itemsTitle")}</h2>
-        {items.map((it) => (
-          <div
-            key={`${it.productId}:${it.variantId ?? ""}`}
-            style={{
-              display: "flex",
-              gap: "var(--s-3)",
-              alignItems: "center",
-              padding: "var(--s-3) 0",
-              borderBottom: "1px solid var(--color-border)",
-            }}
-          >
-            <div
-              style={{
-                position: "relative",
-                width: 56,
-                height: 56,
-                flexShrink: 0,
-                borderRadius: "var(--r-sm)",
-                overflow: "hidden",
-                background: "var(--color-surface-2)",
-              }}
-            >
-              {it.image && (
-                <Image
-                  src={it.image}
-                  alt=""
-                  fill
-                  style={{ objectFit: "cover" }}
-                  sizes="56px"
-                />
-              )}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <Link
-                href={`/medtrade/product/${it.slug}`}
-                style={{
-                  color: "var(--color-text-strong)",
-                  textDecoration: "none",
-                  fontWeight: 600,
-                }}
-              >
-                {it.name}
-              </Link>
-              <div
-                style={{
-                  fontSize: "var(--fs-caption)",
-                  color: "var(--color-text-muted)",
-                }}
-              >
-                {it.variantLabel ? `${it.variantLabel} · ` : ""}
-                {it.sku}
-              </div>
-            </div>
-            <QtyStepper
-              value={it.qty}
-              onChange={(q) =>
-                update.mutate({
-                  productId: it.productId,
-                  variantId: it.variantId,
-                  qty: q,
-                })
-              }
-              max={9999}
-            />
-            <button
-              type="button"
-              onClick={() =>
-                remove.mutate({
-                  productId: it.productId,
-                  variantId: it.variantId,
-                })
-              }
-              aria-label={t("remove")}
-              style={{
-                border: "none",
-                background: "none",
-                color: "var(--color-text-muted)",
-                cursor: "pointer",
-                fontSize: "var(--fs-body)",
-              }}
-            >
-              ✕
-            </button>
-          </div>
-        ))}
+        <ProposalLines />
       </div>
 
       {/* Form */}
       <form onSubmit={submit} style={{ ...panel, gap: "var(--s-4)" }}>
         <h2 style={sectionTitle}>{t("detailsTitle")}</h2>
+        <Field label={t("organization")} htmlFor="quote-organization">
+          <Input
+            id="quote-organization"
+            name="organization"
+            required
+            maxLength={160}
+            defaultValue={initialContact?.organization ?? ""}
+          />
+        </Field>
         <div style={twoCol}>
           <Field label={t("name")} htmlFor="quote-name">
             <Input
@@ -239,45 +181,81 @@ export function QuoteForm({
               defaultValue={initialContact?.name ?? ""}
             />
           </Field>
-          <Field label={t("email")} htmlFor="quote-email">
-            <Input
-              id="quote-email"
-              name="email"
-              type="email"
-              required
-              defaultValue={initialContact?.email ?? ""}
-            />
-          </Field>
-        </div>
-        <div style={twoCol}>
-          <Field label={t("organization")} htmlFor="quote-organization">
-            <Input
-              id="quote-organization"
-              name="organization"
-              maxLength={160}
-              defaultValue={initialContact?.organization ?? ""}
-            />
-          </Field>
           <Field label={t("phone")} htmlFor="quote-phone">
             <Input
               id="quote-phone"
               name="phone"
+              type="tel"
+              required
+              minLength={6}
               maxLength={40}
               defaultValue={initialContact?.phone ?? ""}
             />
           </Field>
         </div>
+        <Field label={t("email")} htmlFor="quote-email">
+          <Input
+            id="quote-email"
+            name="email"
+            type="email"
+            required
+            defaultValue={initialContact?.email ?? ""}
+          />
+        </Field>
         <div style={twoCol}>
-          <Field label={t("district")} htmlFor="quote-district">
+          <Field label={t("designation")} htmlFor="quote-designation">
             <Input
-              id="quote-district"
-              name="district"
-              required
-              maxLength={100}
+              id="quote-designation"
+              name="designation"
+              maxLength={120}
+              placeholder={t("designationPlaceholder")}
+              defaultValue={initialContact?.designation ?? ""}
             />
           </Field>
+          <Field label={t("department")} htmlFor="quote-department">
+            <Input
+              id="quote-department"
+              name="department"
+              maxLength={160}
+              defaultValue={initialContact?.department ?? ""}
+            />
+          </Field>
+        </div>
+        <Field label={t("address")} htmlFor="quote-address">
+          <Input
+            id="quote-address"
+            name="address"
+            required
+            maxLength={400}
+            defaultValue={initialContact?.address ?? ""}
+          />
+        </Field>
+        <div style={twoCol}>
+          <Field label={t("district")} htmlFor="quote-district">
+            <select
+              id="quote-district"
+              name="areaId"
+              required
+              defaultValue={initialContact?.areaId ?? ""}
+              className="border-input focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm"
+            >
+              <option value="" disabled>
+                {t("districtPlaceholder")}
+              </option>
+              {DISTRICT_OPTIONS.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Field label={t("city")} htmlFor="quote-city">
-            <Input id="quote-city" name="city" maxLength={100} />
+            <Input
+              id="quote-city"
+              name="city"
+              maxLength={100}
+              defaultValue={initialContact?.city ?? ""}
+            />
           </Field>
         </div>
         <Field label={t("timeline")} htmlFor="quote-timeline">
@@ -294,19 +272,12 @@ export function QuoteForm({
             name="notes"
             rows={4}
             maxLength={5000}
-            style={{
-              font: "inherit",
-              padding: "8px 10px",
-              border: "1px solid var(--color-border-field)",
-              borderRadius: "var(--r-sm)",
-              background: "var(--color-surface)",
-              width: "100%",
-              resize: "vertical",
-            }}
+            style={{ ...fieldStyle, resize: "vertical" }}
           />
         </Field>
         {error && (
           <span
+            role="alert"
             style={{ color: "var(--color-error)", fontSize: "var(--fs-sm)" }}
           >
             {error}
@@ -337,8 +308,17 @@ const sectionTitle: CSSProperties = {
 
 const twoCol: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "1fr 1fr",
+  gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
   gap: "var(--s-4)",
+};
+
+const fieldStyle: CSSProperties = {
+  font: "inherit",
+  padding: "8px 10px",
+  border: "1px solid var(--color-border-field)",
+  borderRadius: "var(--r-sm)",
+  background: "var(--color-surface)",
+  width: "100%",
 };
 
 function Field({

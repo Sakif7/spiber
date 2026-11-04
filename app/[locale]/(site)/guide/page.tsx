@@ -29,13 +29,14 @@ export default async function GuidePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "pages.guide" });
+  const nav = await getTranslations({ locale, namespace: "nav" });
 
   return (
     <>
       <PageHeader
         title={t("title")}
         description={t("description")}
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: t("title") }]}
+        breadcrumbs={[{ label: nav("home"), href: "/" }, { label: t("title") }]}
       />
 
       <Section py="clamp(32px, 5vw, 64px)">

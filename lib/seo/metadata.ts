@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { routing, type Locale } from "@/i18n/routing";
 import { siteConfig } from "@/lib/site-config";
 import { localePath } from "@/lib/i18n/intl-locale";
+import { IMAGE_KEY_PREFIX } from "@/lib/site-content/apply";
 
 // Locale-aware path (bare for the default locale, prefixed for bn/ja).
 const path = (locale: string, p: string) => localePath(locale, p);
@@ -11,9 +12,21 @@ const path = (locale: string, p: string) => localePath(locale, p);
 export const DEFAULT_OG_IMAGE = `${siteConfig.url}/og.png`;
 
 /** Make a possibly-relative image path absolute against the site origin. */
-function absImage(u: string): string {
+export function absImage(u: string): string {
   if (/^https?:\/\//.test(u)) return u;
   return `${siteConfig.url}${u.startsWith("/") ? "" : "/"}${u}`;
+}
+
+/**
+ * What Company › Website holds for a key, from the copy this process keeps
+ * (`lib/site-content/overlay.ts`), which the page's messages load. `pageMetadata`
+ * is synchronous with dozens of callers, so it cannot await them; until that
+ * first load, what shipped shows.
+ */
+function editedValue<T>(key: string): T | undefined {
+  return globalThis.__siteContent?.rows.find((r) => r.key === key)?.value as
+    | T
+    | undefined;
 }
 
 /**
@@ -64,15 +77,20 @@ export function pageMetadata({
 }: PageMetaInput): Metadata {
   // Per-entity image(s) when given, else the branded default card — so every
   // page always has a valid og:image / twitter:image.
+  const sharedCard =
+    editedValue<{ src?: string }>(`${IMAGE_KEY_PREFIX}brand.og`)?.src ||
+    DEFAULT_OG_IMAGE;
   const ogImages = (
-    images?.length ? images : image ? [image] : [DEFAULT_OG_IMAGE]
+    images?.length ? images : image ? [image] : [sharedCard]
   ).map(absImage);
 
   const openGraph: NonNullable<Metadata["openGraph"]> = {
     title,
     description,
     url: `${siteConfig.url}${path(locale, p)}`,
-    siteName: siteConfig.brand,
+    siteName:
+      editedValue<Partial<Record<Locale, string>>>("meta.brand")?.[locale] ||
+      siteConfig.brand,
     locale,
     type: type ?? "website",
     images: ogImages,

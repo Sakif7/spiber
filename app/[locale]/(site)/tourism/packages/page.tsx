@@ -11,7 +11,7 @@ import { LiveSearch } from "@/components/ui/live-search";
 import { listPackages } from "@/lib/repositories/packages.repo";
 import { localize } from "@/lib/schemas/localized";
 import { costRangeLabel } from "@/lib/tourism/format";
-import { tourismHero } from "@/lib/hero-images";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
 import type { TreatmentCategory } from "@/lib/schemas/tourism-catalog";
@@ -103,7 +103,7 @@ export default async function PackagesPage({
         eyebrow={nav("tourism")}
         title={t("sections.packages.title")}
         description={t("sections.packages.lede")}
-        image={tourismHero("packages")}
+        image={await getSiteImage("tourism.section.packages")}
         imageAlt={t("sections.packages.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },
@@ -127,7 +127,7 @@ export default async function PackagesPage({
               </Link>
               {CATEGORIES.map((c) => (
                 <Link key={c} href={catHref(c)} style={pill(category === c)}>
-                  {c.replace(/-/g, " ")}
+                  {t(`categoryLabels.${c}`)}
                 </Link>
               ))}
             </div>
@@ -145,7 +145,7 @@ export default async function PackagesPage({
                     imageAlt={localize(p.name, l)}
                     placeholderLabel={localize(p.name, l)}
                     placeholderTone="orange"
-                    topLabel={p.category.replace(/-/g, " ")}
+                    topLabel={t(`categoryLabels.${p.category}`)}
                     title={localize(p.name, l)}
                     footerLeft={
                       <span

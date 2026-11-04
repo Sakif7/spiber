@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/db/connect";
 import { Quotation, type IQuotation } from "@/lib/models/quotation";
 import type { Lean } from "@/lib/models/_shared";
 import type { QuotationStatus } from "@/lib/schemas/quotation";
+import type { SalesOrderStatus } from "@/lib/schemas/sales-order";
 import {
   applyDateRange,
   applyPartialSearch,
@@ -114,14 +115,42 @@ export async function addQuotationNote(
   ).exec();
 }
 
-export async function setQuotationAssignee(
+/**
+ * Point a request at its sales order, only if it still points where the caller
+ * read it. Two people pressing Create at once: one wins, the other gets false
+ * and cancels the order it just made.
+ */
+export async function linkRequestToOrderIf(
   id: string,
-  assignedTo: string | null,
-) {
+  expectedOrderId: unknown,
+  orderId: string,
+  leadId: string,
+): Promise<boolean> {
   await connectToDatabase();
-  return Quotation.findByIdAndUpdate(
-    id,
-    { assignedTo: assignedTo ? new mongoose.Types.ObjectId(assignedTo) : null },
-    { new: true },
+  const res = await Quotation.updateOne(
+    { _id: id, deletedAt: null, salesOrderId: expectedOrderId ?? null },
+    { $set: { salesOrderId: orderId, leadId } },
   ).exec();
+  return res.modifiedCount === 1;
+}
+
+const REQUEST_STATUS_FOR_ORDER: Partial<
+  Record<SalesOrderStatus, QuotationStatus>
+> = {
+  proposal_generated: "quoted",
+  proposal_returned: "negotiating",
+  invoiced: "won",
+  delivered: "won",
+  cancelled: "lost",
+};
+
+/** The request follows its order, so the customer's page tells the truth. */
+export async function syncRequestStatus(
+  requestId: unknown,
+  orderStatus: SalesOrderStatus,
+): Promise<void> {
+  const status = REQUEST_STATUS_FOR_ORDER[orderStatus];
+  if (!status || !requestId) return;
+  await connectToDatabase();
+  await Quotation.updateOne({ _id: requestId }, { $set: { status } }).exec();
 }

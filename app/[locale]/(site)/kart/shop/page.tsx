@@ -18,7 +18,7 @@ import {
 import { listWishlistProductIds } from "@/lib/repositories/wishlist.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { localize } from "@/lib/schemas/localized";
-import { KART_HOME_IMAGES } from "@/lib/hero-images";
+import { kartCarousel } from "@/lib/site-content/heroes";
 import { toMinor } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
@@ -151,7 +151,7 @@ export default async function KartShop({
         eyebrow={ts("eyebrow")}
         title={ts("title")}
         description={ts("lede")}
-        images={KART_HOME_IMAGES}
+        images={await kartCarousel()}
         imageAlt={ts("title")}
         stats={[
           { value: String(brands.length), label: tl("allBrands") },

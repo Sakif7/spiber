@@ -133,7 +133,7 @@ export default async function EnrollmentPage({
             value={
               enrollment.totalMinor > 0
                 ? formatBDT(enrollment.totalMinor, l)
-                : "Free"
+                : t("free")
             }
           />
         </div>

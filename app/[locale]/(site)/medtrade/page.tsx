@@ -25,7 +25,7 @@ import {
 import { listWishlistProductIds } from "@/lib/repositories/wishlist.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { localize } from "@/lib/schemas/localized";
-import { INSTRUMENTS_HUB_IMAGES } from "@/lib/hero-images";
+import { medtradeCarousel } from "@/lib/site-content/heroes";
 import { toMinor } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
@@ -235,7 +235,7 @@ export default async function InstrumentsHub({
         eyebrow={hub("eyebrow")}
         title={t("hub.title")}
         description={t("hub.lede")}
-        images={INSTRUMENTS_HUB_IMAGES}
+        images={await medtradeCarousel()}
         imageAlt={t("hub.title")}
         stats={[
           { value: String(brands.length), label: t("listing.allBrands") },

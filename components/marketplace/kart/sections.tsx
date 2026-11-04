@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
 
 /* ── Brand row: heading + "view all" + logo/monogram tiles ── */
@@ -67,10 +68,9 @@ export async function KartBrandRow({
 /* ── Help bento: 1 large image card + 2 small (asymmetric) ── */
 export async function KartHelpBento({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "marketplace.support" });
-  // TODO(assets): /public placeholders — swap for final photography.
   const large = {
     href: "/contact",
-    image: "/smiling-medical-team-portrait.jpeg",
+    image: await getSiteImage("kart.help.1"),
     title: t("humanTitle"),
     note: t("humanNote"),
     cta: t("humanCta"),
@@ -78,13 +78,13 @@ export async function KartHelpBento({ locale }: { locale: Locale }) {
   const small = [
     {
       href: "/contact",
-      image: "/nurse-holding-patient-hand-reassurance.jpeg",
+      image: await getSiteImage("kart.help.2"),
       title: t("returnsTitle"),
       cta: t("returnsCta"),
     },
     {
       href: "/medtrade",
-      image: "/empty-hospital-ward-beds-by-windows.jpeg",
+      image: await getSiteImage("kart.help.3"),
       title: t("bulkTitle"),
       cta: t("bulkCta"),
     },

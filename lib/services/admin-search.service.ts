@@ -52,7 +52,7 @@ function match(term: string, fields: string[]): Record<string, unknown> {
  */
 export async function searchAdminRecords(
   query: string,
-  opts: { perGroup?: number } = {},
+  opts: { perGroup?: number; superAdmin?: boolean } = {},
 ): Promise<AdminSearchResponse> {
   const q = query.trim();
   if (q.length < 2) return { query: q, total: 0, groups: [] };
@@ -78,6 +78,8 @@ export async function searchAdminRecords(
     }),
 
     slice("quotations", async () => {
+      // Sales: a plain admin never sees a client's request.
+      if (!opts.superAdmin) return [];
       const rows = await Quotation.find({
         deletedAt: null,
         ...match(q, [
@@ -100,7 +102,7 @@ export async function searchAdminRecords(
           .filter(Boolean)
           .join(" · "),
         badge: r.status,
-        href: `/admin/quotations/${String(r._id)}`,
+        href: `/admin/company/sales/requests/${String(r._id)}`,
       }));
     }),
 

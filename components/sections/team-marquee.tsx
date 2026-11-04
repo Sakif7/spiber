@@ -12,15 +12,18 @@
  *   while any card content holds keyboard focus.
  * - Drag with mouse or touch; a flick keeps gliding with decaying momentum.
  *   A real drag (>6px) swallows the click so cards aren't activated by it.
- * - The duplicate pass is `inert` + aria-hidden — AT/tab order see six
- *   people, not twelve.
+ * - The duplicate pass is `inert` + aria-hidden — AT/tab order see each
+ *   person once, not twice.
  * - prefers-reduced-motion: no animation at all — a plain scrollable rail.
+ * - Too few people to fill the width: the plain rail too, or the wrap would
+ *   show a gap (the list is edited in the admin, so this can happen).
  *
  * All per-frame values live in refs and the transform is written directly to
  * the DOM — no React state updates while animating or dragging.
  */
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { useTeamMembers, TeamCard } from "@/components/sections/team-grid";
+import { TeamCard } from "@/components/sections/team-grid";
+import type { TeamMemberView } from "@/lib/team";
 
 const CARD_W = 232;
 const GAP = 16;
@@ -29,6 +32,8 @@ const SPEED = 34;
 /** Momentum decay rate (higher = stops sooner). */
 const FRICTION = 3.2;
 const MAX_FLICK = 2400;
+/** Below this many cards one pass is narrower than the page container. */
+const MIN_CARDS_TO_LOOP = 5;
 
 const MARQUEE_CSS = `
 .team-marquee {
@@ -74,13 +79,13 @@ function subscribeReducedMotion(cb: () => void) {
   return () => mq.removeEventListener("change", cb);
 }
 
-export function TeamMarquee() {
-  const team = useTeamMembers();
-  const reduced = useSyncExternalStore(
+export function TeamMarquee({ team }: { team: TeamMemberView[] }) {
+  const prefersReduced = useSyncExternalStore(
     subscribeReducedMotion,
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     () => false,
   );
+  const reduced = prefersReduced || team.length < MIN_CARDS_TO_LOOP;
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -144,7 +149,7 @@ export function TeamMarquee() {
         <style>{MARQUEE_CSS}</style>
         <div className="team-marquee-static">
           {team.map((member) => (
-            <div key={member.name} className="team-marquee-card">
+            <div key={member.id} className="team-marquee-card">
               <TeamCard member={member} />
             </div>
           ))}
@@ -244,7 +249,7 @@ export function TeamMarquee() {
               inert={isCopy || undefined}
             >
               {team.map((member) => (
-                <div key={member.name} className="team-marquee-card">
+                <div key={member.id} className="team-marquee-card">
                   <TeamCard member={member} />
                 </div>
               ))}

@@ -3,18 +3,16 @@ import type { ReactNode } from "react";
 /**
  * Brand social glyphs as inline SVGs (lucide has no X mark, so these stay
  * consistent). `icon(size)` renders at the requested pixel size and inherits
- * `currentColor`. Update each `href` to the real profile URL when available.
+ * `currentColor`. Each `key` is a network in the company record's `socials`.
  */
 export const SOCIALS: Array<{
   key: string;
   label: string;
-  href: string;
   icon: (size: number) => ReactNode;
 }> = [
   {
     key: "facebook",
     label: "Facebook",
-    href: "/contact",
     icon: (s) => (
       <svg
         width={s}
@@ -30,7 +28,6 @@ export const SOCIALS: Array<{
   {
     key: "x",
     label: "X",
-    href: "/contact",
     icon: (s) => (
       <svg
         width={s * 0.92}
@@ -46,7 +43,6 @@ export const SOCIALS: Array<{
   {
     key: "linkedin",
     label: "LinkedIn",
-    href: "/contact",
     icon: (s) => (
       <svg
         width={s}
@@ -62,7 +58,6 @@ export const SOCIALS: Array<{
   {
     key: "instagram",
     label: "Instagram",
-    href: "/contact",
     icon: (s) => (
       <svg
         width={s}
@@ -76,3 +71,14 @@ export const SOCIALS: Array<{
     ),
   },
 ];
+
+/**
+ * Where a network's icon goes: its profile, in a new tab, once the company
+ * record has one; until then the contact page. Spread onto a `Link`.
+ */
+export function socialLinkProps(socials: Record<string, string>, key: string) {
+  const url = socials[key]?.trim();
+  return url
+    ? { href: url, target: "_blank", rel: "noopener noreferrer" }
+    : { href: "/contact" };
+}

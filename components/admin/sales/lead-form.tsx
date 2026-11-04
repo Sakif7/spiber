@@ -73,9 +73,14 @@ const EMPTY: LeadFormValues = {
 export function LeadForm({
   lead,
   employees = [],
+  onCreated,
+  saveLabel,
 }: {
   lead?: LeadFormValues;
   employees?: SourceEmployee[];
+  /** Hand the new lead to whatever comes next, instead of opening it. */
+  onCreated?: (id: string) => void;
+  saveLabel?: string;
 }) {
   const afterSave = useAfterSave();
   const [v, setV] = useState<LeadFormValues>(lead ?? EMPTY);
@@ -161,6 +166,10 @@ export function LeadForm({
         return;
       }
       toast.success(lead?.id ? "Lead updated." : "Lead created.");
+      if (onCreated && !lead?.id && json?.data?.id) {
+        onCreated(json.data.id);
+        return;
+      }
       afterSave(
         `/admin/company/sales/leads/${lead?.id ?? json?.data?.id ?? ""}`,
       );
@@ -350,7 +359,7 @@ export function LeadForm({
       <SaveBar
         saving={saving}
         onSave={save}
-        saveLabel={lead?.id ? "Save changes" : "Create lead"}
+        saveLabel={saveLabel ?? (lead?.id ? "Save changes" : "Create lead")}
         error={error ?? undefined}
         disabled={
           !v.organisation.trim() ||

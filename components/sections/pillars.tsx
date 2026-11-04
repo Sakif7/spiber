@@ -13,21 +13,24 @@ import {
 } from "@/components/ui";
 import ScrollStack, { ScrollStackItem } from "@/components/ui/scroll-stack";
 import { Link } from "@/i18n/navigation";
+import { slotPosition } from "@/lib/hero-images";
+import { useSiteImage } from "@/lib/site-content/use-site";
+import type { SiteImageSlot } from "@/lib/site-content/images";
 
 const MotionLink = motion.create(Link);
 
 type PillarStatic = {
   n: string;
-  metricValue: string;
   ctaHref: string;
-  image: string;
-  imagePosition?: string;
+  slot: SiteImageSlot;
+  crop: string;
 };
 
 type PillarText = {
   category: string;
   title: string;
   body: string;
+  metric: string;
   metricLabel: string;
   ctaLabel: string;
   imageAlt: string;
@@ -36,31 +39,27 @@ type PillarText = {
 const ITEMS: PillarStatic[] = [
   {
     n: "01",
-    metricValue: "248",
     ctaHref: "/tourism",
-    image: "/smiling-medical-team-portrait.jpeg",
-    imagePosition: "center 30%",
+    slot: "home.pillars.1",
+    crop: "center 30%",
   },
   {
     n: "02",
-    metricValue: "60+",
     ctaHref: "/medtrade",
-    image: "/modern-operating-room-equipment.jpeg",
-    imagePosition: "center center",
+    slot: "home.pillars.2",
+    crop: "center center",
   },
   {
     n: "03",
-    metricValue: "14k+",
     ctaHref: "/company/about",
-    image: "/nurse-holding-patient-hand-reassurance.jpeg",
-    imagePosition: "center center",
+    slot: "home.pillars.3",
+    crop: "center center",
   },
   {
     n: "04",
-    metricValue: "120+",
     ctaHref: "/contact",
-    image: "/lab-technician-using-analyzer-machine.jpeg",
-    imagePosition: "center center",
+    slot: "home.pillars.4",
+    crop: "center center",
   },
 ];
 
@@ -73,6 +72,12 @@ export function Pillars() {
   const t = useTranslations("home.pillars");
   const [stackComplete, setStackComplete] = useState(false);
   const itemsText = t.raw("items") as PillarText[];
+  const images = [
+    useSiteImage("home.pillars.1"),
+    useSiteImage("home.pillars.2"),
+    useSiteImage("home.pillars.3"),
+    useSiteImage("home.pillars.4"),
+  ];
   return (
     <Section style={{ overflow: "visible" }}>
       <Container>
@@ -146,7 +151,10 @@ export function Pillars() {
             {ITEMS.map((it, idx) => (
               <ScrollStackItem key={it.n} itemClassName={CARD_CLASS}>
                 <PillarCardContent
-                  {...it}
+                  n={it.n}
+                  ctaHref={it.ctaHref}
+                  image={images[idx]}
+                  imagePosition={slotPosition(it.slot, images[idx], it.crop)}
                   {...itemsText[idx]}
                   pillarLabel={t("pillarLabel")}
                   total={ITEMS.length}
@@ -174,7 +182,7 @@ function PillarCardContent({
   category,
   title,
   body,
-  metricValue,
+  metric,
   metricLabel,
   ctaLabel,
   ctaHref,
@@ -183,8 +191,14 @@ function PillarCardContent({
   imagePosition,
   pillarLabel,
   total,
-}: PillarStatic &
-  PillarText & { pillarLabel: string; total: number; index: number }) {
+}: Pick<PillarStatic, "n" | "ctaHref"> &
+  PillarText & {
+    image: string;
+    imagePosition: string;
+    pillarLabel: string;
+    total: number;
+    index: number;
+  }) {
   return (
     <div
       style={{
@@ -212,7 +226,7 @@ function PillarCardContent({
           sizes="(max-width: 720px) 0px, (max-width: 1240px) 38vw, 540px"
           style={{
             objectFit: "cover",
-            objectPosition: imagePosition ?? "center",
+            objectPosition: imagePosition,
           }}
         />
         <div
@@ -317,7 +331,7 @@ function PillarCardContent({
                 fontVariantNumeric: "tabular-nums",
               }}
             >
-              {metricValue}
+              {metric}
             </span>
             <span
               style={{

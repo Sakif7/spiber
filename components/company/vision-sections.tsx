@@ -10,6 +10,7 @@ import {
   Section,
   SectionTitle,
 } from "@/components/ui";
+import { useSiteImage } from "@/lib/site-content/use-site";
 
 type CompassItem = { key: string; title: string; body: string };
 type Transformation = { title: string; body: string };
@@ -18,6 +19,7 @@ type Transformation = { title: string; body: string };
 export function VisionIntro() {
   const t = useTranslations("vision2040.intro");
   const paragraphs = t.raw("paragraphs") as string[];
+  const photo = useSiteImage("vision.intro");
   return (
     <Section style={{ background: "var(--color-surface)" }}>
       <Container>
@@ -83,7 +85,7 @@ export function VisionIntro() {
               }}
             >
               <Image
-                src="/radiology-technician-by-ct-scanner.jpeg"
+                src={photo}
                 alt={t("pullquote")}
                 fill
                 sizes="(max-width: 900px) 100vw, 36vw"

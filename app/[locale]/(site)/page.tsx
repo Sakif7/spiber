@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Fragment, type ReactNode } from "react";
+import { draftMode } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -19,13 +21,35 @@ import { Management } from "@/components/sections/management";
 import { LatestNews } from "@/components/sections/latest-news";
 import { CTABand } from "@/components/sections/cta-band";
 import { getTestimonials } from "@/lib/services/landing.service";
+import { getPublicTeam } from "@/lib/services/team.service";
 import {
   listCategoryTree,
   type CategoryNode,
 } from "@/lib/repositories/taxonomy.repo";
 import { localize } from "@/lib/schemas/localized";
+import {
+  resolveHomeSections,
+  type HomeSectionId,
+} from "@/lib/site-content/home-sections";
+import { getStoredHomeSections } from "@/lib/site-content/site-data";
 
 export const revalidate = 60;
+
+/**
+ * Sections drawn from their own records, so click-to-edit can say where they
+ * are edited instead of doing nothing.
+ */
+const EDITED_ELSEWHERE: Partial<
+  Record<HomeSectionId, { href: string; label: string }>
+> = {
+  capitalEquipment: { href: "/admin/products", label: "Capital equipment" },
+  testimonials: { href: "/admin/testimonials", label: "Testimonials" },
+  management: {
+    href: "/admin/company/website/team",
+    label: "The managing body",
+  },
+  news: { href: "/admin/blog/posts", label: "Latest news" },
+};
 
 /**
  * Live chips for the hero bento: the first four top-level Medtrade and Spiber
@@ -83,9 +107,10 @@ export default async function Home({
 
   // Admin-managed homepage testimonials (only those with a portrait photo are
   // carousel-ready); falls back to the built-in set when none are configured.
-  const [testimonials, heroChips] = await Promise.all([
+  const [testimonials, heroChips, team] = await Promise.all([
     getTestimonials("general"),
     loadHeroChips(locale as Locale),
+    getPublicTeam(locale as Locale),
   ]);
   const dbTestimonials = testimonials
     .filter((x) => x.imageSrc)
@@ -96,20 +121,46 @@ export default async function Home({
       src: x.imageSrc as string,
     }));
 
-  return (
-    <>
-      <Hero chips={heroChips} />
-      <Pillars />
-      <SkillDevelopment />
-      <CapitalEquipment />
-      <CSRBand />
-      <StatsBand />
+  const SECTIONS: Record<HomeSectionId, ReactNode> = {
+    hero: <Hero chips={heroChips} />,
+    pillars: <Pillars />,
+    skillDevelopment: <SkillDevelopment />,
+    capitalEquipment: <CapitalEquipment />,
+    csr: <CSRBand />,
+    stats: <StatsBand />,
+    testimonials: (
       <Testimonials
         items={dbTestimonials.length ? dbTestimonials : undefined}
       />
-      <Management />
-      <LatestNews />
-      <CTABand />
+    ),
+    management: <Management team={team.filter((m) => m.onHome)} />,
+    news: <LatestNews />,
+    cta: <CTABand />,
+  };
+  const sections = resolveHomeSections(await getStoredHomeSections());
+  const editing = (await draftMode()).isEnabled;
+
+  return (
+    <>
+      {sections
+        .filter((s) => s.visible)
+        .map((s) => {
+          const elsewhere = editing ? EDITED_ELSEWHERE[s.id] : undefined;
+          return (
+            <Fragment key={s.id}>
+              {elsewhere ? (
+                <div
+                  data-site-edit-href={elsewhere.href}
+                  data-site-edit-label={elsewhere.label}
+                >
+                  {SECTIONS[s.id]}
+                </div>
+              ) : (
+                SECTIONS[s.id]
+              )}
+            </Fragment>
+          );
+        })}
     </>
   );
 }

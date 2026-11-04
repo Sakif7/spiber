@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { listPublishedAlbums } from "@/lib/repositories/gallery.repo";
 import { localize } from "@/lib/schemas/localized";
 import { namespaceMetadata } from "@/lib/seo/metadata";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
 
@@ -61,6 +62,7 @@ export default async function GalleryIndex({
   }
 
   const showEmpty = result.items.length === 0 && !q;
+  const heroImage = await getSiteImage("gallery.hero");
 
   return (
     <>
@@ -68,7 +70,7 @@ export default async function GalleryIndex({
         eyebrow={nav("company")}
         title={t("hero.title")}
         description={t("hero.description")}
-        image="/diverse-medical-team-cheering.jpeg"
+        image={heroImage}
         imageAlt={t("hero.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

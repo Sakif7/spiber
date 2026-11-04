@@ -10,7 +10,7 @@ import { getActivePackageBySlug } from "@/lib/repositories/packages.repo";
 import { getHospitalsByIds } from "@/lib/repositories/hospitals.repo";
 import { localize } from "@/lib/schemas/localized";
 import { costRangeLabel } from "@/lib/tourism/format";
-import { tourismHero } from "@/lib/hero-images";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { siteConfig } from "@/lib/site-config";
@@ -27,10 +27,14 @@ export async function generateMetadata({
 }) {
   const { locale, slug } = await params;
   const p = await getActivePackageBySlug(slug).catch(() => null);
+  const t = await getTranslations({
+    locale,
+    namespace: "tourism.recordFallback",
+  });
   return pageMetadata({
     locale: locale as Locale,
     path: `/tourism/package/${slug}`,
-    title: p ? localize(p.name, locale as Locale) : "Package",
+    title: p ? localize(p.name, locale as Locale) : t("package"),
     description: p?.description
       ? localize(p.description, locale as Locale)
       : "",
@@ -55,6 +59,7 @@ export default async function PackageDetailPage({
     ? await getHospitalsByIds(p.hospitalOptionIds.map(String)).catch(() => [])
     : [];
   const cost = costRangeLabel(p.costRange, l);
+  const heroImage = await getSiteImage("tourism.section.packages");
 
   return (
     <>
@@ -73,10 +78,10 @@ export default async function PackageDetailPage({
         ])}
       />
       <PageHeader
-        eyebrow={p.category.replace(/-/g, " ")}
+        eyebrow={t(`categoryLabels.${p.category}`)}
         title={localize(p.name, l)}
         description={p.description ? localize(p.description, l) : undefined}
-        image={tourismHero("packages")}
+        image={heroImage}
         imageAlt={localize(p.name, l)}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

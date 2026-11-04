@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Arrow } from "@/components/ui";
 import { useSafeTriangle } from "./use-safe-triangle";
@@ -558,6 +559,7 @@ function GroupHeader({ label }: { label: string }) {
 }
 
 function Empty() {
+  const t = useTranslations("nav");
   return (
     <span
       style={{
@@ -567,7 +569,7 @@ function Empty() {
         color: "var(--color-text-muted)",
       }}
     >
-      Coming online soon.
+      {t("comingOnline")}
     </span>
   );
 }

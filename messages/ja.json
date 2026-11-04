@@ -158,7 +158,10 @@
       "reference": "受付番号",
       "forDoctor": "相談先",
       "forHospital": "治療先",
-      "forPackage": "パッケージ"
+      "forPackage": "パッケージ",
+      "uploadFailed": "アップロードに失敗しました。",
+      "requiredFields": "必須項目を入力してください。",
+      "submitFailed": "送信できませんでした。もう一度お試しください。"
     },
     "appointment": {
       "title": "オンライン診療を申し込む",
@@ -241,7 +244,8 @@
       "notFound": "その受付番号とメールアドレスに該当するお問い合わせは見つかりませんでした。",
       "statusLabel": "状況",
       "checklist": "手配状況",
-      "quotation": "見積もり"
+      "quotation": "見積もり",
+      "caseNumberPlaceholder": "SPM-CASE-…"
     },
     "account": {
       "title": "マイお問い合わせ",
@@ -279,7 +283,9 @@
       "countries": "渡航先の国",
       "hospitals": "提携病院",
       "visa": "ビザ・渡航サポート",
-      "followup": "治療後のフォローアップ"
+      "followup": "治療後のフォローアップ",
+      "countriesValue": "10+",
+      "hospitalsValue": "200+"
     },
     "services": {
       "eyebrow": "私たちの取り組み",
@@ -428,7 +434,8 @@
       "email": "メール",
       "statCountries": "国",
       "statHospitals": "提携病院",
-      "statSatisfaction": "患者満足度"
+      "statSatisfaction": "患者満足度",
+      "statSatisfactionValue": "98%"
     },
     "consult": {
       "heading": "相談を申し込む",
@@ -443,6 +450,21 @@
       "openNote": "お見積もりは今すぐオンラインでお支払いいただけます：{amount}。",
       "payOnline": "{amount} をオンラインで支払う",
       "paid": "{amount} をオンラインでお支払い済み — ありがとうございます。"
+    },
+    "recordFallback": {
+      "destination": "渡航先",
+      "doctor": "医師",
+      "hospital": "病院",
+      "package": "パッケージ"
+    },
+    "categoryLabels": {
+      "cardiac": "心臓",
+      "ortho": "整形外科",
+      "neuro": "脳神経",
+      "oncology": "腫瘍",
+      "ivf": "体外受精",
+      "cosmetic": "美容",
+      "health-check": "健康診断"
     }
   },
   "meta": {
@@ -458,7 +480,10 @@
     "loading": "読み込み中…",
     "view": "詳細を見る",
     "read": "記事を読む",
-    "from": "～から"
+    "from": "～から",
+    "showSlide": "スライド{n}を表示",
+    "decrease": "減らす",
+    "increase": "増やす"
   },
   "search": {
     "placeholder": "医療機器・コース・ソフトウェアを検索…",
@@ -508,7 +533,91 @@
     "blog": "ブログ",
     "marketplace": "Spiber Kart",
     "company": "企業情報",
-    "viewAllIn": "{name}のすべてを見る"
+    "viewAllIn": "{name}のすべてを見る",
+    "products": "製品情報",
+    "services": "サービス",
+    "login": "サインイン",
+    "signOut": "サインアウト",
+    "myAccount": "マイアカウント",
+    "myOrders": "注文履歴",
+    "shopAll": "すべての製品を見る",
+    "byCategory": "カテゴリー別",
+    "byBrand": "ブランド別",
+    "comingOnline": "近日公開予定です。",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "language": "言語",
+    "breadcrumb": "パンくずリスト",
+    "workspace": {
+      "admin": "管理画面",
+      "desk": "マイデスク",
+      "seller": "出品者ポータル"
+    },
+    "menus": {
+      "instruments": {
+        "kicker": "医療機器",
+        "title": "Spiber Medtrade",
+        "desc": "実際の臨床業務に合わせて校正され、長期にわたり保守される臨床グレードの医療・外科用機器。"
+      },
+      "systems": {
+        "kicker": "デジタルヘルス",
+        "title": "Spiber Digihealth",
+        "desc": "HIS、EMR、遠隔医療プラットフォームに加え、バングラデシュ国内でホスティングするカスタムデジタルヘルスソリューション。"
+      },
+      "academy": {
+        "kicker": "研修・教育",
+        "title": "Spiber MedAcademy",
+        "desc": "医師、看護師、医療機器技術者のための認定プログラムと実践的トレーニング。",
+        "links": {
+          "courses": "講座を探す",
+          "programmes": "すべてのプログラム"
+        }
+      },
+      "tourism": {
+        "kicker": "メディカルツーリズム",
+        "title": "Spiber Tourism",
+        "desc": "認定提携施設による厳選された治療パッケージに加え、渡航や航空券の手配もサポートします。",
+        "links": {
+          "medicalTourism": "メディカルツーリズム",
+          "doctors": "医師を探す",
+          "hospitals": "病院ネットワーク",
+          "packages": "手術・健康診断パッケージ",
+          "telemedicine": "遠隔相談",
+          "airTickets": "航空券",
+          "visa": "ビザサポート",
+          "partner": "提携のご案内"
+        }
+      },
+      "health-corner": {
+        "kicker": "ウェルネス・リソース",
+        "title": "Spiber Health Corner",
+        "desc": "信頼できる健康情報、ウェルネスのヒント、日常のケアリソース — 近日公開。",
+        "links": {
+          "explore": "ヘルスコーナーを見る"
+        }
+      },
+      "about": {
+        "title": "私たちについて"
+      },
+      "team": {
+        "title": "経営陣"
+      },
+      "philosophy": {
+        "title": "企業理念"
+      },
+      "vision": {
+        "title": "未来をデザインする 2040"
+      },
+      "career": {
+        "title": "採用情報"
+      },
+      "gallery": {
+        "title": "ギャラリー"
+      },
+      "events": {
+        "title": "イベント"
+      }
+    }
   },
   "localeSwitcher": {
     "label": "言語",
@@ -702,12 +811,14 @@
     "terms": {
       "title": "利用規約",
       "description": "Spiber Med のサービスのご利用に関する規約。",
-      "body": "本規約は、当社のウェブサイトおよびサービスのご利用に適用されます。完全な規約は追ってこちらに掲載いたします。本サイトをご利用いただくことで、本規約に同意したものとみなされます。"
+      "body": "本規約は、当社のウェブサイトおよびサービスのご利用に適用されます。完全な規約は追ってこちらに掲載いたします。本サイトをご利用いただくことで、本規約に同意したものとみなされます。",
+      "sections": []
     },
     "refundShipping": {
       "title": "返金・配送ポリシー",
       "description": "当社の配送方法、納期、返金手続きについて。",
-      "body": "本ページでは、当社の配送および返金の手続きについてご説明します。詳細なポリシーは、ストア開設に先立ってこちらに掲載いたします。"
+      "body": "本ページでは、当社の配送および返金の手続きについてご説明します。詳細なポリシーは、ストア開設に先立ってこちらに掲載いたします。",
+      "sections": []
     },
     "corporatePhilosophy": {
       "title": "経営理念",
@@ -737,7 +848,9 @@
     "guide": {
       "title": "Spiber Med の使い方",
       "description": "機器の探し方、見積もりの依頼、注文、海外での治療の手配、アカウントの管理方法をご案内します。",
-      "englishOnly": "本ガイドは現在英語のみでご利用いただけます。翻訳版は準備中です。"
+      "englishOnly": "本ガイドは現在英語のみでご利用いただけます。翻訳版は準備中です。",
+      "onThisPage": "このページの内容",
+      "contents": "目次"
     }
   },
   "sectionTabs": {
@@ -827,7 +940,8 @@
           "imageAlt": "Spiber Med 代表取締役 Dr. Md Jahidul Islam",
           "signatureAlt": "Dr. Md Jahidul Islam の署名"
         }
-      ]
+      ],
+      "roleCarousel": "カルーセル"
     },
     "cta": {
       "title": "より良いヘルスケアソリューションを、ともに築きませんか？",
@@ -1278,7 +1392,8 @@
       "sentHint": "リンクの有効期間は1時間です。数分経っても届かない場合は迷惑メールフォルダをご確認ください。",
       "back": "サインインに戻る",
       "errorRateLimited": "リクエストが多すぎます。1分ほど待ってからもう一度お試しください。",
-      "errorGeneric": "問題が発生しました。もう一度お試しください。"
+      "errorGeneric": "問題が発生しました。もう一度お試しください。",
+      "errorEmail": "有効なメールアドレスを入力してください"
     },
     "reset": {
       "title": "パスワードの再設定",
@@ -1306,7 +1421,14 @@
       "inviteDescription": "Spiber Med へようこそ。アカウントと会社のメールボックスのパスワードを設定してください。",
       "inviteSubmit": "パスワードを設定",
       "inviteSuccess": "パスワードを設定しました。サインインしてデスクを開いてください。",
-      "inviteExpired": "この招待リンクは無効か、有効期限が切れています。管理者に新しいリンクの送付を依頼してください。"
+      "inviteExpired": "この招待リンクは無効か、有効期限が切れています。管理者に新しいリンクの送付を依頼してください。",
+      "errorMismatch": "パスワードが一致しません"
+    },
+    "modal": {
+      "brandName": "Spiber",
+      "brandAccent": "Med",
+      "close": "閉じる",
+      "tabsLabel": "サインインとアカウント作成"
     }
   },
   "admin": {
@@ -1521,7 +1643,20 @@
             }
           ]
         }
-      }
+      },
+      "partners": [
+        "Aichi Healthcare Group",
+        "TOP MRI & Medicto",
+        "Mirror Hospital",
+        "East West Medical",
+        "Square Hospitals",
+        "Labaid Hospital",
+        "United Hospital",
+        "Evercare Hospital",
+        "Ibn Sina Hospital",
+        "Popular Diagnostic",
+        "Birdem General"
+      ]
     },
     "pillars": {
       "eyebrow": "私たちについて",
@@ -1536,7 +1671,8 @@
           "body": "調達、計画、研修、設置後のサービスまで——すべてを一貫して担うことで、臨床チームは患者に専念できます。私たちの関係は、機器が病棟に納まったあとも長く続きます。",
           "metricLabel": "パートナー病院 · 8管区",
           "ctaLabel": "パートナー病院を見る",
-          "imageAlt": "病院の廊下に並んで立つ医療チーム"
+          "imageAlt": "病院の廊下に並んで立つ医療チーム",
+          "metric": "248"
         },
         {
           "category": "機器",
@@ -1544,7 +1680,8 @@
           "body": "手術台からOEM調達の画像診断システムまで——各製品ラインは、臨床精度、整備性、7〜10年の稼働寿命を基準に選ばれています。スペック表は簡単な部分にすぎません。多忙な病棟で3交代目を乗り切れるかどうかが、本当に難しいところです。",
           "metricLabel": "14か国にわたるOEMパートナー",
           "ctaLabel": "カタログを見る",
-          "imageAlt": "手術支援ロボットと画像診断システムを備えた最新の手術室"
+          "imageAlt": "手術支援ロボットと画像診断システムを備えた最新の手術室",
+          "metric": "60+"
         },
         {
           "category": "アウトリーチ",
@@ -1552,7 +1689,8 @@
           "body": "サプライチェーンが見落としがちな地域での、機器の寄贈、検診キャンプ、臨床医の研修。成果は、写真映えではなく、提供した研修時間と移動距離で測ります。",
           "metricLabel": "提供した研修時間",
           "ctaLabel": "CSRレポートを読む",
-          "imageAlt": "患者の手を握り、安心させる看護師"
+          "imageAlt": "患者の手を握り、安心させる看護師",
+          "metric": "14k+"
         },
         {
           "category": "人材",
@@ -1560,7 +1698,8 @@
           "body": "実地研修、OEM認定、生体医工学エンジニアや臨床スペシャリストの海外赴任。病院が再び私たちを頼ってくださる理由は、たいてい製品ではなく「人」にあります。",
           "metricLabel": "認定を受けた生体医工学エンジニア",
           "ctaLabel": "採用情報を見る",
-          "imageAlt": "臨床分析装置を操作するラボ技師"
+          "imageAlt": "臨床分析装置を操作するラボ技師",
+          "metric": "120+"
         }
       ]
     },
@@ -1613,56 +1752,28 @@
     },
     "skillDevelopment": {
       "eyebrow": "スキル開発・研修",
-      "title": "プロフェッショナルスキルのための卓越拠点。",
-      "lede": "「SPINE — Future Skills Bangladesh」を通じて、私たちはスキルド・バングラデシュの実現を加速しています——臨床医や医療技術者のための認定プログラムを提供します。",
+      "title": "医療従事者のスキルを育てる。",
+      "lede": "臨床医や医療技術者向けの研修を準備しています。プログラムの準備が整い次第、こちらでお知らせします。",
       "programmeLabel": "プログラム",
       "durationLabel": "期間",
       "cohortLabel": "コホート",
       "applyCta": "今すぐ申し込む",
       "curriculumCta": "カリキュラムPDF",
       "accreditedByLabel": "認定機関",
-      "accreditedByName": "Bangladesh Skill Development Authority · TVET",
-      "tabs": [
-        {
-          "name": "医師",
-          "duration": "12〜24か月",
-          "seats": "年間120名",
-          "placeholder": "医師研修の写真",
-          "bullets": [
-            "病院パートナーとの大学院レベルの臨床実習",
-            "海外配属への道（日本、ドイツ、英国）",
-            "専門ローテーション：クリティカルケア、外科、放射線科",
-            "学術メンターのもとでの集大成研究"
-          ],
-          "heading": "国内外で医師の診療を高める。"
-        },
-        {
-          "name": "正看護師",
-          "duration": "9〜18か月",
-          "seats": "年間300名",
-          "placeholder": "看護研修の写真",
-          "bullets": [
-            "OSCE形式のベッドサイド能力フレームワーク",
-            "ICU・救急シミュレーションラボの利用",
-            "英語による臨床コミュニケーション課程",
-            "海外就職に向けた配属サポート"
-          ],
-          "heading": "キャリアレベルの看護で、世界へのチャンスを。"
-        },
-        {
-          "name": "介護士・技術者",
-          "duration": "6〜12か月",
-          "seats": "年間480名",
-          "placeholder": "技術者研修",
-          "bullets": [
-            "生体医療機器の実地研修",
-            "高齢者ケア・在宅ケアの専門化",
-            "業界で認められた認定資格",
-            "パートナーネットワークを通じた就職保証"
-          ],
-          "heading": "ヘルスケアテクノロジーで実践力を活かすキャリアを。"
-        }
-      ]
+      "accreditedByName": "",
+      "tabs": [],
+      "emptyStatus": "近日公開",
+      "emptyHeading": "現在、受付中のプログラムはありません。",
+      "emptyNote": "最初のプログラムを準備しています。公開されると、こちらで次の内容をご覧いただけます。",
+      "emptyPoints": [
+        "日程、期間、定員",
+        "対象者と申し込み方法",
+        "ダウンロードできるカリキュラム"
+      ],
+      "emptyPrimaryCta": "MedAcademyを見る",
+      "emptySecondaryCta": "お問い合わせ",
+      "emptyIntakeLabel": "第1期",
+      "emptyIntakeNote": "日程はこちらでお知らせします"
     },
     "capitalEquipment": {
       "eyebrow": "私たちの設備機器",
@@ -1751,7 +1862,8 @@
           "catLabel": "外科",
           "placeholder": "電気メス装置"
         }
-      ]
+      ],
+      "placeholderLabel": "機器"
     },
     "csr": {
       "eyebrow": "企業の社会的責任",
@@ -1792,26 +1904,63 @@
       "items": [
         {
           "label": "完了したプロジェクト",
-          "sub": "バングラデシュの8管区にわたって"
+          "sub": "バングラデシュの8管区にわたって",
+          "value": "100",
+          "suffix": "+"
         },
         {
           "label": "満足いただいたお客様",
-          "sub": "病院 · クリニック · ラボ · アカデミー"
+          "sub": "病院 · クリニック · ラボ · アカデミー",
+          "value": "120",
+          "suffix": "+"
         },
         {
           "label": "か国",
-          "sub": "OEM・サービスパートナーシップ"
+          "sub": "OEM・サービスパートナーシップ",
+          "value": "3",
+          "suffix": "+"
         },
         {
           "label": "好評のレビュー",
-          "sub": "認証済みのお客様より"
+          "sub": "認証済みのお客様より",
+          "value": "250",
+          "suffix": "+"
         }
+      ],
+      "partners": [
+        "AICHI HEALTHCARE GROUP",
+        "TOP MRI & MEDICTO",
+        "MIRROR HOSPITAL",
+        "EAST WEST MEDICAL",
+        "SQUARE HOSPITALS",
+        "LABAID HOSPITAL",
+        "UNITED HOSPITAL",
+        "EVERCARE HOSPITAL"
       ]
     },
     "testimonials": {
       "eyebrow": "お客様の声",
       "heading": "ともに歩む人々の言葉で。",
-      "description": "病院の理事、画像診断センターの創業者、臨床ディレクターが語る、SPIBER MEDとのパートナーシップの実感。"
+      "description": "病院の理事、画像診断センターの創業者、臨床ディレクターが語る、SPIBER MEDとのパートナーシップの実感。",
+      "fallback": [
+        {
+          "quote": "SPIBER Healthcare Ltd. には医療機器全般でお世話になっておりますが、業界屈指の企業であると自信を持って申し上げられます。品質、信頼性、顧客満足へのこだわりは他に類を見ません。最初にご連絡した時から、同社のチームは卓越したプロ意識を示し、私たちの要件に合わせた専門的な助言をしてくれました。届いた機器は最高水準で、納品も迅速、さらに充実したトレーニングとアフターサービスが付いていました。精度と信頼性に妥協が許されない分野において、SPIBER Healthcare Ltd. は私たちが最高水準の医療を提供するために必要な機器が揃うよう、常に期待以上の対応をしてくれます。",
+          "name": "Prof. Dr. Md. Moazzem Hossain",
+          "designation": "会長 · Aichi Healthcare Group"
+        },
+        {
+          "quote": "SPIBER Healthcare Ltd. との素晴らしい経験をお伝えできることを嬉しく思います。協業を始めてわずか数か月で、私の信頼を確かに勝ち得た素晴らしいパートナーです。私たちのニーズに対する積極的な取り組みには目を見張るものがありました。当初から同社は私たちの要件を深く理解し、迅速に対応して、期待を上回るソリューションを提供してくれました。",
+          "name": "Arpit Ahuja",
+          "designation": "創業者兼ディレクター · TOP MRI & Medicto"
+        }
+      ],
+      "clientVoice": "お客様の声",
+      "readFull": "全文を読む",
+      "previous": "前のお客様の声",
+      "next": "次のお客様の声",
+      "show": "お客様の声{n}を表示",
+      "fullFrom": "{name} 様の声（全文）",
+      "close": "閉じる"
     },
     "management": {
       "eyebrow": "経営陣",
@@ -1819,80 +1968,8 @@
       "lede": "臨床医、運営者、そして事業の作り手たちからなるチーム——病院システム、製造、医療教育の各分野で、合わせて数十年の実績を積み重ねています。",
       "seeFullLeadership": "経営陣をすべて見る",
       "viewFullTeam": "チーム全員を見る",
-      "members": [
-        {
-          "role": "会長",
-          "bio": "取締役会会長——ヘルスケアおよびテクノロジー事業全体にわたり、SPIBER MEDの長期ビジョンとガバナンスを定めます。",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "メール"
-            }
-          ]
-        },
-        {
-          "role": "代表取締役",
-          "bio": "20年にわたる臨床リーダーシップ——バングラデシュ全土で主要な病院パートナーシップやICU導入を牽引してきました。",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "メール"
-            }
-          ]
-        },
-        {
-          "role": "取締役 · COO",
-          "bio": "オペレーションとサプライチェーンの責任者——SPIBERの生体医療サービス、部品物流、24×7のフィールドサポートを統括します。",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "メール"
-            }
-          ]
-        },
-        {
-          "role": "取締役 · CMO",
-          "bio": "マーケティングとブランドの責任者——SPIBERの臨床教育プログラムや地域全体でのパートナー開拓を率います。",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "メール"
-            }
-          ]
-        },
-        {
-          "role": "取締役 · CTO",
-          "bio": "テクノロジーの責任者——ヘルスケア各部門にわたり、SPIBER MEDのデジタルプラットフォーム、Eコマース、データシステムを設計します。",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "メール"
-            }
-          ]
-        },
-        {
-          "role": "アソシエイトディレクター · デジタルトランスフォーメーション",
-          "bio": "デジタルトランスフォーメーションの責任者——ヘルスケア各部門にわたり、SPIBER MEDの技術導入、業務自動化、デジタルサービス提供を推進します。",
-          "socials": [
-            {
-              "label": "LinkedIn"
-            },
-            {
-              "label": "メール"
-            }
-          ]
-        }
-      ]
+      "linkedin": "LinkedIn",
+      "email": "メール"
     },
     "latestNews": {
       "eyebrow": "最新ニュース",
@@ -1921,8 +1998,6 @@
     "newsletterPlaceholder": "you@hospital.bd",
     "subscribe": "登録する",
     "subscribed": "登録済み",
-    "addressLine1": "Road-06, House-47, Level-01, Block-C,",
-    "addressLine2": "Banani, Dhaka-1213, Bangladesh",
     "copyright": "© 2026 SPIBER MED LTD. ALL RIGHTS RESERVED.",
     "nav": [
       {
@@ -2028,7 +2103,9 @@
       "利用規約",
       "クッキー",
       "サイトマップ"
-    ]
+    ],
+    "headOffice": "本社：",
+    "regionalOffice": "地域拠点："
   },
   "utilityBar": {
     "location": "Banani · Dhaka 1213, Bangladesh",
@@ -2112,7 +2189,8 @@
       "deliveryNote": "バングラデシュ全土へのご注文は2〜5営業日でお届けします。",
       "genuineNote": "メーカー保証付きの正規品です。",
       "bulletCategory": "カテゴリー",
-      "bulletAvailability": "在庫状況"
+      "bulletAvailability": "在庫状況",
+      "viewImage": "画像{n}を表示"
     },
     "wishlist": {
       "add": "お気に入りに追加",
@@ -2219,7 +2297,8 @@
       "paymentUnconfirmed": "まだお支払いの確認が取れていません。お支払い済みの場合は確認メールが届きます。未払いの場合はもう一度お試しください。",
       "payNow": "今すぐ支払う",
       "payNowNote": "このご注文は今すぐオンラインでお支払いいただけます — bKash、Nagad、Rocket、Upay またはカード。",
-      "paidOnlineNoCollect": "オンラインでお支払い済み — 配達時のお支払いはありません。"
+      "paidOnlineNoCollect": "オンラインでお支払い済み — 配達時のお支払いはありません。",
+      "emailPlaceholder": "メールアドレス"
     },
     "common": {
       "from": "～から",
@@ -2289,7 +2368,8 @@
       "lessonList": "レッスン",
       "freePreview": "無料プレビュー",
       "enrollToContinue": "受講登録すると、このレッスンが解除されます。",
-      "textLesson": "読み物"
+      "textLesson": "読み物",
+      "videoProcessing": "動画を処理中…"
     },
     "quiz": {
       "title": "クイズ",
@@ -2312,7 +2392,8 @@
       "goToCourse": "講座へ進む",
       "viewCourses": "マイ講座",
       "pendingOnlineNote": "今すぐお支払いいただくと、すぐに受講を開始できます。",
-      "rounding": "端数調整"
+      "rounding": "端数調整",
+      "free": "無料"
     },
     "certificate": {
       "title": "修了証明書",
@@ -2439,38 +2520,40 @@
     "tag": "タグ",
     "inCategory": "{name} の記事",
     "taggedWith": "「{name}」のタグが付いた記事",
-    "advertisements": "広告"
+    "advertisements": "広告",
+    "feedTitle": "{brand} — ブログ",
+    "feedDescription": "Spiber Med チームからの知見と最新情報。"
   },
   "quotation": {
     "quantity": "数量",
     "adding": "追加中…",
-    "addToQuote": "見積りに追加",
-    "addedToQuote": "見積りリストに追加しました",
-    "requestQuotation": "見積りを依頼する",
-    "requestQuotationShort": "見積り依頼",
-    "viewQuoteList": "見積りリストを見る",
+    "addToQuote": "カートに追加",
+    "addedToQuote": "カートに追加しました",
+    "requestQuotation": "提案を依頼する",
+    "requestQuotationShort": "提案を依頼",
+    "viewQuoteList": "カートを見る",
     "priceOnRequest": "価格はお問い合わせください",
-    "priceOnRequestNote": "医療機器の価格はご依頼に応じて個別にご案内しております。商品を見積りリストに追加し、お客様に合わせた見積りをご依頼ください。",
-    "priceOnRequestNoteShort": "お客様に合わせた見積りを依頼",
-    "pageTitle": "お見積りのご依頼",
-    "pageLede": "選択した機器を確認し、数量を設定して、一括で見積りをご依頼ください。担当チームより価格と在庫状況をご回答いたします。",
-    "myQuotations": "マイ見積り",
+    "priceOnRequestNote": "この商品の価格は市況により変動します。カートに追加して提案をご依頼いただくと、本日の価格をお送りします。",
+    "priceOnRequestNoteShort": "提案を依頼する",
+    "pageTitle": "提案を依頼する",
+    "pageLede": "提案の宛先をお知らせください。本日の価格と在庫状況を添えてメールでお送りします。",
+    "myQuotations": "提案の依頼",
     "reference": "参照番号",
     "date": "日付",
     "items": "商品",
     "status": "ステータス",
-    "quotedTotal": "見積り合計",
+    "quotedTotal": "見積合計",
     "deliverTo": "お届け先",
     "validUntil": "有効期限",
     "downloadQuote": "見積書をダウンロード（PDF）",
-    "emptyTitle": "見積りリストは空です",
-    "emptyNote": "機器カタログを閲覧し、商品を見積りリストに追加して見積りをご依頼ください。",
+    "emptyTitle": "依頼できる商品はまだありません",
+    "emptyNote": "価格の表示がない商品をカートに追加してから、こちらで提案をご依頼ください。",
     "browseCatalog": "カタログを見る",
     "itemsTitle": "このご依頼の商品",
-    "detailsTitle": "お客様情報",
-    "name": "氏名",
+    "detailsTitle": "提案の宛先",
+    "name": "ご担当者名",
     "email": "メールアドレス",
-    "organization": "組織・団体名",
+    "organization": "病院名または組織名",
     "phone": "電話番号",
     "district": "地区",
     "city": "市区町村・エリア",
@@ -2478,25 +2561,78 @@
     "timelinePlaceholder": "例：2週間以内",
     "notes": "備考",
     "remove": "削除",
-    "submitRequest": "見積り依頼を送信",
+    "submitRequest": "提案を依頼する",
     "submitting": "送信中…",
     "error": "問題が発生しました。もう一度お試しください。",
-    "successTitle": "見積り依頼を受け付けました",
-    "successNote": "ありがとうございます。ご依頼を受け付け、確認メールをお送りしました。担当チームより間もなく見積りをご回答いたします。",
+    "successTitle": "提案のご依頼を受け付けました",
+    "successNote": "ありがとうございます。確認メールをお送りしました。本日の価格を添えた提案をお送りします。",
     "continueBrowsing": "閲覧を続ける",
-    "viewMyQuotations": "マイ見積りを見る",
+    "viewMyQuotations": "依頼を見る",
     "statuses": {
-      "new": "新規",
-      "quoted": "見積済み",
-      "negotiating": "交渉中",
-      "won": "成約",
-      "lost": "失注"
+      "new": "受付済み",
+      "quoted": "提案送付済み",
+      "negotiating": "協議中",
+      "won": "請求書発行済み",
+      "lost": "終了"
     },
-    "negotiableNote": "この範囲内で価格交渉が可能です。数量・契約価格についてはお見積りをご依頼ください。",
-    "negotiatePrice": "価格を交渉する",
+    "negotiableNote": "この範囲内で価格のご相談が可能です。数量や契約価格については提案をご依頼ください。",
+    "negotiatePrice": "提案を依頼する",
     "medtradeDeliveryNote": "ご注文確定後、24〜36時間以内に配送いたします。",
     "listPrice": "定価",
-    "floorPrice": "下限価格"
+    "floorPrice": "下限価格",
+    "outOfStockNote": "現在在庫がありません。提案をご依頼いただくと、価格と納期を確認してお知らせします。",
+    "designation": "宛名の役職",
+    "designationPlaceholder": "例：調達部長",
+    "department": "部署",
+    "address": "納品先住所",
+    "districtPlaceholder": "地区を選択",
+    "viewProposal": "提案を確認する",
+    "cartRequestTitle": "提案が必要な商品",
+    "cartRequestNote": "これらの商品は価格が固定されていないか、在庫がありません。提案をご依頼いただくと本日の価格をお送りします。",
+    "cartBuyTitle": "すぐに購入できる商品",
+    "cartBuyNote": "これらの商品は価格があり在庫もあります。今すぐお支払いいただけます。",
+    "proposal": {
+      "reference": "提案 {ref}",
+      "issuedOn": "発行日 {date}",
+      "validUntil": "価格の有効期限 {date}",
+      "item": "商品",
+      "qty": "数量",
+      "unitPrice": "単価",
+      "lineTotal": "小計",
+      "subtotal": "小計",
+      "discount": "割引",
+      "vat": "VAT",
+      "delivery": "配送料",
+      "total": "合計",
+      "download": "この提案をダウンロード（PDF）",
+      "openTitle": "提案の準備ができました",
+      "openNote": "価格に問題がなければご承諾ください。請求書を準備します。変更が必要な場合はお知らせください。",
+      "preparingTitle": "提案を準備しています",
+      "preparingNote": "準備ができ次第メールでお知らせします。",
+      "unpricedTitle": "価格を確認しています",
+      "unpricedNote": "価格を確認してご連絡します。ご質問があればこちらからお送りください。",
+      "expiredTitle": "この価格は有効期限が切れています",
+      "expiredNote": "有効期限は {date} でした。価格は変動します。最新の価格をご依頼いただければ、新しい提案をお送りします。",
+      "acceptedTitle": "この提案をご承諾いただきました",
+      "acceptedNote": "ありがとうございます。まもなく請求書をお送りします。",
+      "changesTitle": "メッセージを受け取りました",
+      "changesNote": "内容を確認し、更新した提案をお送りします。現在の提案をそのままご承諾いただくこともできます。",
+      "invoicedTitle": "この提案は請求書を発行済みです",
+      "invoicedNote": "請求書を発行しました。ほかに必要なことがあればご連絡します。",
+      "closedTitle": "この提案は終了しました",
+      "closedNote": "この提案は受付を終了しています。商品が引き続き必要な場合はお問い合わせください。",
+      "yourName": "お名前",
+      "accept": "この価格を承諾する",
+      "acceptHint": "承諾されると請求書の準備を始めます。このページでお支払いは発生しません。",
+      "askChanges": "変更を依頼する",
+      "changesLabel": "変更したい内容",
+      "changesPlaceholder": "数量、商品、納品など",
+      "sendChanges": "送信する",
+      "back": "戻る",
+      "sending": "送信中…",
+      "sendError": "送信できませんでした。もう一度お試しください。",
+      "expiredError": "この価格はたった今、有効期限が切れました。最新の価格をご依頼ください。"
+    }
   },
   "marketplace": {
     "home": {
@@ -2677,6 +2813,20 @@
       "becomeSeller": "出店する",
       "support": "サポート",
       "shopAllIn": "{name}をすべて見る"
+    },
+    "heroCarousel": {
+      "fallbackTitle": "健康・暮らし・生活のすべてをここに",
+      "fallbackSubtitle": "信頼できる医療・ウェルネス・日用品を、バングラデシュ全土へお届けします。",
+      "fallbackCta": "すべての製品を見る",
+      "shopNow": "今すぐ購入",
+      "regionLabel": "おすすめ",
+      "roleCarousel": "カルーセル",
+      "roleSlide": "スライド",
+      "slideOf": "{n} / {total}",
+      "previous": "前のスライド",
+      "next": "次のスライド",
+      "choose": "スライドを選択",
+      "goTo": "スライド{n}へ移動"
     }
   },
   "productRequest": {
@@ -2792,7 +2942,9 @@
     "signIn": "サインイン",
     "ratingRequired": "評価を選択してください。",
     "alreadyReviewed": "この商品はすでにレビュー済みです。",
-    "error": "問題が発生しました。もう一度お試しください。"
+    "error": "問題が発生しました。もう一度お試しください。",
+    "outOfFive": "5点中{value}点",
+    "starLabel": "星{count}つ"
   },
   "returns": {
     "title": "返品・返金ポリシー",
@@ -2858,7 +3010,14 @@
       "missingDocument": "営業許可証をアップロードしてください。",
       "termsRequired": "続行するにはクレジット利用条件への同意が必要です。",
       "alreadyEnlisted": "すでにクレジット口座をお持ちです。",
-      "alreadyApplied": "審査中のお申し込みがすでにあります。"
+      "alreadyApplied": "審査中のお申し込みがすでにあります。",
+      "uploadErrors": {
+        "unauthorized": "書類をアップロードするにはサインインしてください。",
+        "rate_limited": "アップロードの回数が多すぎます。数分待ってからもう一度お試しください。",
+        "no_file": "アップロードするファイルを選択してください。",
+        "too_large": "ファイルが大きすぎます。上限は10 MBです。",
+        "bad_type": "JPG、PNG、WebP、PDF のいずれかをアップロードしてください。"
+      }
     },
     "docs": {
       "trade_license": "営業許可証",
@@ -2903,7 +3062,9 @@
     "viewInvoice": "請求書を見る",
     "rounding": "端数調整",
     "termsOnline": "PayStation でオンライン決済(bKash、Nagad、Rocket、Upay またはカード)。",
-    "termsCodPaidOnline": "オンラインでお支払い済み — 配達時の集金はありません。"
+    "termsCodPaidOnline": "オンラインでお支払い済み — 配達時の集金はありません。",
+    "bin": "BIN",
+    "tin": "TIN"
   },
   "payments": {
     "payNow": "今すぐ支払う",
@@ -2938,7 +3099,129 @@
       "openNoteQuote": "このお見積もりに対する Spiber Med へのお支払いです。",
       "paidNoteQuote": "このお見積もりのお支払いを受領しました。",
       "outdatedNoteQuote": "リンク送付後にお見積もりが変更されました。最新のお見積もりメールのリンクをご利用いただくか、お問い合わせください。",
-      "issueNoteQuote": "このお見積もりに適用できないお支払いが届きました。返金いたしますので、お手続きは不要です。"
+      "issueNoteQuote": "このお見積もりに適用できないお支払いが届きました。返金いたしますので、お手続きは不要です。",
+      "metaTitle": "オンライン決済"
+    }
+  },
+  "account": {
+    "title": "マイアカウント",
+    "breadcrumb": "アカウント",
+    "status": "ステータス",
+    "networkError": "ネットワークエラーが発生しました。もう一度お試しください。",
+    "profileTitle": "プロフィール",
+    "securityTitle": "セキュリティ",
+    "credit": {
+      "title": "Medtrade クレジット",
+      "active": "有効です。Medtrade のレジで掛け払い（Net {days}）をご利用いただけます。",
+      "onHold": "クレジット枠は現在保留中です。お問い合わせください。代金引換は引き続きご利用いただけます。",
+      "pitch": "今すぐ機器を購入し、合意した条件でお支払いいただけます。<link>クレジット枠を申し込む</link>。"
+    },
+    "linksTitle": "あなたのアカウント",
+    "links": {
+      "orders": "ご注文",
+      "quotations": "提案の依頼",
+      "wishlist": "ウィッシュリスト",
+      "courses": "マイコース",
+      "software": "ソフトウェア",
+      "cases": "医療ケース"
+    },
+    "recent": {
+      "title": "最近のご注文",
+      "empty": "まだご注文はありません。",
+      "shop": "Spiber Kart で買い物する",
+      "viewAll": "すべてのご注文を見る →"
+    },
+    "orderStatus": {
+      "pending": "保留中",
+      "paid": "支払い済み",
+      "processing": "処理中",
+      "shipped": "発送済み",
+      "delivered": "配達済み",
+      "cancelled": "キャンセル済み",
+      "refunded": "返金済み"
+    },
+    "orders": {
+      "title": "ご注文履歴",
+      "breadcrumb": "ご注文",
+      "emptyTitle": "まだご注文はありません。",
+      "emptyNote": "マーケットプレイスを見て、最初のご注文をどうぞ。",
+      "emptyCta": "マーケットプレイスで買い物する",
+      "number": "注文番号",
+      "date": "日付",
+      "total": "合計"
+    },
+    "order": {
+      "placed": "ご注文日時 {date}",
+      "tracking": "追跡番号：",
+      "items": "商品",
+      "summary": "ご注文概要",
+      "subtotal": "小計",
+      "shipping": "送料",
+      "free": "無料",
+      "discount": "割引",
+      "vat": "VAT（付加価値税）",
+      "vatRate": "VAT（{rate}%）",
+      "rounding": "端数調整",
+      "total": "合計",
+      "shippingTo": "お届け先",
+      "invoice": "請求書",
+      "viewInvoice": "請求書を見る",
+      "help": "このご注文についてお困りですか？",
+      "timeline": "経過"
+    },
+    "selfService": {
+      "cancelNotAllowed": "このご注文はオンラインではキャンセルできなくなりました。サポートまでお問い合わせください。",
+      "cancelFailed": "ご注文をキャンセルできませんでした。もう一度お試しください。",
+      "reasonRequired": "理由をご記入ください（数語以上）。",
+      "refundNotAllowed": "このご注文はオンラインでの返金申請の対象外です。サポートまでお問い合わせください。",
+      "refundFailed": "申請を送信できませんでした。もう一度お試しください。",
+      "cancelled": "ご注文をキャンセルしました。確認メールをお送りしています。",
+      "refundRequested": "<strong>返金を申請しました。</strong>担当チームが確認しています。完了しましたらメールでお知らせします。詳しくは<policy>返品・返金ポリシー</policy>をご覧ください。",
+      "canCancel": "このご注文はまだお支払い・処理が行われていないため、キャンセルできます。詳しくは<policy>返品・返金ポリシー</policy>をご覧ください。",
+      "cancelConfirm": "このご注文をキャンセルしますか？",
+      "cancelling": "キャンセルしています…",
+      "cancelYes": "はい、キャンセルします",
+      "keepOrder": "注文を続ける",
+      "cancelOrder": "注文をキャンセル",
+      "canRefund": "このご注文に問題がありますか？返金を申請いただけます。申請は<policy>返品・返金ポリシー</policy>に沿って担当チームが確認します。",
+      "reasonPlaceholder": "問題の内容をお知らせください（破損、商品違いなど）",
+      "submitting": "送信中…",
+      "submitRefund": "返金申請を送信",
+      "neverMind": "やめる",
+      "requestRefund": "返金を申請する",
+      "windowClosed": "このご注文の返金申請期間は終了しました。<policy>返品・返金ポリシー</policy>をご確認いただくか、問題がある場合はサポートまでお問い合わせください。"
+    },
+    "password": {
+      "tooShort": "新しいパスワードは8文字以上にしてください。",
+      "mismatch": "新しいパスワードが一致しません。",
+      "wrongCurrent": "現在のパスワードが正しくありません。",
+      "failed": "パスワードを変更できませんでした。もう一度お試しください。",
+      "current": "現在のパスワード",
+      "new": "新しいパスワード",
+      "hint": "8文字以上。変更すると他の端末ではサインアウトされます。",
+      "confirm": "新しいパスワード（確認）",
+      "changing": "変更中…",
+      "submit": "パスワードを変更",
+      "saved": "パスワードを変更しました。他の端末ではサインアウトされました。"
+    },
+    "profile": {
+      "nameRequired": "お名前を入力してください。",
+      "addressIncomplete": "住所には少なくとも住所（1行目）、市区、地区が必要です。",
+      "phoneRequired": "住所を保存するには電話番号を入力してください。",
+      "saveFailed": "プロフィールを保存できませんでした。もう一度お試しください。",
+      "name": "氏名",
+      "phone": "電話番号",
+      "email": "メールアドレス",
+      "emailNote": "メールアドレスの変更にはまだ対応していません。必要な場合はサポートまでご連絡ください。",
+      "addressTitle": "既定のお届け先住所",
+      "line1": "住所（1行目）",
+      "line2": "住所（2行目・任意）",
+      "city": "市区",
+      "district": "地区",
+      "postal": "郵便番号（任意）",
+      "saving": "保存中…",
+      "save": "プロフィールを保存",
+      "saved": "保存しました。"
     }
   }
 }

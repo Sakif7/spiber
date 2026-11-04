@@ -5,8 +5,9 @@ import { useTranslations } from "next-intl";
 import { Phone, Mail, Clock } from "lucide-react";
 import { Container, DotPattern, Reveal, Section } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
-import { CONTACT } from "@/lib/contact";
-import { SOCIALS } from "@/components/layout/social-links";
+import { phoneHref } from "@/lib/site-content/company";
+import { useCompany } from "@/lib/site-content/use-site";
+import { SOCIALS, socialLinkProps } from "@/components/layout/social-links";
 
 /**
  * Teal "Prefer a quicker way to reach us?" strip — Call / Email / Hours /
@@ -14,6 +15,7 @@ import { SOCIALS } from "@/components/layout/social-links";
  */
 export function QuickContact() {
   const t = useTranslations("contact.quick");
+  const company = useCompany();
   return (
     <Section
       style={{
@@ -59,8 +61,8 @@ export function QuickContact() {
               label={t("call")}
               note={t("callNote")}
             >
-              <a href={`tel:${CONTACT.phoneHref}`} style={valueStyle}>
-                {CONTACT.phone}
+              <a href={`tel:${phoneHref(company.phone)}`} style={valueStyle}>
+                {company.phone}
               </a>
             </Channel>
           </Reveal>
@@ -71,8 +73,8 @@ export function QuickContact() {
               label={t("email")}
               note={t("emailNote")}
             >
-              <a href={`mailto:${CONTACT.generalEmail}`} style={valueStyle}>
-                {CONTACT.generalEmail}
+              <a href={`mailto:${company.email}`} style={valueStyle}>
+                {company.email}
               </a>
             </Channel>
           </Reveal>
@@ -93,7 +95,7 @@ export function QuickContact() {
                 {SOCIALS.map((s) => (
                   <Link
                     key={s.key}
-                    href={s.href}
+                    {...socialLinkProps(company.socials, s.key)}
                     aria-label={s.label}
                     title={s.label}
                     className="quick-social"

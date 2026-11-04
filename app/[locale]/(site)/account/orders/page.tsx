@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -49,6 +49,7 @@ export default async function AccountOrdersPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const activeLocale = locale as Locale;
+  const t = await getTranslations({ locale, namespace: "account" });
 
   const user = await getSessionUser();
   if (!user) {
@@ -71,10 +72,10 @@ export default async function AccountOrdersPage({
   return (
     <>
       <PageHeader
-        title="My orders"
+        title={t("orders.title")}
         breadcrumbs={[
-          { label: "Account", href: "/account" },
-          { label: "Orders" },
+          { label: t("breadcrumb"), href: "/account" },
+          { label: t("orders.breadcrumb") },
         ]}
       />
       <Section py="clamp(48px, 6vw, 80px)">
@@ -98,7 +99,7 @@ export default async function AccountOrdersPage({
                   color: "var(--color-text-strong)",
                 }}
               >
-                You have no orders yet.
+                {t("orders.emptyTitle")}
               </p>
               <p
                 style={{
@@ -107,10 +108,10 @@ export default async function AccountOrdersPage({
                   maxWidth: "48ch",
                 }}
               >
-                Browse the marketplace and place your first order.
+                {t("orders.emptyNote")}
               </p>
               <CtaButton href="/kart" variant="primary">
-                Shop marketplace
+                {t("orders.emptyCta")}
               </CtaButton>
             </div>
           ) : (
@@ -131,10 +132,12 @@ export default async function AccountOrdersPage({
               >
                 <thead>
                   <tr style={{ textAlign: "left" }}>
-                    <th style={thStyle}>Order #</th>
-                    <th style={thStyle}>Date</th>
-                    <th style={thStyle}>Status</th>
-                    <th style={{ ...thStyle, textAlign: "right" }}>Total</th>
+                    <th style={thStyle}>{t("orders.number")}</th>
+                    <th style={thStyle}>{t("orders.date")}</th>
+                    <th style={thStyle}>{t("status")}</th>
+                    <th style={{ ...thStyle, textAlign: "right" }}>
+                      {t("orders.total")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -169,7 +172,9 @@ export default async function AccountOrdersPage({
                             fontWeight: 600,
                           }}
                         >
-                          {order.status}
+                          {t.has(`orderStatus.${order.status}`)
+                            ? t(`orderStatus.${order.status}`)
+                            : order.status}
                         </span>
                       </td>
                       <td

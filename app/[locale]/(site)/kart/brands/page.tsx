@@ -6,7 +6,7 @@ import { Section } from "@/components/ui/section";
 import { Link } from "@/i18n/navigation";
 import { listBrands } from "@/lib/repositories/taxonomy.repo";
 import { localize } from "@/lib/schemas/localized";
-import { KART_HOME_IMAGES } from "@/lib/hero-images";
+import { kartCarousel } from "@/lib/site-content/heroes";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
@@ -57,7 +57,7 @@ export default async function KartBrandsPage({
         eyebrow={t("eyebrow")}
         title={t("title")}
         description={t("lede")}
-        images={KART_HOME_IMAGES}
+        images={await kartCarousel()}
         imageAlt={t("title")}
         stats={[{ value: String(brands.length), label: t("count") }]}
         breadcrumbs={[

@@ -5,6 +5,7 @@ import { Section } from "@/components/ui/section";
 import { QuoteForm } from "@/components/instruments/quote-form";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { findUserById } from "@/lib/repositories/users.repo";
+import { listQuotationsByRequester } from "@/lib/repositories/quotations.repo";
 import { pageMetadata } from "@/lib/seo/metadata";
 import type { Locale } from "@/i18n/routing";
 
@@ -37,14 +38,24 @@ export default async function QuotePage({
   const nav = await getTranslations({ locale, namespace: "nav" });
 
   const session = await getSessionUser().catch(() => null);
-  let initialContact:
-    | { name?: string; email?: string; organization?: string; phone?: string }
-    | undefined;
+  let initialContact: React.ComponentProps<typeof QuoteForm>["initialContact"];
   if (session) {
-    const user = await findUserById(session.sub).catch(() => null);
+    // A returning hospital should not have to type its own address again.
+    const [user, past] = await Promise.all([
+      findUserById(session.sub).catch(() => null),
+      listQuotationsByRequester(session.sub).catch(() => []),
+    ]);
+    const last = past[0];
     initialContact = {
-      name: user?.name ?? undefined,
+      name: last?.contact.name ?? user?.name ?? undefined,
       email: user?.email ?? session.email,
+      organization: last?.contact.organization,
+      phone: last?.contact.phone,
+      designation: last?.contact.designation,
+      department: last?.contact.department,
+      address: last?.deliveryLocation.address,
+      areaId: last?.deliveryLocation.areaId,
+      city: last?.deliveryLocation.city,
     };
   }
 

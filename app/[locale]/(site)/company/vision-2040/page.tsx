@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/ui";
 import { CompanyTabs } from "@/components/layout/section-tabs";
 import { namespaceMetadata } from "@/lib/seo/metadata";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
 import {
   VisionIntro,
@@ -35,13 +36,14 @@ export default async function Vision2040Page({
   const hero = await getTranslations({ locale, namespace: "vision2040.hero" });
   const cta = await getTranslations({ locale, namespace: "vision2040.cta" });
   const nav = await getTranslations({ locale, namespace: "nav" });
+  const heroImage = await getSiteImage("vision.hero");
 
   return (
     <>
       <PageHeader
         title={hero("title")}
         description={hero("description")}
-        image="/surgeon-viewing-medical-imaging-screen.jpeg"
+        image={heroImage}
         imageAlt={hero("title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

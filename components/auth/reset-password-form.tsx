@@ -221,7 +221,7 @@ export function ResetPasswordForm({
           aria-describedby={errors.confirm ? "reset-confirm-error" : undefined}
         />
         <FieldError id="reset-confirm-error">
-          {errors.confirm?.message}
+          {errors.confirm && t("errorMismatch")}
         </FieldError>
       </div>
 

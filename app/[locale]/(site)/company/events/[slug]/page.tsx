@@ -8,6 +8,7 @@ import { Arrow } from "@/components/ui";
 import { getPublishedEventBySlug } from "@/lib/repositories/events.repo";
 import { localize } from "@/lib/schemas/localized";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +22,11 @@ export async function generateMetadata({
   const ev = await getPublishedEventBySlug(slug).catch(() => null);
   const l = locale as Locale;
   if (!ev) {
+    const t = await getTranslations({ locale, namespace: "events.hero" });
     return pageMetadata({
       locale: l,
       path: `/company/events/${slug}`,
-      title: "Events",
+      title: t("breadcrumb"),
     });
   }
   return pageMetadata({
@@ -73,7 +75,7 @@ export default async function EventDetail({
   const ev = await getPublishedEventBySlug(slug).catch(() => null);
   if (!ev) notFound();
 
-  const cover = ev.coverImage || "/cpr-training-manikin-with-aed.jpeg";
+  const cover = ev.coverImage || (await getSiteImage("events.hero"));
 
   return (
     <>

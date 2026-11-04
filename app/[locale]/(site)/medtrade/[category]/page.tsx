@@ -25,7 +25,7 @@ import {
 import { listWishlistProductIds } from "@/lib/repositories/wishlist.repo";
 import { getSessionUser } from "@/lib/auth/current-user";
 import { localize } from "@/lib/schemas/localized";
-import { instrumentsHero } from "@/lib/hero-images";
+import { medtradeCategoryHero } from "@/lib/site-content/heroes";
 import { toMinor } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
@@ -228,7 +228,7 @@ export default async function CategoryListing({
     <>
       <PageHeader
         title={localize(cat.name, l)}
-        image={instrumentsHero(category)}
+        image={await medtradeCategoryHero(category, cat.image)}
         imageAlt={localize(cat.name, l)}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

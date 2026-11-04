@@ -12,7 +12,7 @@ import {
 } from "@/lib/repositories/career.repo";
 import { localize } from "@/lib/schemas/localized";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { CONTACT } from "@/lib/contact";
+import { getCompany, getSiteImage } from "@/lib/site-content/site-data";
 import type { Lean } from "@/lib/models/_shared";
 import type { IJobPosting } from "@/lib/models/jobPosting";
 import type { Locale } from "@/i18n/routing";
@@ -28,10 +28,11 @@ export async function generateMetadata({
   const job = await getOpenJobBySlug(slug).catch(() => null);
   const l = locale as Locale;
   if (!job) {
+    const t = await getTranslations({ locale, namespace: "career.hero" });
     return pageMetadata({
       locale: l,
       path: `/company/career/${slug}`,
-      title: "Career",
+      title: t("breadcrumb"),
     });
   }
   return pageMetadata({
@@ -72,6 +73,7 @@ export default async function JobDetail({
   const job = await getOpenJobBySlug(slug).catch(() => null);
   if (!job) notFound();
   const related = await listRelatedJobs(String(job._id), 3).catch(() => []);
+  const heroImage = await getSiteImage("career.job");
 
   const loc = (v?: { en: string; bn?: string }) => (v ? localize(v, l) : "");
   const responsibilities = job.responsibilities
@@ -129,8 +131,9 @@ export default async function JobDetail({
       }),
     });
 
-  const recEmail = job.recruiterEmail || job.applyEmail || CONTACT.generalEmail;
-  const recPhone = job.recruiterPhone || CONTACT.phone;
+  const company = await getCompany();
+  const recEmail = job.recruiterEmail || job.applyEmail || company.email;
+  const recPhone = job.recruiterPhone || company.phone;
   const hiringSteps = t.raw("hiring.steps") as {
     title: string;
     desc: string;
@@ -142,7 +145,7 @@ export default async function JobDetail({
         eyebrow={t("hero.breadcrumb")}
         title={localize(job.title, l)}
         description={job.summary ? loc(job.summary) : undefined}
-        image="/smiling-medical-team-portrait.jpeg"
+        image={heroImage}
         imageAlt={localize(job.title, l)}
         stats={stats}
         breadcrumbs={[

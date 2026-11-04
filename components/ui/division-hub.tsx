@@ -1,13 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "./page-header";
 import { ComingSoon } from "./coming-soon";
-import { HERO } from "@/lib/hero-images";
+import { getSiteImage } from "@/lib/site-content/site-data";
+import type { SiteImageSlot } from "@/lib/site-content/images";
 import type { Locale } from "@/i18n/routing";
 
 // Hero photo per division (others fall back to the plain text header).
-const DIVISION_HERO: Record<string, string | undefined> = {
-  tourism: HERO.tourismHub,
-  "health-corner": HERO.healthCornerHub,
+const DIVISION_HERO: Record<string, SiteImageSlot | undefined> = {
+  tourism: "tourism.hero",
+  "health-corner": "healthCorner.hero",
 };
 
 /**
@@ -23,6 +24,8 @@ export async function DivisionHub({
 }) {
   const t = await getTranslations({ locale, namespace: `hubs.${division}` });
   const nav = await getTranslations({ locale, namespace: "nav" });
+  const slot = DIVISION_HERO[division];
+  const image = slot ? await getSiteImage(slot) : undefined;
 
   return (
     <>
@@ -30,7 +33,7 @@ export async function DivisionHub({
         eyebrow={t("eyebrow")}
         title={t("title")}
         description={t("description")}
-        image={DIVISION_HERO[division]}
+        image={image}
         imageAlt={t("title")}
         breadcrumbs={[{ label: nav("home"), href: "/" }, { label: t("title") }]}
       />

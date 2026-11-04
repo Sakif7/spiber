@@ -10,7 +10,7 @@ import { CatalogCard } from "@/components/ui/catalog-card";
 import { LiveSearch } from "@/components/ui/live-search";
 import { listDoctors } from "@/lib/repositories/doctors.repo";
 import { localize } from "@/lib/schemas/localized";
-import { tourismHero } from "@/lib/hero-images";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
@@ -85,7 +85,7 @@ export default async function DoctorsPage({
         eyebrow={t("hub.findDoctor")}
         title={t("sections.doctors.title")}
         description={t("sections.doctors.lede")}
-        image={tourismHero("doctors")}
+        image={await getSiteImage("tourism.section.doctors")}
         imageAlt={t("sections.doctors.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

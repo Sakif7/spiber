@@ -12,6 +12,8 @@ import {
   Reveal,
   Section,
 } from "@/components/ui";
+import { slotPosition } from "@/lib/hero-images";
+import { useSiteImage } from "@/lib/site-content/use-site";
 
 const paraStyle: CSSProperties = {
   margin: 0,
@@ -35,27 +37,6 @@ type Slide = {
 };
 
 /**
- * Non-localized assets, merged with the localized `slides` by index.
- * (image paths / crop don't belong in the translation files.)
- */
-const ASSETS: {
-  image: string;
-  signature?: string;
-  objectPosition: string;
-}[] = [
-  {
-    image: "/jahidul-message.jpeg",
-    signature: "/signature.png",
-    objectPosition: "center 18%",
-  },
-  // Chief Advisor message hidden per request. To re-enable, uncomment this
-  // entry AND restore the matching slide (index 1) in `about.message.slides`
-  // of messages/en.json and messages/bn.json so the parallel arrays realign.
-  // TODO: replace with a higher-res portrait of the Chief Advisor if supplied.
-  // { image: "/moazzem-testimonial.jpg", objectPosition: "center top" },
-];
-
-/**
  * Leadership messages — a letter (left) + portrait & signature (right),
  * presented as a simple manual carousel (prev / dots / next) when more than
  * one message is configured. Each slide keeps the read-more clamp that aligns
@@ -65,10 +46,36 @@ export function AboutMessage() {
   const t = useTranslations("about.message");
   const slides = t.raw("slides") as Slide[];
   const reduced = useReducedMotion();
+  const portrait = useSiteImage("about.message.portrait");
+  const signature = useSiteImage("about.message.signature");
+  /**
+   * Non-localized assets, merged with the localized `slides` by index.
+   * (image paths / crop don't belong in the translation files.)
+   */
+  const assets: {
+    image: string;
+    signature?: string;
+    objectPosition: string;
+  }[] = [
+    {
+      image: portrait,
+      signature,
+      objectPosition: slotPosition(
+        "about.message.portrait",
+        portrait,
+        "center 18%",
+      ),
+    },
+    // Chief Advisor message hidden per request. To re-enable, uncomment this
+    // entry AND restore the matching slide (index 1) in `about.message.slides`
+    // of messages/en.json and messages/bn.json so the parallel arrays realign.
+    // TODO: replace with a higher-res portrait of the Chief Advisor if supplied.
+    // { image: "/moazzem-testimonial.jpg", objectPosition: "center top" },
+  ];
 
   const [active, setActive] = useState(0);
   const slide = slides[active] ?? slides[0];
-  const asset = ASSETS[active] ?? ASSETS[0];
+  const asset = assets[active] ?? assets[0];
   const multiple = slides.length > 1;
 
   const headerRef = useRef<HTMLDivElement>(null);
@@ -134,7 +141,7 @@ export function AboutMessage() {
         <Reveal>
           <div
             role="group"
-            aria-roledescription="carousel"
+            aria-roledescription={t("roleCarousel")}
             aria-label={t("regionLabel")}
           >
             {/* Slide — re-keyed so each change animates in. */}

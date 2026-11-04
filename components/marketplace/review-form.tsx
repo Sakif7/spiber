@@ -98,7 +98,7 @@ export function ReviewForm({ productId }: { productId: string }) {
             onClick={() => setRating(i)}
             onMouseEnter={() => setHover(i)}
             onMouseLeave={() => setHover(0)}
-            aria-label={`${i} star`}
+            aria-label={t("starLabel", { count: i })}
             style={{
               background: "none",
               border: "none",

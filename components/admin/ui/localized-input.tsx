@@ -41,6 +41,7 @@ export function LocalizedInput({
   hint,
   className,
   onPasteEn,
+  initialLocale,
 }: {
   label?: string;
   /**
@@ -64,8 +65,12 @@ export function LocalizedInput({
    * without hijacking paste in the translation tabs.
    */
   onPasteEn?: (e: React.ClipboardEvent<HTMLInputElement>) => void;
+  /** The tab to open on, when someone arrived from a page in that language. */
+  initialLocale?: string;
 }) {
-  const [active, setActive] = useState<string>(routing.locales[0]);
+  const [active, setActive] = useState<string>(
+    initialLocale ?? routing.locales[0],
+  );
   const id = useId();
   const locales = routing.locales as readonly string[];
   const caption = LOCALE_LABEL[active] ?? active.toUpperCase();

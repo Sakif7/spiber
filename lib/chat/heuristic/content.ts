@@ -250,7 +250,7 @@ export const SAY: Record<string, L> = {
     ja: "Spiber Kart でのご注文方法：ショップで検索・閲覧し、商品をカートに追加、配送先を入力して決済します。ゲストのままでもログインでも注文可能です。ショップを開くか、商品を検索しましょうか？",
   },
   howToRfq: {
-    en: "For Medtrade devices, add the items you need to your quotation list and submit a request — no login required. Our team replies with pricing, availability and a formal quote. Want to browse the device catalog?",
+    en: "For Medtrade devices, add the items you need to your cart and request a proposal — no login required. Our team replies with today's prices, availability and a formal proposal. Want to browse the device catalog?",
     bn: "মেডট্রেড ডিভাইসের জন্য, প্রয়োজনীয় পণ্য আপনার কোটেশন তালিকায় যোগ করে অনুরোধ জমা দিন — লগ ইন লাগবে না। আমাদের টিম দাম, সহজলভ্যতা ও একটি আনুষ্ঠানিক কোটেশন জানাবে। ডিভাইস ক্যাটালগ দেখবেন?",
     ja: "Medtrade の機器は、必要な機器を見積もりリストに追加してリクエストを送信するだけです（ログイン不要）。担当チームが価格・在庫・正式見積もりをご返信します。機器カタログをご覧になりますか？",
   },

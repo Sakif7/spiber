@@ -120,7 +120,9 @@ export function ForgotPasswordForm({
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? "forgot-email-error" : undefined}
         />
-        <FieldError id="forgot-email-error">{errors.email?.message}</FieldError>
+        <FieldError id="forgot-email-error">
+          {errors.email && t("errorEmail")}
+        </FieldError>
       </div>
       {error && (
         <p

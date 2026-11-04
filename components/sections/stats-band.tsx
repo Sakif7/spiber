@@ -18,17 +18,17 @@ const RING_ARC = 0.72;
 function Stat({
   value,
   suffix,
-  decimals,
   label,
   sub,
 }: {
-  value: number;
+  value: string;
   suffix?: string;
-  decimals?: number;
   label: string;
   sub: string;
 }) {
-  const [ref, val] = useCountUp(value, 1500, decimals);
+  // A whole number counts up; anything else was edited in and shows as typed.
+  const target = /^\d+$/.test(value) ? Number(value) : null;
+  const [ref, val] = useCountUp(target ?? 0, 1500);
   const rawId = useId();
   const gid = "ring" + rawId.replace(/[^a-z0-9]/gi, "");
   return (
@@ -95,7 +95,7 @@ function Stat({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            {val}
+            {target === null ? value : val}
             {suffix && (
               <span
                 style={{
@@ -140,7 +140,13 @@ function Stat({
 
 export function StatsBand() {
   const t = useTranslations("home.stats");
-  const items = t.raw("items") as Array<{ label: string; sub: string }>;
+  const items = t.raw("items") as Array<{
+    value: string;
+    suffix: string;
+    label: string;
+    sub: string;
+  }>;
+  const partners = t.raw("partners") as string[];
   return (
     <Section py="clamp(64px, 7vw, 112px)">
       <Container>
@@ -165,38 +171,16 @@ export function StatsBand() {
               gap: 36,
             }}
           >
-            <Reveal>
-              <Stat
-                value={100}
-                suffix="+"
-                label={items[0].label}
-                sub={items[0].sub}
-              />
-            </Reveal>
-            <Reveal delay={120}>
-              <Stat
-                value={120}
-                suffix="+"
-                label={items[1].label}
-                sub={items[1].sub}
-              />
-            </Reveal>
-            <Reveal delay={240}>
-              <Stat
-                value={3}
-                suffix="+"
-                label={items[2].label}
-                sub={items[2].sub}
-              />
-            </Reveal>
-            <Reveal delay={360}>
-              <Stat
-                value={250}
-                suffix="+"
-                label={items[3].label}
-                sub={items[3].sub}
-              />
-            </Reveal>
+            {items.map((it, i) => (
+              <Reveal key={i} delay={i * 120}>
+                <Stat
+                  value={it.value}
+                  suffix={it.suffix}
+                  label={it.label}
+                  sub={it.sub}
+                />
+              </Reveal>
+            ))}
           </div>
         </div>
 
@@ -232,18 +216,9 @@ export function StatsBand() {
                 filter: "grayscale(1)",
               }}
             >
-              {[
-                "AICHI HEALTHCARE GROUP",
-                "TOP MRI & MEDICTO",
-                "MIRROR HOSPITAL",
-                "EAST WEST MEDICAL",
-                "SQUARE HOSPITALS",
-                "LABAID HOSPITAL",
-                "UNITED HOSPITAL",
-                "EVERCARE HOSPITAL",
-              ].map((p) => (
+              {partners.map((p, i) => (
                 <div
-                  key={p}
+                  key={i}
                   style={{
                     fontFamily: "var(--font-display)",
                     fontSize: 18,

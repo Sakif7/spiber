@@ -20,10 +20,14 @@ export async function generateMetadata({
 }) {
   const { locale, slug } = await params;
   const h = await getActiveHospitalBySlug(slug).catch(() => null);
+  const t = await getTranslations({
+    locale,
+    namespace: "tourism.recordFallback",
+  });
   return pageMetadata({
     locale: locale as Locale,
     path: `/tourism/hospital/${slug}`,
-    title: h ? localize(h.name, locale as Locale) : "Hospital",
+    title: h ? localize(h.name, locale as Locale) : t("hospital"),
     description: h ? localize(h.country, locale as Locale) : "",
   });
 }

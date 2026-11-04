@@ -9,14 +9,14 @@ import { useCart } from "./use-cart";
 import { useQuoteList } from "./use-quote-list";
 
 /**
- * Buy box for a PRICED Medtrade product: add to the Medtrade cart, buy now, or
- * open a negotiation.
+ * Buy box for a Medtrade product with a price and stock: add to the cart, buy
+ * now, or ask for a proposal.
  *
- * "Negotiate price" is not a discount button — it drops the item into the
- * existing RFQ pipeline, where an admin quotes against the product's floor
- * price. Checkout itself always bills the list price.
+ * Asking for a proposal is not a discount button: it puts the item on the same
+ * path as a price-less one, where a person prices it against the product's
+ * floor price. Checkout itself always bills the list price.
  *
- * Price-less products keep `AddToQuoteBox` instead (quotation-only).
+ * Anything without a price or stock gets `AddToQuoteBox` instead.
  */
 export function MedtradeBuyBox({
   productId,
@@ -33,9 +33,8 @@ export function MedtradeBuyBox({
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 
-  const outOfStock = stockQty <= 0;
-  const max = outOfStock ? 1 : Math.min(999, stockQty);
-  const canBuy = !outOfStock && !add.isPending;
+  const max = Math.min(999, stockQty);
+  const canBuy = !add.isPending;
   // CtaButton has no `disabled` prop — the codebase disables via opacity +
   // pointer-events (see components/marketplace/buy-box.tsx).
   const offStyle = (enabled: boolean) => ({
@@ -55,7 +54,7 @@ export function MedtradeBuyBox({
           {t("quantity")}
         </span>
         <QtyStepper value={qty} onChange={setQty} max={max} />
-        {!outOfStock && stockQty <= 10 && (
+        {stockQty <= 10 && (
           <span
             style={{
               fontSize: "var(--fs-caption)",
@@ -82,11 +81,7 @@ export function MedtradeBuyBox({
             add.mutate({ productId, qty }, { onSuccess: () => setAdded(true) })
           }
         >
-          {outOfStock
-            ? t("outOfStock")
-            : add.isPending
-              ? t("adding")
-              : t("addToCart")}
+          {add.isPending ? t("adding") : t("addToCart")}
         </CtaButton>
         <CtaButton
           style={offStyle(canBuy)}
@@ -102,7 +97,6 @@ export function MedtradeBuyBox({
         </CtaButton>
       </div>
 
-      {/* Negotiation stays available even when stock is out — it's a lead. */}
       <CtaButton
         variant="secondary"
         style={offStyle(!quote.add.isPending)}
@@ -110,7 +104,7 @@ export function MedtradeBuyBox({
           !quote.add.isPending &&
           quote.add.mutate(
             { productId, qty },
-            { onSuccess: () => router.push("/medtrade/quote") },
+            { onSuccess: () => router.push("/medtrade/cart") },
           )
         }
       >

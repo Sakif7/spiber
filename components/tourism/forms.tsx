@@ -172,7 +172,7 @@ export function CaseForm({
           },
         ]);
       } else {
-        setError("Upload failed.");
+        setError(t("uploadFailed"));
       }
     } finally {
       setUploading(false);
@@ -181,7 +181,7 @@ export function CaseForm({
 
   async function submit() {
     if (!name || !country || !email || !phone) {
-      setError("Please complete the required fields.");
+      setError(t("requiredFields"));
       return;
     }
     if (!consent) {
@@ -203,7 +203,7 @@ export function CaseForm({
     });
     setBusy(false);
     if (ok) setRef(json.data.caseNumber);
-    else setError("Could not submit. Please try again.");
+    else setError(t("submitFailed"));
   }
 
   if (ref)
@@ -370,7 +370,7 @@ export function AppointmentForm({
 
   async function submit() {
     if (!name || !email || !phone) {
-      setError("Please complete the required fields.");
+      setError(c("requiredFields"));
       return;
     }
     setBusy(true);
@@ -388,7 +388,7 @@ export function AppointmentForm({
     });
     setBusy(false);
     if (ok) setRef(json.data.appointmentNumber);
-    else setError("Could not submit. Please try again.");
+    else setError(c("submitFailed"));
   }
 
   if (ref)
@@ -536,7 +536,7 @@ export function TravelForm({ type }: { type: TravelType }) {
 
   async function submit() {
     if (!name || !email || !phone) {
-      setError("Please complete the required fields.");
+      setError(c("requiredFields"));
       return;
     }
     const cleaned: Record<string, string> = {};
@@ -552,7 +552,7 @@ export function TravelForm({ type }: { type: TravelType }) {
     });
     setBusy(false);
     if (ok) setRef(json.data.travelRequestNumber);
-    else setError("Could not submit. Please try again.");
+    else setError(c("submitFailed"));
   }
 
   if (ref)
@@ -651,7 +651,7 @@ export function PartnerForm() {
 
   async function submit() {
     if (!org || !name || !email || !phone) {
-      setError("Please complete the required fields.");
+      setError(c("requiredFields"));
       return;
     }
     setBusy(true);
@@ -669,7 +669,7 @@ export function PartnerForm() {
     });
     setBusy(false);
     if (ok) setRef(json.data.partnerApplicationNumber);
-    else setError("Could not submit. Please try again.");
+    else setError(c("submitFailed"));
   }
 
   if (ref)
@@ -820,7 +820,7 @@ export function CaseLookupForm() {
           <input
             value={caseNumber}
             onChange={(e) => setCaseNumber(e.target.value)}
-            placeholder="SPM-CASE-…"
+            placeholder={t("caseNumberPlaceholder")}
             style={input}
           />
         </Field>

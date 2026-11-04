@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
-import { SOCIALS } from "./social-links";
+import { localize } from "@/lib/schemas/localized";
+import { phoneHref } from "@/lib/site-content/company";
+import { useCompany, useSiteImage } from "@/lib/site-content/use-site";
+import type { Locale } from "@/i18n/routing";
+import { SOCIALS, socialLinkProps } from "./social-links";
 
 /** Destinations for the footer legal row, in the order the labels appear. */
 const LEGAL_HREFS = [
@@ -97,6 +101,9 @@ function NewsletterForm() {
 
 export function Footer() {
   const t = useTranslations("footer");
+  const locale = useLocale() as Locale;
+  const company = useCompany();
+  const wordmark = useSiteImage("brand.wordmark");
   return (
     <footer
       style={{
@@ -119,7 +126,7 @@ export function Footer() {
         >
           <div>
             <Image
-              src="/spibermed-wordmark.png"
+              src={wordmark}
               alt={t("logoAlt")}
               width={932}
               height={355}
@@ -143,7 +150,7 @@ export function Footer() {
               {SOCIALS.map((s) => (
                 <Link
                   key={s.key}
-                  href={s.href}
+                  {...socialLinkProps(company.socials, s.key)}
                   aria-label={s.label}
                   title={s.label}
                   className="footer-social"
@@ -262,20 +269,16 @@ export function Footer() {
                 color: "rgba(255,255,255,.7)",
               }}
             >
-              <div>Head Office:</div>
-              <div style={{ marginBottom: 10 }}>
-                {t("addressLine1")}
-                <br />
-                {t("addressLine2")}
-              </div>
-              <div>Regional Office:</div>
-              <div style={{ marginBottom: 10 }}>
-                Summer Hill, House-2226/2641,
-                <br />
-                Panchlaish, Chittagong-4211, Bangladesh
-              </div>
+              {company.offices.map((office, i) => (
+                <Fragment key={office.id}>
+                  <div>{i === 0 ? t("headOffice") : t("regionalOffice")}</div>
+                  <div style={{ marginBottom: 10, whiteSpace: "pre-line" }}>
+                    {localize(office.address, locale)}
+                  </div>
+                </Fragment>
+              ))}
               <div style={{ fontFamily: "var(--font-mono)", fontSize: 12 }}>
-                <a href="tel:+8801346092798">+880 1346 092798</a>
+                <a href={`tel:${phoneHref(company.phone)}`}>{company.phone}</a>
               </div>
               <div
                 style={{
@@ -285,9 +288,9 @@ export function Footer() {
                   color: "var(--teal-300)",
                 }}
               >
-                info@spibermed.com
+                {company.email}
                 <br />
-                sales@spibermed.com
+                {company.salesEmail}
               </div>
             </div>
           </div>

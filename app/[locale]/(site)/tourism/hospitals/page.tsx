@@ -9,7 +9,7 @@ import { CatalogCard } from "@/components/ui/catalog-card";
 import { LiveSearch } from "@/components/ui/live-search";
 import { listHospitals } from "@/lib/repositories/hospitals.repo";
 import { localize } from "@/lib/schemas/localized";
-import { tourismHero } from "@/lib/hero-images";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
@@ -73,7 +73,7 @@ export default async function HospitalsPage({
         eyebrow={t("hub.findHospital")}
         title={t("sections.hospitals.title")}
         description={t("sections.hospitals.lede")}
-        image={tourismHero("hospitals")}
+        image={await getSiteImage("tourism.section.hospitals")}
         imageAlt={t("sections.hospitals.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

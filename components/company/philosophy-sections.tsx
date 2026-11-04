@@ -10,6 +10,8 @@ import {
   Reveal,
   Section,
 } from "@/components/ui";
+import { slotPosition } from "@/lib/hero-images";
+import { useSiteImage } from "@/lib/site-content/use-site";
 
 type Pillar = { key: string; label: string; body: string };
 type Value = { key: string; name: string; body: string };
@@ -17,6 +19,7 @@ type Value = { key: string; name: string; body: string };
 /** Management-philosophy statement — copy (left) + a human-care photo (right). */
 export function PhilosophyIntro() {
   const t = useTranslations("philosophy.intro");
+  const photo = useSiteImage("philosophy.intro");
   return (
     <Section style={{ background: "var(--color-surface)" }}>
       <Container>
@@ -77,11 +80,18 @@ export function PhilosophyIntro() {
               }}
             >
               <Image
-                src="/nurse-comforting-elderly-woman-home-care.jpeg"
+                src={photo}
                 alt={t("imageAlt")}
                 fill
                 sizes="(max-width: 980px) 100vw, 46vw"
-                style={{ objectFit: "cover", objectPosition: "center 30%" }}
+                style={{
+                  objectFit: "cover",
+                  objectPosition: slotPosition(
+                    "philosophy.intro",
+                    photo,
+                    "center 30%",
+                  ),
+                }}
               />
               <div
                 aria-hidden
@@ -206,6 +216,7 @@ export function PhilosophyPillars() {
 export function PhilosophyValues() {
   const t = useTranslations("philosophy.values");
   const items = t.raw("items") as Value[];
+  const photo = useSiteImage("philosophy.values");
   return (
     <Section style={{ background: "var(--color-surface-2)" }}>
       <Container>
@@ -230,7 +241,7 @@ export function PhilosophyValues() {
               }}
             >
               <Image
-                src="/medical-team-thumbs-up-from-above.jpeg"
+                src={photo}
                 alt={t("title")}
                 fill
                 sizes="(max-width: 980px) 100vw, 44vw"

@@ -12,6 +12,8 @@ import {
 } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { slotPosition } from "@/lib/hero-images";
+import { useSiteImage } from "@/lib/site-content/use-site";
 import {
   Section,
   Container,
@@ -57,36 +59,37 @@ const SERVICES: {
   key: string;
   icon: LucideIcon;
   href: string;
-  image: string;
 }[] = [
   {
     key: "bangladesh",
     icon: HeartPulse,
     href: "/tourism/doctors",
-    image: "/tourism-1.png",
   },
   {
     key: "international",
     icon: Globe,
     href: "/tourism/medical-tourism",
-    image: "/tourism-2.png",
   },
   {
     key: "travelDesk",
     icon: Briefcase,
     href: "/tourism/air-tickets",
-    image: "/tourism-3.png",
   },
   {
     key: "telemedicine",
     icon: MonitorSmartphone,
     href: "/tourism/telemedicine",
-    image: "/tourism-4.png",
   },
 ];
 
 export function ServiceOverview() {
   const t = useTranslations("tourism.services");
+  const images = [
+    useSiteImage("tourism.service.1"),
+    useSiteImage("tourism.service.2"),
+    useSiteImage("tourism.service.3"),
+    useSiteImage("tourism.service.4"),
+  ];
   return (
     <Section py={SECTION_PY}>
       <Container>
@@ -119,7 +122,7 @@ export function ServiceOverview() {
                   }}
                 >
                   <Image
-                    src={s.image}
+                    src={images[i]}
                     alt={t(`${s.key}.title`)}
                     fill
                     sizes="(max-width: 860px) 92vw, 520px"
@@ -682,6 +685,7 @@ export function TravelSupport() {
 export function WhyChoose() {
   const t = useTranslations("tourism.whyChoose");
   const hub = useTranslations("tourism.hub");
+  const photo = useSiteImage("tourism.cta");
   const points = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
   return (
     <Section py={SECTION_PY}>
@@ -799,11 +803,18 @@ export function WhyChoose() {
             }}
           >
             <Image
-              src="/smiling-medical-team-portrait.jpeg"
+              src={photo}
               alt=""
               fill
               sizes="320px"
-              style={{ objectFit: "cover", objectPosition: "center 20%" }}
+              style={{
+                objectFit: "cover",
+                objectPosition: slotPosition(
+                  "tourism.cta",
+                  photo,
+                  "center 20%",
+                ),
+              }}
             />
             <div
               style={{

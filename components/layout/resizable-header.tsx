@@ -3,8 +3,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { Arrow, LocaleSwitcher } from "@/components/ui";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useSiteImage } from "@/lib/site-content/use-site";
 import { StorefrontAction } from "@/components/shop/storefront-action";
 import { UserMenu } from "@/components/layout/user-menu";
 import { ProductsMega } from "@/components/layout/products-mega";
@@ -42,28 +44,33 @@ const PANEL_DARK_VARS: React.CSSProperties = {
   "--color-surface-2": "rgba(255,255,255,0.08)",
 } as React.CSSProperties;
 
-// Only these nav items open a drawer (gate the chevron/aria on the NAME, not
+// Only these nav items open a drawer (gate the chevron/aria on the ID, not
 // link==='#': Spiber Kart has a real href yet still opens a drawer).
-const NAV_DRAWERS = new Set([
-  "Spiber Kart",
-  "Products & Solutions",
-  "Services",
-  "Company",
-]);
+const NAV_DRAWERS = new Set(["kart", "products", "services", "company"]);
 
 const MotionLink = motion.create(Link);
 
+// `id` drives the drawers and the DOM ids; `label` is the `nav.*` message, so a
+// translated or edited label can never change which drawer opens.
 const NAV_ITEMS = [
-  { name: "Home", link: "/" },
-  { name: "Spiber Kart", link: "/kart" },
-  { name: "Products & Solutions", link: "#" },
-  { name: "Services", link: "#" },
-  { name: "Blog", link: "/blog" },
-  { name: "Company", link: "#" },
+  { id: "home", label: "home", link: "/" },
+  { id: "kart", label: "marketplace", link: "/kart" },
+  { id: "products", label: "products", link: "#" },
+  { id: "services", label: "services", link: "#" },
+  { id: "blog", label: "blog", link: "/blog" },
+  { id: "company", label: "company", link: "#" },
 ];
 
 // Two-tone division scheme: products are teal, services are orange.
 type Tone = "teal" | "orange";
+
+/** A drawer entry's address; its words are `nav.menus.<key>` in the messages. */
+type MegaEntry = {
+  key: string;
+  href: string;
+  tone: Tone;
+  links?: { key: string; href: string }[];
+};
 
 type MegaItem = {
   key: string;
@@ -75,127 +82,78 @@ type MegaItem = {
   links?: { label: string; href: string }[];
 };
 
-const MEGA_MENUS: Record<string, MegaItem[]> = {
-  "Products & Solutions": [
-    {
-      key: "instruments",
-      kicker: "Medical Devices",
-      title: "Spiber Medtrade",
-      desc: "Clinical-grade medical and surgical equipment, calibrated for real clinical workloads and serviced for the long run.",
-      href: "/medtrade",
-      tone: "teal",
-    },
-    {
-      key: "systems",
-      kicker: "Digital Health",
-      title: "Spiber Digihealth",
-      desc: "HIS, EMR, and telemedicine platforms, plus custom digital-health builds hosted in Bangladesh.",
-      href: "/digihealth",
-      tone: "teal",
-    },
+const MEGA_MENUS: Record<"products" | "services", MegaEntry[]> = {
+  products: [
+    { key: "instruments", href: "/medtrade", tone: "teal" },
+    { key: "systems", href: "/digihealth", tone: "teal" },
   ],
-  Services: [
+  services: [
     {
       key: "academy",
-      kicker: "Training & Education",
-      title: "Spiber MedAcademy",
-      desc: "Accredited programmes and hands-on training for doctors, nurses, and biomedical technicians.",
       href: "/medacademy",
       tone: "orange",
       links: [
-        { label: "Browse courses", href: "/medacademy/courses" },
-        { label: "All programmes", href: "/medacademy" },
+        { key: "courses", href: "/medacademy/courses" },
+        { key: "programmes", href: "/medacademy" },
       ],
     },
     {
       key: "tourism",
-      kicker: "Medical Tourism",
-      title: "Spiber Tourism",
-      desc: "Curated treatment packages with accredited partner facilities, plus travel and air-ticket support.",
       href: "/tourism",
       tone: "orange",
       links: [
-        { label: "Medical tourism", href: "/tourism/medical-tourism" },
-        { label: "Find a doctor", href: "/tourism/doctors" },
-        { label: "Hospitals network", href: "/tourism/hospitals" },
-        { label: "Surgery & health packages", href: "/tourism/packages" },
-        { label: "Teleconsultation", href: "/tourism/telemedicine" },
-        { label: "Air tickets", href: "/tourism/air-tickets" },
-        { label: "Visa assistance", href: "/tourism/visa" },
-        { label: "Partner with us", href: "/tourism/partner" },
+        { key: "medicalTourism", href: "/tourism/medical-tourism" },
+        { key: "doctors", href: "/tourism/doctors" },
+        { key: "hospitals", href: "/tourism/hospitals" },
+        { key: "packages", href: "/tourism/packages" },
+        { key: "telemedicine", href: "/tourism/telemedicine" },
+        { key: "airTickets", href: "/tourism/air-tickets" },
+        { key: "visa", href: "/tourism/visa" },
+        { key: "partner", href: "/tourism/partner" },
       ],
     },
     {
       key: "health-corner",
-      kicker: "Wellness & Resources",
-      title: "Spiber Health Corner",
-      desc: "Trusted health information, wellness tips and everyday care resources — coming soon.",
       href: "/health-corner",
       tone: "orange",
-      links: [{ label: "Explore Health Corner", href: "/health-corner" }],
-    },
-  ],
-  Company: [
-    {
-      key: "about",
-      kicker: "Who we are",
-      title: "About us",
-      desc: "Our story, mission, and the leadership team behind Spiber Med.",
-      href: "/company/about",
-      tone: "teal",
-    },
-    {
-      key: "team",
-      kicker: "The people",
-      title: "Managing Body",
-      desc: "Meet the leadership team guiding Spiber Med.",
-      href: "/company/team",
-      tone: "teal",
-    },
-    {
-      key: "philosophy",
-      kicker: "What drives us",
-      title: "Corporate Philosophy",
-      desc: "The vision, mission, motto, and core values that guide every decision we make.",
-      href: "/company/corporate-philosophy",
-      tone: "teal",
-    },
-    {
-      key: "vision",
-      kicker: "Long-term vision",
-      title: "Design the Future 2040",
-      desc: "How we’re reshaping healthcare in Bangladesh and beyond on the road to 2040.",
-      href: "/company/vision-2040",
-      tone: "teal",
-    },
-    {
-      key: "career",
-      kicker: "Join the team",
-      title: "Career",
-      desc: "Open roles and what it’s like to build a healthier future with us.",
-      href: "/company/career",
-      tone: "teal",
-    },
-    {
-      key: "gallery",
-      kicker: "In pictures",
-      title: "Gallery",
-      desc: "Moments from our projects, installations, training, and milestones.",
-      href: "/company/gallery",
-      tone: "teal",
-    },
-    {
-      key: "events",
-      kicker: "What’s on",
-      title: "Events",
-      desc: "Conferences, workshops, and announcements from across Spiber Med.",
-      href: "/company/events",
-      tone: "teal",
+      links: [{ key: "explore", href: "/health-corner" }],
     },
   ],
 };
 
+// Company rows show a title and nothing else.
+const COMPANY_MENU = [
+  { key: "about", href: "/company/about" },
+  { key: "team", href: "/company/team" },
+  { key: "philosophy", href: "/company/corporate-philosophy" },
+  { key: "vision", href: "/company/vision-2040" },
+  { key: "career", href: "/company/career" },
+  { key: "gallery", href: "/company/gallery" },
+  { key: "events", href: "/company/events" },
+];
+
+function useMegaMenus() {
+  const t = useTranslations("nav.menus");
+  const withWords = (entry: MegaEntry): MegaItem => ({
+    ...entry,
+    kicker: t(`${entry.key}.kicker`),
+    title: t(`${entry.key}.title`),
+    desc: t(`${entry.key}.desc`),
+    links: entry.links?.map((l) => ({
+      label: t(`${entry.key}.links.${l.key}`),
+      href: l.href,
+    })),
+  });
+  return {
+    products: MEGA_MENUS.products.map(withWords),
+    services: MEGA_MENUS.services.map(withWords),
+    company: COMPANY_MENU.map((c) => ({ ...c, title: t(`${c.key}.title`) })),
+  };
+}
+
 export function ResizableHeader() {
+  const t = useTranslations("nav");
+  const menus = useMegaMenus();
   const [open, setOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState<string | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -224,10 +182,10 @@ export function ResizableHeader() {
     if (!megaOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        const name = megaOpen;
+        const id = megaOpen;
         setMegaOpen(null);
         suppressUntil.current = performance.now() + 250;
-        triggers.current.get(name)?.focus();
+        triggers.current.get(id)?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -254,33 +212,40 @@ export function ResizableHeader() {
     cancelClose();
     closeTimer.current = setTimeout(() => setMegaOpen(null), 200);
   };
-  const scheduleOpen = (name: string) => {
+  const scheduleOpen = (id: string) => {
     if (performance.now() < suppressUntil.current) return; // just Escaped — ignore the focus-restore reopen
     cancelClose();
     cancelOpen();
-    if (megaOpen && megaOpen !== name) {
-      setMegaOpen(name);
+    if (megaOpen && megaOpen !== id) {
+      setMegaOpen(id);
     } else if (!megaOpen) {
-      openTimer.current = setTimeout(() => setMegaOpen(name), 100);
+      openTimer.current = setTimeout(() => setMegaOpen(id), 100);
     }
   };
-  const onItemHover = (name: string | null) => {
-    if (name && NAV_DRAWERS.has(name)) scheduleOpen(name);
+  const onItemHover = (id: string | null) => {
+    if (id && NAV_DRAWERS.has(id)) scheduleOpen(id);
     else scheduleClose();
   };
-  const setTrigger = (name: string, el: HTMLAnchorElement | null) => {
-    if (el) triggers.current.set(name, el);
-    else triggers.current.delete(name);
+  const setTrigger = (id: string, el: HTMLAnchorElement | null) => {
+    if (el) triggers.current.set(id, el);
+    else triggers.current.delete(id);
   };
+
+  const navItems = NAV_ITEMS.map((item) => ({
+    id: item.id,
+    name: t(item.label),
+    link: item.link,
+  }));
+  const workspace = user ? workspaceFor(user) : null;
 
   return (
     <Navbar>
       <NavBody>
         <Logo />
         <NavItems
-          items={NAV_ITEMS}
+          items={navItems}
           drawerItems={NAV_DRAWERS}
-          openName={megaOpen}
+          openId={megaOpen}
           onTriggerRef={setTrigger}
           onItemHover={onItemHover}
           onItemClick={() => setOpen(false)}
@@ -290,6 +255,8 @@ export function ResizableHeader() {
 
       <MegaMenu
         open={megaOpen}
+        label={navItems.find((item) => item.id === megaOpen)?.name}
+        menus={menus}
         onMouseEnter={cancelClose}
         onMouseLeave={scheduleClose}
         onNavigate={() => setMegaOpen(null)}
@@ -305,18 +272,18 @@ export function ResizableHeader() {
         </MobileNavHeader>
         <MobileNavMenu isOpen={open} onClose={() => setOpen(false)}>
           <MobileLink href="/" onClick={() => setOpen(false)}>
-            Home
+            {t("home")}
           </MobileLink>
           <MobileDrawers
-            products={MEGA_MENUS["Products & Solutions"]}
-            services={MEGA_MENUS["Services"]}
+            products={menus.products}
+            services={menus.services}
             onNavigate={() => setOpen(false)}
           />
           <MobileLink href="/blog" onClick={() => setOpen(false)}>
-            Blog
+            {t("blog")}
           </MobileLink>
           <MobileCompanyDrawer
-            items={MEGA_MENUS.Company}
+            items={menus.company}
             onNavigate={() => setOpen(false)}
           />
           <div
@@ -324,7 +291,7 @@ export function ResizableHeader() {
           >
             {user ? (
               <Link
-                href={workspaceFor(user)?.href ?? "/account/orders"}
+                href={workspace?.href ?? "/account/orders"}
                 onClick={() => setOpen(false)}
                 style={{
                   flex: 1,
@@ -336,7 +303,9 @@ export function ResizableHeader() {
                   color: "var(--color-text)",
                 }}
               >
-                {workspaceFor(user)?.label ?? "My account"}
+                {workspace
+                  ? t(`workspace.${workspace.labelKey}`)
+                  : t("myAccount")}
               </Link>
             ) : (
               <button
@@ -358,7 +327,7 @@ export function ResizableHeader() {
                   cursor: "pointer",
                 }}
               >
-                Login
+                {t("login")}
               </button>
             )}
             <CtaButton style={{ flex: 1, justifyContent: "center" }} />
@@ -382,7 +351,7 @@ export function ResizableHeader() {
                 cursor: "pointer",
               }}
             >
-              Sign out
+              {t("signOut")}
             </button>
           )}
           <div style={{ marginTop: 14 }}>
@@ -422,24 +391,25 @@ function MobileLink({
 
 function MegaMenu({
   open,
+  label,
+  menus,
   onMouseEnter,
   onMouseLeave,
   onNavigate,
 }: {
   open: string | null;
+  label?: string;
+  menus: ReturnType<typeof useMegaMenus>;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onNavigate: () => void;
 }) {
   const reduce = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
-  const isProducts = open === "Products & Solutions";
-  const isMarketplace = open === "Spiber Kart";
-  const isCompany = open === "Company";
-  const services =
-    open && !isProducts && !isMarketplace && !isCompany
-      ? MEGA_MENUS[open]
-      : null;
+  const isProducts = open === "products";
+  const isMarketplace = open === "kart";
+  const isCompany = open === "company";
+  const services = open === "services" ? menus.services : null;
   const show = isProducts || isMarketplace || isCompany || !!services;
 
   // Shared positioning + fit for EVERY drawer. Anchor the panel's left edge
@@ -552,7 +522,7 @@ function MegaMenu({
             className="mega"
             id="mega-drawer"
             role="menu"
-            aria-label={open ?? undefined}
+            aria-label={label}
             // The home page mounts a global window Lenis (smooth-scroll, via the
             // Pillars ScrollStack) that otherwise hijacks the wheel/touch and
             // scrolls the PAGE instead of the hovered drawer column. This marker
@@ -580,13 +550,13 @@ function MegaMenu({
           >
             {isProducts ? (
               <ProductsMega
-                divisions={MEGA_MENUS["Products & Solutions"]}
+                divisions={menus.products}
                 onNavigate={onNavigate}
               />
             ) : isMarketplace ? (
               <MarketplaceMega onNavigate={onNavigate} />
             ) : isCompany ? (
-              <CompanyMega items={MEGA_MENUS.Company} onNavigate={onNavigate} />
+              <CompanyMega items={menus.company} onNavigate={onNavigate} />
             ) : (
               services && (
                 <ServicesMega items={services} onNavigate={onNavigate} />
@@ -600,16 +570,18 @@ function MegaMenu({
 }
 
 function Logo() {
+  const t = useTranslations("footer");
+  const src = useSiteImage("brand.wordmark");
   return (
     <Link
       href="/"
       className="relative z-20 flex items-center"
       style={{ paddingInline: 4, flexShrink: 0 }}
-      aria-label="SPIBER MED"
+      aria-label={t("logoAlt")}
     >
       <Image
-        src="/spibermed-wordmark.png"
-        alt="SPIBER MED"
+        src={src}
+        alt={t("logoAlt")}
         width={932}
         height={355}
         priority
@@ -640,6 +612,7 @@ function DesktopActions() {
 }
 
 function CtaButton({ style }: { style?: React.CSSProperties }) {
+  const t = useTranslations("nav");
   return (
     <MotionLink
       href="/contact"
@@ -662,7 +635,7 @@ function CtaButton({ style }: { style?: React.CSSProperties }) {
         ...style,
       }}
     >
-      Contact <Arrow />
+      {t("contact")} <Arrow />
     </MotionLink>
   );
 }

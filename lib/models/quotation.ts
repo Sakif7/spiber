@@ -40,14 +40,29 @@ export interface IQuotation {
     email: string;
     organization?: string;
     phone?: string;
+    /** Who the proposal is addressed to; absent on older requests. */
+    designation?: string;
+    department?: string;
   };
   items: IQuotationItem[];
-  deliveryLocation: { district: string; city?: string };
+  deliveryLocation: {
+    district: string;
+    city?: string;
+    /** Absent on older requests, which only asked for a district name. */
+    address?: string;
+    areaId?: string;
+  };
   timeline?: string;
   notes?: string;
   status: QuotationStatus;
+  /** A quote typed by hand, on requests from before they became sales orders. */
   quote?: IQuotationQuote | null;
   assignedTo?: mongoose.Types.ObjectId | string | null;
+  /** The sales order this became, and the lead it was raised for. */
+  salesOrderId?: mongoose.Types.ObjectId | string | null;
+  leadId?: mongoose.Types.ObjectId | string | null;
+  /** The language they asked in. */
+  locale?: string | null;
   activity: IQuotationNote[];
   attachments: { name: string; fileKey: string }[];
   deletedAt?: Date | null;
@@ -97,11 +112,15 @@ const quotationSchema = new Schema<IQuotation>(
       email: { type: String, required: true, lowercase: true, trim: true },
       organization: { type: String },
       phone: { type: String },
+      designation: { type: String },
+      department: { type: String },
     },
     items: { type: [quotationItemSchema], required: true },
     deliveryLocation: {
       district: { type: String, required: true },
       city: { type: String },
+      address: { type: String },
+      areaId: { type: String },
     },
     timeline: { type: String },
     notes: { type: String },
@@ -129,6 +148,14 @@ const quotationSchema = new Schema<IQuotation>(
       default: null,
       index: true,
     },
+    salesOrderId: {
+      type: Schema.Types.ObjectId,
+      ref: "SalesOrder",
+      default: null,
+      index: true,
+    },
+    leadId: { type: Schema.Types.ObjectId, ref: "SalesLead", default: null },
+    locale: { type: String, default: null },
     activity: {
       type: [
         new Schema<IQuotationNote>(

@@ -17,14 +17,15 @@ export type SessionUser = {
  * operations admin, employees their desk, sellers their portal. Null for a
  * customer. The navbar shows this as the way back from the public site —
  * an employee otherwise had no link to the portal once they landed here.
+ * `labelKey` names its words under `nav.workspace` in the messages.
  */
 export function workspaceFor(
   user: Pick<SessionUser, "roles" | "isAdmin" | "isEmployee">,
-): { href: string; label: string } | null {
-  if (user.isAdmin) return { href: "/admin", label: "Admin" };
-  if (user.isEmployee) return { href: "/admin/me", label: "My desk" };
+): { href: string; labelKey: "admin" | "desk" | "seller" } | null {
+  if (user.isAdmin) return { href: "/admin", labelKey: "admin" };
+  if (user.isEmployee) return { href: "/admin/me", labelKey: "desk" };
   if (user.roles.includes("seller"))
-    return { href: "/seller", label: "Seller portal" };
+    return { href: "/seller", labelKey: "seller" };
   return null;
 }
 

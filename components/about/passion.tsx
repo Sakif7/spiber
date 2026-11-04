@@ -4,22 +4,8 @@ import Image from "next/image";
 import { CSSProperties, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Container, Eyebrow, Reveal, Section } from "@/components/ui";
-
-/**
- * "Our Total Solution" — one bespoke image per pillar.
- * TODO: replace each placeholder with the final art (save to /public, swap src):
- *   01 Design     → /solution-design.jpg
- *   02 Equipment  → /solution-equipment.jpg
- *   03 Service    → /solution-service.jpg
- *   04 Support    → /solution-support.jpg
- * (Generation prompts were handed off alongside this change.)
- */
-const PILLAR_IMAGES = [
-  "/empty-hospital-ward-beds.jpeg", // Design (placeholder)
-  "/dialysis-machine-medical-equipment.jpeg", // Equipment (placeholder)
-  "/lab-technician-using-analyzer-machine.jpeg", // Service (placeholder)
-  "/nurse-holding-patient-hand-reassurance.jpeg", // Support (placeholder)
-];
+import { slotPosition } from "@/lib/hero-images";
+import { useSiteImage } from "@/lib/site-content/use-site";
 
 /**
  * "A Passion for Healthcare" — intro (copy + photo) followed by the
@@ -28,6 +14,14 @@ const PILLAR_IMAGES = [
 export function AboutPassion() {
   const t = useTranslations("about.passion");
   const pillars = t.raw("pillars") as Array<{ title: string; body: string }>;
+  const reception = useSiteImage("about.reception");
+  // "Our Total Solution": one photo per pillar, in the pillars' order.
+  const pillarImages = [
+    useSiteImage("about.passion.1"),
+    useSiteImage("about.passion.2"),
+    useSiteImage("about.passion.3"),
+    useSiteImage("about.passion.4"),
+  ];
 
   return (
     <Section style={{ background: "var(--color-surface)" }}>
@@ -78,7 +72,6 @@ export function AboutPassion() {
           </div>
 
           <Reveal delay={120}>
-            {/* TODO: swap placeholder for a real Spiber Med facility/team photo. */}
             <div
               style={{
                 position: "relative",
@@ -90,11 +83,18 @@ export function AboutPassion() {
               }}
             >
               <Image
-                src="/reception.png"
+                src={reception}
                 alt={t("imageAlt")}
                 fill
                 sizes="(max-width: 980px) 100vw, 46vw"
-                style={{ objectFit: "cover", objectPosition: "center 25%" }}
+                style={{
+                  objectFit: "cover",
+                  objectPosition: slotPosition(
+                    "about.reception",
+                    reception,
+                    "center 25%",
+                  ),
+                }}
               />
               {/* Brand wash at the foot of the photo. */}
               <div
@@ -155,7 +155,7 @@ export function AboutPassion() {
             {pillars.map((p, i) => (
               <Reveal key={p.title} delay={i * 90}>
                 <Pillar
-                  image={PILLAR_IMAGES[i]}
+                  image={pillarImages[i]}
                   index={i + 1}
                   title={p.title}
                   body={p.body}
@@ -226,7 +226,6 @@ function Pillar({
           overflow: "hidden",
         }}
       >
-        {/* TODO: bespoke per-pillar image (see PILLAR_IMAGES note above). */}
         <Image
           src={image}
           alt={title}

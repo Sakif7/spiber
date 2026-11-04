@@ -7,7 +7,7 @@ import { CtaButton } from "@/components/ui/cta-button";
 import { QtyStepper } from "./qty-stepper";
 import { useQuoteList } from "./use-quote-list";
 
-/** Quantity + "Add to quote" / "Request quotation" for Instruments detail. */
+/** Quantity + "Add to cart" / "Request proposal" for a product with no price or stock. */
 export function AddToQuoteBox({ productId }: { productId: string }) {
   const t = useTranslations("quotation");
   const router = useRouter();
@@ -67,7 +67,7 @@ export function AddToQuoteBox({ productId }: { productId: string }) {
             ✓ {t("addedToQuote")}
           </span>
           <Link
-            href="/medtrade/quote"
+            href="/medtrade/cart"
             style={{
               color: "var(--color-brand-deep)",
               textDecoration: "underline",

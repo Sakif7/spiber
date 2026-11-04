@@ -66,7 +66,12 @@ export function CreditApplyForm({
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.ok) {
-        setError(json?.error?.code ?? t("error"));
+        const code = json?.error?.code;
+        setError(
+          t.has(`uploadErrors.${code}`)
+            ? t(`uploadErrors.${code}`)
+            : t("error"),
+        );
         return;
       }
       setDocs((d) => ({ ...d, [label]: { label, ...json.data } }));

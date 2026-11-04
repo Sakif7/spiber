@@ -268,7 +268,7 @@ export function LessonPlayer({
                 borderRadius: "var(--r-lg)",
               }}
             >
-              Video processing…
+              {t("videoProcessing")}
             </div>
           ))}
 

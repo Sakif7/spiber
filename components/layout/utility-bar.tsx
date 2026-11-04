@@ -1,10 +1,14 @@
 import { useTranslations } from "next-intl";
 
 import { Container } from "@/components/ui";
+import { phoneHref } from "@/lib/site-content/company";
+import { useCompany } from "@/lib/site-content/use-site";
 import { SOCIALS } from "./social-links";
 
 export function UtilityBar() {
   const t = useTranslations("utilityBar");
+  const company = useCompany();
+  const phone = phoneHref(company.phone);
   return (
     <div
       style={{
@@ -35,7 +39,7 @@ export function UtilityBar() {
           }}
         >
           <a
-            href="mailto:info@spibermed.com"
+            href={`mailto:${company.email}`}
             style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
           >
             <svg
@@ -51,10 +55,10 @@ export function UtilityBar() {
                 strokeWidth="1.2"
               />
             </svg>
-            info@spibermed.com
+            {company.email}
           </a>
           <a
-            href="tel:+8801346092798"
+            href={`tel:${phone}`}
             style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
           >
             <svg
@@ -71,7 +75,7 @@ export function UtilityBar() {
                 strokeLinejoin="round"
               />
             </svg>
-            +8801346092798
+            {phone}
           </a>
           <span
             className="util-hide-sm"
@@ -100,12 +104,13 @@ export function UtilityBar() {
         >
           <span style={{ opacity: 0.7 }}>{t("hours")}</span>
           <span style={{ display: "flex", gap: 8 }}>
-            {SOCIALS.map((s) => (
-              <span
-                key={s.key}
-                title={s.label}
-                aria-label={s.label}
-                style={{
+            {SOCIALS.map((s) => {
+              // A plain tile until the company record has this profile's link.
+              const url = company.socials[s.key]?.trim();
+              const tile = {
+                title: s.label,
+                "aria-label": s.label,
+                style: {
                   width: 18,
                   height: 18,
                   borderRadius: 4,
@@ -113,11 +118,24 @@ export function UtilityBar() {
                   placeItems: "center",
                   background: "rgba(255,255,255,.06)",
                   color: "rgba(255,255,255,.85)",
-                }}
-              >
-                {s.icon(11)}
-              </span>
-            ))}
+                },
+              };
+              return url ? (
+                <a
+                  key={s.key}
+                  {...tile}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {s.icon(11)}
+                </a>
+              ) : (
+                <span key={s.key} {...tile}>
+                  {s.icon(11)}
+                </span>
+              );
+            })}
           </span>
         </div>
       </Container>

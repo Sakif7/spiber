@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CtaButton } from "@/components/ui/cta-button";
@@ -13,6 +14,8 @@ const field = { display: "grid", gap: 6 } as const;
  * stays signed in.
  */
 export function PasswordForm() {
+  const t = useTranslations("account.password");
+  const account = useTranslations("account");
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -23,11 +26,11 @@ export function PasswordForm() {
     e.preventDefault();
     setError(null);
     if (next.length < 8) {
-      setError("New password must be at least 8 characters.");
+      setError(t("tooShort"));
       return;
     }
     if (next !== confirm) {
-      setError("New passwords don't match.");
+      setError(t("mismatch"));
       return;
     }
     setState("saving");
@@ -41,8 +44,8 @@ export function PasswordForm() {
       if (!res.ok || !json?.ok) {
         setError(
           json?.error?.code === "invalid_current"
-            ? "Your current password is incorrect."
-            : "Could not change the password. Please try again.",
+            ? t("wrongCurrent")
+            : t("failed"),
         );
         setState("idle");
         return;
@@ -53,7 +56,7 @@ export function PasswordForm() {
       setState("saved");
       window.setTimeout(() => setState("idle"), 4000);
     } catch {
-      setError("Network error. Please try again.");
+      setError(account("networkError"));
       setState("idle");
     }
   }
@@ -61,7 +64,7 @@ export function PasswordForm() {
   return (
     <form onSubmit={onSubmit} style={{ display: "grid", gap: "var(--s-4)" }}>
       <div style={field}>
-        <Label htmlFor="pw-current">Current password</Label>
+        <Label htmlFor="pw-current">{t("current")}</Label>
         <Input
           id="pw-current"
           type="password"
@@ -71,7 +74,7 @@ export function PasswordForm() {
         />
       </div>
       <div style={field}>
-        <Label htmlFor="pw-new">New password</Label>
+        <Label htmlFor="pw-new">{t("new")}</Label>
         <Input
           id="pw-new"
           type="password"
@@ -85,11 +88,11 @@ export function PasswordForm() {
             color: "var(--color-text-subtle)",
           }}
         >
-          At least 8 characters. Changing it signs out your other devices.
+          {t("hint")}
         </span>
       </div>
       <div style={field}>
-        <Label htmlFor="pw-confirm">Confirm new password</Label>
+        <Label htmlFor="pw-confirm">{t("confirm")}</Label>
         <Input
           id="pw-confirm"
           type="password"
@@ -105,7 +108,7 @@ export function PasswordForm() {
       )}
       <div style={{ display: "flex", alignItems: "center", gap: "var(--s-4)" }}>
         <CtaButton type="submit" variant="secondary">
-          {state === "saving" ? "Changing…" : "Change password"}
+          {state === "saving" ? t("changing") : t("submit")}
         </CtaButton>
         {state === "saved" && (
           <span
@@ -114,7 +117,7 @@ export function PasswordForm() {
               fontSize: "var(--fs-small)",
             }}
           >
-            Password changed. Other devices were signed out.
+            {t("saved")}
           </span>
         )}
       </div>

@@ -291,7 +291,7 @@ These are the things the owner has had to repeat. Treat them as hard rules.
   appends it at send. The logo is `img[data-mail-logo]`, sent as an inline
   `cid:` part — `sanitizeOutgoingHtml(html, { logoCid })` drops every other
   image. Never a remote image.
-- **Super-admin only:** Documents vault, Sales, People/HR, hard-delete.
+- **Super-admin only:** Documents vault, Sales, People/HR, Website, hard-delete.
 - **Employees have one company address.** Creating an Employee creates
   `businessEmail` (= portal login = mailbox on the company mail server), the
   `employee`-role User and a 24 h invite to the **personal** `email`. The app
@@ -404,6 +404,35 @@ These are the things the owner has had to repeat. Treat them as hard rules.
   Blog › Ads (`adsense`); the publisher ID alone serves `/ads.txt`. Never on
   shops, checkout or accounts; the label may only read "Advertisements" (or
   "Sponsored links"). Auto ads stay off in AdSense. Log 2026-10-27.
+- **Website content is data laid over code** (Company › Website, super admins
+  only; an edit is live at once, logged and undoable). Anything a visitor reads
+  is a catalogue string (`messages/*.json`), a photo slot
+  (`lib/site-content/images.ts`), company details
+  (`lib/site-content/company.ts`) or a record (the Managing body is
+  `TeamMember`; `lib/team.ts` holds the built-ins, copied in on the first admin
+  open) — **never a literal in a public component**. `site_content` rows are laid
+  over the catalogue in `i18n/request.ts` (`siteMessages`, memo on `globalThis`
+  because route handlers and pages are separate bundles; a write bumps its
+  generation). Text is checked with ICU (`validate.ts`: no slot the original
+  lacks). A list can change length only if it is in `RESIZABLE_LISTS`; the others
+  are index-aligned with code. **Edit on the live site** is Next's `draftMode()`
+  cookie, set only for a super admin and role-checked again (`canEditSite`): every
+  string then carries its path in invisible characters (`stega.ts`), read back
+  off the DOM by `components/site-editor/site-edit-overlay.tsx`; photos are matched
+  by address. A visitor never receives the marks. Not editable there: layout,
+  colours, page and menu structure, link targets, the user guide, chat replies,
+  legal and bank details.
+- **Medtrade sells two ways.** Buying online needs a price **and** stock; anything
+  else is a **proposal request** (one header cart, two lists; a `Quotation`, shown
+  in **Sales › Requests**, super admins only; the old typed quote is gone). **Staff
+  confirm the lead** at Create sales order (`sales-request.service.ts`): an existing
+  one matched by phone (last ten digits), email or organisation and never
+  overwritten, else a prefilled new one (`sourceName: "Website: Medtrade"`). Nothing
+  is created on submit, so spam makes no leads. **The customer answers** on
+  `/proposal/<token>` (`proposal-response.service.ts`; website-born orders only; an
+  expired proposal cannot be accepted; the answer pins version and total). **Staff
+  invoice**, never automatically. An order totalling zero cannot be invoiced,
+  whatever its kind (`no_price`).
 - **Seed data: none in prod.** Empty catalogues show "Coming soon".
 
 ## Stack
@@ -446,6 +475,8 @@ Code at repo root, `@/* → ./*`.
 | Pluggable seams | `lib/payments` · `lib/storage` · `lib/video` · `lib/mailer` · `lib/travel` · `lib/chat` · `lib/fulfillment`                                                                                                                                                                                             |
 | Payroll         | periods `lib/hr/cycles.ts` · `lib/services/hr/{payroll,pay-schedule,payout}.service.ts` · pages `(ops)/company/people/{payroll,payouts}` · portal `(staff)/me/payslips`                                                                                                                                 |
 | Documents       | `lib/documents/{types,extensions,chrome,pager,render}.ts` · `lib/documents/print/*` (Chromium) · `lib/services/documents/*` · editor `components/admin/documents/*` · fonts `public/fonts/docs` · dashboard loader `lib/services/company-dashboard.service.ts`                                          |
+| Website editor  | `lib/site-content/*` · `lib/services/{site-content,team}.service.ts` · pages `(ops)/company/website/*` · forms `components/admin/website/*` · live overlay `components/site-editor/*`                                                                                                                   |
+| Requests        | `lib/services/{sales-request,proposal-response}.service.ts` · pages `(ops)/company/sales/requests/*` · customer page `(site)/proposal/[token]` · cart `components/shop/medtrade-cart.tsx`                                                                                                               |
 | i18n            | `messages/{en,bn,ja}.json`, `i18n/routing.ts` is the locale source of truth                                                                                                                                                                                                                             |
 | Tests           | `tests/*.test.ts` (vitest, serial; **gitignored** along with `e2e/`)                                                                                                                                                                                                                                    |
 | Scripts         | `scripts/*.mjs` — most are dry-run by default (`--commit` to write, `--force-prod` for a non-local host); `sync-indexes`, `seed`, `create-admin`, `demo-seed*`, `dev-sandbox` write as soon as they run                                                                                                 |
@@ -703,6 +734,17 @@ tests`, `npm test`, and the browser pass above. Then `git status`.
   node static children and let the render prop only remove. No React hooks
   in `lib/pdf/engine` — routes import it as a server module.
 
+- next-intl refuses a **dot in a catalogue key** (`INVALID_KEY`, dev only): data
+  keyed by a dotted slot goes in a list (`__site.images` is `{ slot, src }[]`).
+- A layout that calls `requireSuperAdmin(` marks its whole tree as super-admin for
+  `tests/super-admin-pages.test.ts`; the public layout asks through `canEditSite()`.
+- **A page's text nodes include Next's data scripts** — in edit mode one string of
+  350 KB holding every marked text. Walking the DOM without skipping `script`
+  froze the tab ("All text here", 2026-11-04). And `elementsFromPoint` misses
+  anything with `pointer-events: none` (many photos under a scrim) and returns what
+  an opaque card hides: the overlay turns pointer events on for images while
+  editing and stops at the first opaque background.
+
 **CSS / layout**
 
 - Tailwind v4: an **unlayered** element rule beats every utility regardless of
@@ -736,6 +778,11 @@ clip }` that makes body the sticky containing block: a menu inside a sticky
 
 **Playwright**
 
+- In edit mode visible text ends in invisible marks: `getByText` with an exact
+  string misses (use a regex), and strip U+2060–U+2064 before comparing.
+- Visiting `/bn` sets the locale cookie, and `/x` then redirects: a fresh context
+  per locale. `window.confirm` and `beforeunload` stop the MCP browser until the
+  dialog is handled; set `window.confirm = () => true` first.
 - `DataTable` renders a desktop table **and** a hidden mobile card list, so
   every row locator matches twice: scope to `main table` / `:visible`, and
   scope admin buttons to `main` (sidebar items share names).

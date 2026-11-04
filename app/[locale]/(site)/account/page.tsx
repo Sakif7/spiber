@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import {
   Package,
@@ -28,12 +28,12 @@ import { bcp47 } from "@/lib/i18n/intl-locale";
 export const dynamic = "force-dynamic";
 
 const QUICK_LINKS = [
-  { href: "/account/orders", label: "Orders", icon: Package },
-  { href: "/account/quotations", label: "Quotations", icon: FileText },
-  { href: "/account/wishlist", label: "Wishlist", icon: Heart },
-  { href: "/account/courses", label: "My courses", icon: GraduationCap },
-  { href: "/account/software", label: "Software", icon: MonitorSmartphone },
-  { href: "/account/cases", label: "Medical cases", icon: Stethoscope },
+  { href: "/account/orders", label: "orders", icon: Package },
+  { href: "/account/quotations", label: "quotations", icon: FileText },
+  { href: "/account/wishlist", label: "wishlist", icon: Heart },
+  { href: "/account/courses", label: "courses", icon: GraduationCap },
+  { href: "/account/software", label: "software", icon: MonitorSmartphone },
+  { href: "/account/cases", label: "cases", icon: Stethoscope },
 ] as const;
 
 const card: React.CSSProperties = {
@@ -60,6 +60,7 @@ export default async function AccountPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const activeLocale = locale as Locale;
+  const t = await getTranslations({ locale, namespace: "account" });
 
   const session = await getSessionUser();
   if (!session) {
@@ -113,17 +114,20 @@ export default async function AccountPage({
 
   return (
     <>
-      <PageHeader title="My account" breadcrumbs={[{ label: "Account" }]} />
+      <PageHeader
+        title={t("title")}
+        breadcrumbs={[{ label: t("breadcrumb") }]}
+      />
       <Section py="clamp(48px, 6vw, 80px)">
         <Container>
           <div className="equal-2col" style={{ alignItems: "start" }}>
             <div style={{ display: "grid", gap: "var(--s-5)" }}>
               <div style={card}>
-                <h2 style={cardTitle}>Profile</h2>
+                <h2 style={cardTitle}>{t("profileTitle")}</h2>
                 <ProfileForm initial={initial} />
               </div>
               <div style={card}>
-                <h2 style={cardTitle}>Security</h2>
+                <h2 style={cardTitle}>{t("securityTitle")}</h2>
                 <PasswordForm />
               </div>
             </div>
@@ -131,36 +135,36 @@ export default async function AccountPage({
             <div style={{ display: "grid", gap: "var(--s-5)" }}>
               {/* Medtrade credit facility — status, or a way in. */}
               <div style={card}>
-                <h2 style={cardTitle}>Medtrade credit</h2>
+                <h2 style={cardTitle}>{t("credit.title")}</h2>
                 {creditAccount && creditAccount.status === "active" ? (
                   <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    Active — you can pay on terms (Net {creditAccount.termsDays}
-                    ) at Medtrade checkout.
+                    {t("credit.active", { days: creditAccount.termsDays })}
                   </p>
                 ) : creditAccount ? (
                   <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    Your credit facility is on hold. Please contact us; cash on
-                    delivery is still available.
+                    {t("credit.onHold")}
                   </p>
                 ) : (
                   <p style={{ margin: 0, color: "var(--color-text-muted)" }}>
-                    Buy equipment now and settle on agreed terms.{" "}
-                    <Link
-                      href="/medtrade/credit-facility"
-                      style={{
-                        color: "var(--color-brand-deep)",
-                        fontWeight: 600,
-                      }}
-                    >
-                      Apply for a credit facility
-                    </Link>
-                    .
+                    {t.rich("credit.pitch", {
+                      link: (chunks) => (
+                        <Link
+                          href="/medtrade/credit-facility"
+                          style={{
+                            color: "var(--color-brand-deep)",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                    })}
                   </p>
                 )}
               </div>
 
               <div style={card}>
-                <h2 style={cardTitle}>Your account</h2>
+                <h2 style={cardTitle}>{t("linksTitle")}</h2>
                 <div
                   style={{
                     display: "grid",
@@ -192,14 +196,14 @@ export default async function AccountPage({
                         style={{ color: "var(--color-brand)" }}
                         aria-hidden
                       />
-                      {label}
+                      {t(`links.${label}`)}
                     </Link>
                   ))}
                 </div>
               </div>
 
               <div style={card}>
-                <h2 style={cardTitle}>Recent orders</h2>
+                <h2 style={cardTitle}>{t("recent.title")}</h2>
                 {recent.length === 0 ? (
                   <p
                     style={{
@@ -208,12 +212,12 @@ export default async function AccountPage({
                       fontSize: "var(--fs-body-sm)",
                     }}
                   >
-                    No orders yet.{" "}
+                    {t("recent.empty")}{" "}
                     <Link
                       href="/kart"
                       style={{ color: "var(--color-brand-deep)" }}
                     >
-                      Shop Spiber Kart
+                      {t("recent.shop")}
                     </Link>
                   </p>
                 ) : (
@@ -249,7 +253,9 @@ export default async function AccountPage({
                             textTransform: "capitalize",
                           }}
                         >
-                          {o.status}
+                          {t.has(`orderStatus.${o.status}`)
+                            ? t(`orderStatus.${o.status}`)
+                            : o.status}
                           {o.createdAt
                             ? ` · ${dateFmt.format(new Date(o.createdAt))}`
                             : ""}
@@ -274,7 +280,7 @@ export default async function AccountPage({
                         color: "var(--color-brand-deep)",
                       }}
                     >
-                      View all orders →
+                      {t("recent.viewAll")}
                     </Link>
                   </div>
                 )}

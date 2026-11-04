@@ -41,6 +41,7 @@ export default async function AccountQuotationsPage({
   setRequestLocale(locale);
   const l = locale as Locale;
   const t = await getTranslations({ locale, namespace: "quotation" });
+  const a = await getTranslations({ locale, namespace: "account" });
 
   const user = await getSessionUser();
   if (!user) {
@@ -54,7 +55,7 @@ export default async function AccountQuotationsPage({
       <PageHeader
         title={t("myQuotations")}
         breadcrumbs={[
-          { label: "Account", href: "/account" },
+          { label: a("breadcrumb"), href: "/account" },
           { label: t("myQuotations") },
         ]}
       />

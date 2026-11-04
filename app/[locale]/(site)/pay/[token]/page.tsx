@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { formatBDT } from "@/lib/money";
 import { bcp47 } from "@/lib/i18n/intl-locale";
-import { CONTACT } from "@/lib/contact";
+import { getCompany } from "@/lib/site-content/site-data";
 import type { Locale } from "@/i18n/routing";
 import { payLinkView } from "@/lib/services/payment-link.service";
 import { PayNowPanel } from "@/components/payments/pay-now-panel";
@@ -12,11 +13,19 @@ export const dynamic = "force-dynamic";
 
 // One client's bill: never indexed, and the token in the address never
 // travels to PayStation (or anywhere else) in a Referer header.
-export const metadata = {
-  title: "Pay online",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "payments.link" });
+  return {
+    title: t("metaTitle"),
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 
 /**
  * A pay link: what is being paid, how much, and the Pay button — or, once it
@@ -39,6 +48,7 @@ export default async function PayLinkPage({
 
   const view = await payLinkView(token);
   if (!view) notFound();
+  const company = await getCompany();
 
   const done = view.state === "paid" || view.state === "settled";
   // A withdrawn or out-of-date link's figures are no longer what is owed.
@@ -195,8 +205,8 @@ export default async function PayLinkPage({
           }}
         >
           {t("contact", {
-            email: quote ? CONTACT.generalEmail : CONTACT.salesEmail,
-            phone: CONTACT.phone,
+            email: quote ? company.email : company.salesEmail,
+            phone: company.phone,
           })}
         </p>
       </Container>

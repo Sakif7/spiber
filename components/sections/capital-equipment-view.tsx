@@ -143,7 +143,7 @@ export function CapitalEquipmentView({
                     href={`/medtrade/product/${it.slug}`}
                     image={it.image}
                     imageAlt={it.name}
-                    placeholderLabel={it.catLabel || "Instrument"}
+                    placeholderLabel={it.catLabel || t("placeholderLabel")}
                     placeholderTone={it.tone}
                     imageTopLeft={
                       it.featured ? (

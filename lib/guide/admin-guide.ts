@@ -8,7 +8,7 @@ import type { Guide } from "./types";
 export const ADMIN_GUIDE: Guide = {
   title: "Super admin guide",
   lede: "How the admin is laid out, and how to run the day-to-day work across all six divisions.",
-  updated: "Last checked against the running app on 5 September 2026.",
+  updated: "Last checked against the running app on 4 November 2026.",
   sections: [
     {
       id: "layout",
@@ -123,31 +123,24 @@ export const ADMIN_GUIDE: Guide = {
 
     {
       id: "quotations",
-      title: "Quotations",
-      lede: "The Medtrade sales pipeline. This is where price-on-request items are actually priced.",
+      title: "Proposal requests",
+      lede: "Company › Sales › Requests. Anything on Medtrade with no price or no stock can only be asked for, and this is where those requests land.",
       blocks: [
         {
           kind: "steps",
           steps: [
-            "Open a request to see what was asked for and who asked.",
-            "Each line shows the list price and the floor price, so you know how far you can come down before you quote.",
-            "Assign it to yourself, add notes as the conversation goes on, and move it through new, quoted, negotiating and then won or lost.",
-            "Use the quote panel to set the amount, how long it is valid and an optional PDF, then send it.",
+            "Open a request to see what was asked for and who asked. Each line shows the list and floor price where the product has them.",
+            "Press Create sales order. If the phone, email or hospital name matches a lead, it is offered; nothing on that lead changes. Otherwise choose A new client: the lead form is already filled in from the request, so check it, especially the client code, which goes into every invoice number.",
+            "On the sales order, type today's price on each line. A product you hold stock of stays a catalogue line and reserves stock at invoicing; anything else is an external line and moves no stock.",
+            "Generate the proposal and email it as usual. The email carries a link where the customer can accept it or ask for changes.",
+            "When they answer, the bell tells you and the order shows what they said. An accepted order is ready for Create invoice. The invoice is always raised by a person: check the AIT and their purchase-order number first.",
+            "Send a payment link from the order's menu if they want to pay online.",
           ],
-        },
-        {
-          kind: "figure",
-          figure: {
-            src: "admin-quotation-detail",
-            caption:
-              "Pricing a quotation. The list and floor prices are shown per line so your room to negotiate is explicit.",
-            wide: true,
-          },
         },
         {
           kind: "callout",
           tone: "note",
-          body: "The floor price is set on the product, not here. It never discounts anything by itself; it only tells whoever is quoting how low they may go.",
+          body: "A proposal can only be accepted until its validity runs out, because prices move. After that the customer can only ask for new prices. If the order changes after they accept, the order page says so: send a new proposal.",
         },
       ],
     },
@@ -426,6 +419,52 @@ export const ADMIN_GUIDE: Guide = {
           tone: "warning",
           title: "Patient documents",
           body: "Medical reports are encrypted in private storage and are never public files. They open only through a gated link, only for the assigned case manager, an unassigned case, or a super admin. Every view is written to the audit log before the file is served, so if the log cannot be written the file is not served either.",
+        },
+      ],
+    },
+
+    {
+      id: "website",
+      title: "The website",
+      lede: "Company › Website. What the public site says and shows, without touching code. Changes are live as soon as they are saved.",
+      blocks: [
+        {
+          kind: "definitions",
+          items: [
+            {
+              term: "Edit on the live site",
+              def: "On the Text page. Opens the home page in edit mode for your browser only: click any text or photo to change it, use Browse to follow links to another page, and All text here for anything a click cannot reach. Press Done to leave.",
+            },
+            {
+              term: "Text",
+              def: "Every word on the site, in English, Bangla and Japanese. Type the words you can see on the page to find them. Change the English and the other languages keep their old text until you update their tabs too.",
+            },
+            {
+              term: "Photos",
+              def: "The photos the pages draw themselves. A product, blog post or team photo is changed on that record.",
+            },
+            {
+              term: "Managing body",
+              def: "Everyone on the Managing Body page, with their photo, title and bio. Turn on Show on the landing page for those who also appear on the home page. A photo can be zoomed and moved to frame the face.",
+            },
+            {
+              term: "Company details",
+              def: "Phone numbers, emails, offices and social profile links. Registration and bank details print on invoices and stay in the code.",
+            },
+            {
+              term: "Homepage sections",
+              def: "Hide or reorder the sections of the home page.",
+            },
+            {
+              term: "Change history",
+              def: "Everything anyone changed, with Undo. An undo is listed too, so it can be undone.",
+            },
+          ],
+        },
+        {
+          kind: "callout",
+          tone: "note",
+          body: "A text with something like {count} in it must keep it: the site fills that in. A list can only grow where a new entry would work; the others can be reworded but not added to. Layout, colours and the page structure stay in the code.",
         },
       ],
     },

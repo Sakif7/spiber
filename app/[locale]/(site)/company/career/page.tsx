@@ -11,6 +11,7 @@ import { MapPin, Briefcase } from "lucide-react";
 import { listOpenJobs } from "@/lib/repositories/career.repo";
 import { localize } from "@/lib/schemas/localized";
 import { namespaceMetadata } from "@/lib/seo/metadata";
+import { getSiteImage } from "@/lib/site-content/site-data";
 import { logger } from "@/lib/log";
 import type { Locale } from "@/i18n/routing";
 
@@ -58,6 +59,7 @@ export default async function CareerIndex({
   }
 
   const showEmpty = result.items.length === 0 && !q;
+  const heroImage = await getSiteImage("career.hero");
 
   const chip: React.CSSProperties = {
     display: "inline-flex",
@@ -73,7 +75,7 @@ export default async function CareerIndex({
         eyebrow={nav("company")}
         title={t("hero.title")}
         description={t("hero.description")}
-        image="/smiling-medical-team-portrait.jpeg"
+        image={heroImage}
         imageAlt={t("hero.title")}
         breadcrumbs={[
           { label: nav("home"), href: "/" },

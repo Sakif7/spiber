@@ -1,4 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
+import { getSessionUser } from "@/lib/auth/current-user";
+import { isSuperAdmin } from "@/lib/auth/rbac";
 import {
   Banknote,
   ShoppingBag,
@@ -138,11 +140,16 @@ export default async function AdminDashboard({
       count: kpis.openRefundRequests,
       href: "/admin/orders",
     },
-    {
-      label: "New quotation requests",
-      count: kpis.newQuotations,
-      href: "/admin/quotations?status=new",
-    },
+    // Requests are Sales: a plain admin could not open them.
+    ...(isSuperAdmin(await getSessionUser())
+      ? [
+          {
+            label: "New proposal requests",
+            count: kpis.newQuotations,
+            href: "/admin/company/sales/requests?status=new",
+          },
+        ]
+      : []),
     {
       label: "Seller products awaiting review",
       count: kpis.pendingSellerProducts,

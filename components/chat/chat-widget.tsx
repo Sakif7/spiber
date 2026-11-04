@@ -12,6 +12,7 @@
  * so we never set state in an effect (the repo's React-Compiler lint); the only
  * effects here are DOM-only (focus, autoscroll, Escape) and event wiring.
  */
+import { useCompany } from "@/lib/site-content/use-site";
 import {
   useCallback,
   useEffect,
@@ -51,11 +52,10 @@ import {
   toggleOpen,
 } from "./chat-store";
 
-const WHATSAPP_NUMBER = "8801346092798";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-function waUrl(text: string): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+function waUrl(number: string, text: string): string {
+  return `https://wa.me/${number.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
 /** The actual two-tone WhatsApp mark (brand green bubble + white handset). */
@@ -296,6 +296,7 @@ function actionBtnStyle(primary: boolean): React.CSSProperties {
 /* ── Main widget ─────────────────────────────────────────────────────────── */
 
 export function ChatWidget() {
+  const whatsapp = useCompany().whatsapp;
   const t = useTranslations("chat");
   const locale = useLocale();
   const pathname = usePathname();
@@ -443,7 +444,7 @@ export function ChatWidget() {
           return (
             <a
               key={key}
-              href={waUrl(action.text ?? t("whatsappPrefill"))}
+              href={waUrl(whatsapp, action.text ?? t("whatsappPrefill"))}
               target="_blank"
               rel="noreferrer"
               style={{
@@ -491,7 +492,7 @@ export function ChatWidget() {
           return null;
       }
     },
-    [openAuthModal, pathname, send, t],
+    [openAuthModal, pathname, send, t, whatsapp],
   );
 
   const renderBot = useCallback(
@@ -651,7 +652,7 @@ export function ChatWidget() {
                 </div>
               </div>
               <a
-                href={waUrl(t("whatsappPrefill"))}
+                href={waUrl(whatsapp, t("whatsappPrefill"))}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={t("whatsapp")}

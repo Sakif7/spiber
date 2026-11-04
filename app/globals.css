@@ -922,6 +922,18 @@ html[data-locale="ja"] h6 {
     grid-template-columns: 1fr 1fr !important;
   }
 }
+/* A long unbroken line in a card (a director's name) must not widen its track
+   past the phone's edge. */
+.card-grid > * {
+  min-width: 0;
+}
+/* At two-up there is no room for a name on one line, and a name is not cut short. */
+@media (max-width: 640px) {
+  .team-card-name {
+    white-space: normal !important;
+    min-height: 2.5em;
+  }
+}
 @media (max-width: 339px) {
   .card-grid.equal-3col,
   .card-grid.equal-4col,

@@ -4,19 +4,10 @@ import { ReactNode, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { Link } from "@/i18n/navigation";
-import { Reveal } from "@/components/ui";
-import { TEAM_MEMBERS } from "@/lib/team";
+import { Placeholder, Reveal } from "@/components/ui";
+import type { TeamMemberView } from "@/lib/team";
 
 type Social = { label: string; href: string; icon: ReactNode };
-
-export type TeamMember = {
-  name: string;
-  role: string;
-  image: string;
-  bio: string;
-  socials: Social[];
-};
 
 const LinkedInIcon = (
   <svg
@@ -45,56 +36,21 @@ const EmailIcon = (
   </svg>
 );
 
-const SOCIAL_ICONS: ReactNode[] = [LinkedInIcon, EmailIcon];
-
 /**
- * Resolve the localized role/bio/socials onto the `TEAM_MEMBERS` base list.
- * Exported so the carousel rendition renders identical cards from the same data.
- */
-export function useTeamMembers(limit?: number): TeamMember[] {
-  const t = useTranslations("home.management");
-
-  const members = t.raw("members") as Array<{
-    role: string;
-    bio: string;
-    socials: { label: string }[];
-  }>;
-
-  const team = TEAM_MEMBERS.map((m, i) => ({
-    ...m,
-    role: members[i].role,
-    bio: members[i].bio,
-    socials: members[i].socials.map((s, j) => ({
-      label: s.label,
-      href: "/company/about",
-      icon: SOCIAL_ICONS[j],
-    })),
-  }));
-
-  return typeof limit === "number" ? team.slice(0, limit) : team;
-}
-
-/**
- * The managing-body card grid — shared by the homepage `Management` section
- * and the dedicated `/company/team` page so both use the exact same 3D
- * hover-reveal cards. Reads roles/bios/socials from `home.management.members`
- * (index-aligned with `TEAM_MEMBERS`).
+ * The managing-body card grid on the `/company/team` page, using the same 3D
+ * hover-reveal cards as the homepage marquee. The list comes from the server
+ * (`getPublicTeam`), edited in Company › Website › Managing body.
  *
  * `columns` sets the desktop track count (the `.equal-Ncol` classes collapse it
- * to 2-up then 1-up on smaller screens); `limit` shows only the first N members,
- * which is how the homepage keeps its original card size while the full team
- * page shows everyone. See `components/sections/management.tsx` for the
- * homepage renditions.
+ * to 2-up then 1-up on smaller screens).
  */
 export function TeamGrid({
+  team,
   columns = 5,
-  limit,
 }: {
+  team: TeamMemberView[];
   columns?: 3 | 4 | 5 | 6;
-  limit?: number;
 }) {
-  const team = useTeamMembers(limit);
-
   return (
     <div
       className={`card-grid equal-${columns}col`}
@@ -106,7 +62,7 @@ export function TeamGrid({
       }}
     >
       {team.map((member, i) => (
-        <Reveal key={member.name} delay={i * 80}>
+        <Reveal key={member.id} delay={i * 80}>
           <TeamCard member={member} />
         </Reveal>
       ))}
@@ -114,7 +70,8 @@ export function TeamGrid({
   );
 }
 
-export function TeamCard({ member }: { member: TeamMember }) {
+export function TeamCard({ member }: { member: TeamMemberView }) {
+  const t = useTranslations("home.management");
   const ref = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   const mx = useMotionValue(0);
@@ -138,6 +95,29 @@ export function TeamCard({ member }: { member: TeamMember }) {
     mx.set(0);
     my.set(0);
   };
+
+  // Only what was really filled in: a card with nothing to reveal stays still.
+  const socials: Social[] = [
+    ...(member.linkedinUrl
+      ? [
+          {
+            label: t("linkedin"),
+            href: member.linkedinUrl,
+            icon: LinkedInIcon,
+          },
+        ]
+      : []),
+    ...(member.email
+      ? [
+          {
+            label: t("email"),
+            href: `mailto:${member.email}`,
+            icon: EmailIcon,
+          },
+        ]
+      : []),
+  ];
+  const hasReveal = Boolean(member.bio) || socials.length > 0;
 
   return (
     <motion.div
@@ -193,13 +173,29 @@ export function TeamCard({ member }: { member: TeamMember }) {
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             style={{ position: "absolute", inset: 0 }}
           >
-            <Image
-              src={member.image}
-              alt={`${member.name} — ${member.role}`}
-              fill
-              sizes="(max-width: 980px) 50vw, 260px"
-              style={{ objectFit: "cover", objectPosition: "center top" }}
-            />
+            {member.photo ? (
+              <Image
+                src={member.photo}
+                alt={`${member.name} — ${member.role}`}
+                fill
+                sizes="(max-width: 980px) 50vw, 300px"
+                style={{
+                  objectFit: "cover",
+                  objectPosition: `${member.focus.x}% ${member.focus.y}%`,
+                  transform:
+                    member.focus.zoom > 1
+                      ? `scale(${member.focus.zoom})`
+                      : undefined,
+                  transformOrigin: `${member.focus.x}% ${member.focus.y}%`,
+                }}
+              />
+            ) : (
+              <Placeholder
+                label={member.name}
+                tone="teal"
+                style={{ position: "absolute", inset: 0 }}
+              />
+            )}
           </motion.div>
 
           <motion.div
@@ -214,56 +210,63 @@ export function TeamCard({ member }: { member: TeamMember }) {
             }}
           />
 
-          <motion.div
-            initial={false}
-            animate={{ y: isHovered ? 0 : "100%" }}
-            transition={{ type: "spring", stiffness: 220, damping: 28 }}
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: 0,
-              padding: "18px 18px 18px",
-              background:
-                "linear-gradient(0deg, rgba(10,19,24,.96) 0%, rgba(10,19,24,.92) 55%, rgba(10,19,24,.78) 100%)",
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-              color: "white",
-              borderTop: "1px solid rgba(255,255,255,.08)",
-            }}
-          >
-            <motion.p
-              animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 6 }}
-              transition={{ duration: 0.35, delay: isHovered ? 0.08 : 0 }}
-              style={{
-                margin: 0,
-                fontSize: 12.5,
-                lineHeight: 1.5,
-                color: "rgba(255,255,255,.88)",
-              }}
-            >
-              {member.bio}
-            </motion.p>
-
+          {hasReveal && (
             <motion.div
-              animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 8 }}
-              transition={{ duration: 0.35, delay: isHovered ? 0.16 : 0 }}
+              initial={false}
+              animate={{ y: isHovered ? 0 : "100%" }}
+              transition={{ type: "spring", stiffness: 220, damping: 28 }}
               style={{
-                display: "flex",
-                gap: 8,
-                marginTop: 12,
+                position: "absolute",
+                left: 0,
+                right: 0,
+                bottom: 0,
+                padding: "18px 18px 18px",
+                background:
+                  "linear-gradient(0deg, rgba(10,19,24,.96) 0%, rgba(10,19,24,.92) 55%, rgba(10,19,24,.78) 100%)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+                color: "white",
+                borderTop: "1px solid rgba(255,255,255,.08)",
               }}
             >
-              {member.socials.map((s) => (
-                <SocialChip key={s.label} {...s} />
-              ))}
+              {member.bio && (
+                <motion.p
+                  animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 6 }}
+                  transition={{ duration: 0.35, delay: isHovered ? 0.08 : 0 }}
+                  style={{
+                    margin: 0,
+                    fontSize: 12.5,
+                    lineHeight: 1.5,
+                    color: "rgba(255,255,255,.88)",
+                  }}
+                >
+                  {member.bio}
+                </motion.p>
+              )}
+
+              {socials.length > 0 && (
+                <motion.div
+                  animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 8 }}
+                  transition={{ duration: 0.35, delay: isHovered ? 0.16 : 0 }}
+                  style={{
+                    display: "flex",
+                    gap: 8,
+                    marginTop: member.bio ? 12 : 0,
+                  }}
+                >
+                  {socials.map((s) => (
+                    <SocialChip key={s.label} {...s} />
+                  ))}
+                </motion.div>
+              )}
             </motion.div>
-          </motion.div>
+          )}
         </div>
 
         <div style={{ padding: "16px 14px" }}>
           <div
             title={member.name}
+            className="team-card-name"
             style={{
               fontFamily: "var(--font-display)",
               fontWeight: 600,
@@ -300,9 +303,12 @@ export function TeamCard({ member }: { member: TeamMember }) {
 
 function SocialChip({ label, href, icon }: Social) {
   return (
-    <Link
+    <a
       href={href}
       aria-label={label}
+      {...(href.startsWith("mailto:")
+        ? {}
+        : { target: "_blank", rel: "noopener noreferrer" })}
       style={{
         width: 32,
         height: 32,
@@ -326,6 +332,6 @@ function SocialChip({ label, href, icon }: Social) {
       }}
     >
       {icon}
-    </Link>
+    </a>
   );
 }

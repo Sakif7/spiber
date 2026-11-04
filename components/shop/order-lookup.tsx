@@ -76,6 +76,7 @@ export function OrderLookup({
   // Payment-method labels live in the checkout namespace (single source).
   const tc = useTranslations("shop.checkout");
   const ti = useTranslations("invoice");
+  const ts = useTranslations("account.orderStatus");
   const locale = useLocale() as Locale;
   const [orderNumber, setOrderNumber] = useState(initialOrderNumber ?? "");
   const [email, setEmail] = useState(initialEmail ?? "");
@@ -330,7 +331,7 @@ export function OrderLookup({
           </dd>
           <dt style={{ color: "var(--color-text-muted)" }}>{t("status")}</dt>
           <dd style={{ margin: 0, textTransform: "capitalize" }}>
-            {order.status}
+            {ts.has(order.status) ? ts(order.status) : order.status}
           </dd>
           {order.trackingNumber && (
             <>
@@ -489,7 +490,7 @@ export function OrderLookup({
         onChange={(e) => setOrderNumber(e.target.value)}
       />
       <Input
-        placeholder="Email"
+        placeholder={t("emailPlaceholder")}
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}

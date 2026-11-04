@@ -4,22 +4,21 @@ import { CSSProperties, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Plus, ArrowRight } from "lucide-react";
-import {
-  OFFICES,
-  mapEmbedUrl,
-  mapDirectionsUrl,
-  type Localized,
-} from "@/lib/contact";
+import { mapEmbedUrl, mapDirectionsUrl, type Localized } from "@/lib/contact";
+import { phoneHref } from "@/lib/site-content/company";
+import { useCompany } from "@/lib/site-content/use-site";
 
 function L(v: Localized, locale: string): string {
+  if (locale === "ja" && v.ja) return v.ja;
   return locale === "bn" && v.bn ? v.bn : v.en;
 }
 
 /**
  * Right column of the contact block: a location switcher + a map of the
- * selected office's area + that office's detail card. All driven by `OFFICES`,
- * so a new office is one config entry. The switcher is a `role="group"` of
- * toggle buttons (`aria-pressed`) — a plain, fully keyboard-operable pattern
+ * selected office's area + that office's detail card. All driven by the company
+ * record's offices, so a new office is one entry. The switcher is a
+ * `role="group"` of toggle buttons (`aria-pressed`) — a plain, fully
+ * keyboard-operable pattern
  * (no roving-tabindex / arrow-key obligations of the ARIA tabs pattern).
  *
  * `height: 100%` + the flexible map let the panel stretch so its bottom edge
@@ -29,8 +28,9 @@ export function LocationPanel() {
   const t = useTranslations("contact.locations");
   const locale = useLocale();
   const reduced = useReducedMotion();
+  const { offices } = useCompany();
   const [selected, setSelected] = useState(0);
-  const office = OFFICES[selected];
+  const office = offices[selected] ?? offices[0];
 
   return (
     <div
@@ -52,7 +52,7 @@ export function LocationPanel() {
           alignItems: "center",
         }}
       >
-        {OFFICES.map((o, i) => {
+        {offices.map((o, i) => {
           const active = i === selected;
           return (
             <button
@@ -235,7 +235,7 @@ export function LocationPanel() {
             </span>
           </DetailRow>
           <DetailRow icon={<Phone size={16} />} label={t("phone")}>
-            <a href={`tel:${office.phoneHref}`} style={linkStyle}>
+            <a href={`tel:${phoneHref(office.phone)}`} style={linkStyle}>
               {office.phone}
             </a>
           </DetailRow>

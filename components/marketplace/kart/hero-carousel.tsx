@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
@@ -24,17 +25,17 @@ const AUTO_MS = 6000;
  * exist it renders one branded teal fallback slide.
  */
 export function KartHeroCarousel({ banners }: { banners: KartBanner[] }) {
+  const t = useTranslations("marketplace.heroCarousel");
   const slides: KartBanner[] =
     banners.length > 0
       ? banners
       : [
           {
             id: "__fallback",
-            title: "Everything for health, home and life",
-            subtitle:
-              "Trusted medical, wellness and everyday essentials, delivered across Bangladesh.",
+            title: t("fallbackTitle"),
+            subtitle: t("fallbackSubtitle"),
             href: "/kart/shop",
-            cta: "Shop all products",
+            cta: t("fallbackCta"),
           },
         ];
 
@@ -64,8 +65,8 @@ export function KartHeroCarousel({ banners }: { banners: KartBanner[] }) {
   return (
     <section
       className="kart-heroc"
-      aria-roledescription="carousel"
-      aria-label="Featured"
+      aria-roledescription={t("roleCarousel")}
+      aria-label={t("regionLabel")}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -80,8 +81,8 @@ export function KartHeroCarousel({ banners }: { banners: KartBanner[] }) {
               key={slide.id}
               className="kart-heroc-slide"
               role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} of ${count}`}
+              aria-roledescription={t("roleSlide")}
+              aria-label={t("slideOf", { n: i + 1, total: count })}
               aria-hidden={!active}
               data-active={active}
               style={{ zIndex: active ? 2 : 1 }}
@@ -114,7 +115,7 @@ export function KartHeroCarousel({ banners }: { banners: KartBanner[] }) {
                       className="kart-heroc-cta"
                       tabIndex={active ? 0 : -1}
                     >
-                      {slide.cta || "Shop now"}
+                      {slide.cta || t("shopNow")}
                       <ArrowRight size={17} aria-hidden />
                     </Link>
                   ) : null}
@@ -131,7 +132,7 @@ export function KartHeroCarousel({ banners }: { banners: KartBanner[] }) {
             type="button"
             className="kart-heroc-arrow kart-heroc-arrow-prev"
             onClick={prev}
-            aria-label="Previous slide"
+            aria-label={t("previous")}
           >
             <ChevronLeft size={22} aria-hidden />
           </button>
@@ -139,7 +140,7 @@ export function KartHeroCarousel({ banners }: { banners: KartBanner[] }) {
             type="button"
             className="kart-heroc-arrow kart-heroc-arrow-next"
             onClick={next}
-            aria-label="Next slide"
+            aria-label={t("next")}
           >
             <ChevronRight size={22} aria-hidden />
           </button>
@@ -147,14 +148,14 @@ export function KartHeroCarousel({ banners }: { banners: KartBanner[] }) {
           <div
             className="kart-heroc-dots"
             role="group"
-            aria-label="Choose slide"
+            aria-label={t("choose")}
           >
             {slides.map((slide, i) => (
               <button
                 key={slide.id}
                 type="button"
                 aria-current={i === current ? "true" : undefined}
-                aria-label={`Go to slide ${i + 1}`}
+                aria-label={t("goTo", { n: i + 1 })}
                 className="kart-heroc-dot"
                 data-active={i === current}
                 onClick={() => go(i)}

@@ -8,6 +8,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
 } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 
@@ -84,24 +85,22 @@ interface NavBodyProps {
 }
 
 interface NavItemsProps {
-  items: { name: string; link: string }[];
+  /** `id` is what code compares on; `name` is the label, in the page's language. */
+  items: { id: string; name: string; link: string }[];
   className?: string;
-  onItemClick?: (item: { name: string; link: string }) => void;
-  onItemHover?: (name: string | null) => void;
-  /** Names of items that open a mega-drawer — get a chevron + aria-haspopup. */
+  onItemClick?: (item: { id: string; name: string; link: string }) => void;
+  onItemHover?: (id: string | null) => void;
+  /** Ids of items that open a mega-drawer — get a chevron + aria-haspopup. */
   drawerItems?: Set<string>;
   /** The currently-open drawer (drives aria-expanded + chevron rotation). */
-  openName?: string | null;
+  openId?: string | null;
   /** Reports a drawer trigger's <a> element so the header can restore focus on Esc. */
-  onTriggerRef?: (name: string, el: HTMLAnchorElement | null) => void;
+  onTriggerRef?: (id: string, el: HTMLAnchorElement | null) => void;
 }
 
-/** Stable slug for trigger ids (aria-controls / focus restore). */
-export function navTriggerId(name: string) {
-  return `nav-trigger-${name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")}`;
+/** Trigger element id (aria-controls / focus restore), from the item's stable id. */
+export function navTriggerId(id: string) {
+  return `nav-trigger-${id}`;
 }
 
 interface MobileNavProps {
@@ -336,7 +335,7 @@ export const NavItems = ({
   onItemClick,
   onItemHover,
   drawerItems,
-  openName,
+  openId,
   onTriggerRef,
 }: NavItemsProps) => {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -347,7 +346,7 @@ export const NavItems = ({
       ? pathname === "/"
       : pathname === link || pathname.startsWith(link + "/"));
   const activeIdx = items.findIndex((it) => isActive(it.link));
-  const openIdx = openName ? items.findIndex((it) => it.name === openName) : -1;
+  const openIdx = openId ? items.findIndex((it) => it.id === openId) : -1;
   // The underline rests on the active route; on hover it slides to the hovered
   // item (shared layout). While a drawer is open it stays under that item — so
   // moving the cursor off the trigger into the drawer doesn't snap it back to
@@ -367,31 +366,31 @@ export const NavItems = ({
       )}
     >
       {items.map((item, idx) => {
-        const hasDrawer = drawerItems?.has(item.name) ?? false;
-        const expanded = hasDrawer && openName === item.name;
+        const hasDrawer = drawerItems?.has(item.id) ?? false;
+        const expanded = hasDrawer && openId === item.id;
         return (
           <a
             onMouseEnter={() => {
               setHovered(idx);
-              onItemHover?.(item.name);
+              onItemHover?.(item.id);
             }}
             onFocus={(e) => {
               setHovered(idx);
-              onItemHover?.(item.name);
-              if (hasDrawer) onTriggerRef?.(item.name, e.currentTarget);
+              onItemHover?.(item.id);
+              if (hasDrawer) onTriggerRef?.(item.id, e.currentTarget);
             }}
             onClick={(e) => {
               if (item.link === "#") e.preventDefault();
               onItemClick?.(item);
             }}
-            ref={hasDrawer ? (el) => onTriggerRef?.(item.name, el) : undefined}
+            ref={hasDrawer ? (el) => onTriggerRef?.(item.id, el) : undefined}
             className={cn(
               "nav-trigger relative flex items-center gap-1 px-3 py-2 whitespace-nowrap",
             )}
             style={{ color: "var(--color-text)" }}
             key={`link-${idx}`}
             href={item.link}
-            id={hasDrawer ? navTriggerId(item.name) : undefined}
+            id={hasDrawer ? navTriggerId(item.id) : undefined}
             aria-haspopup={hasDrawer ? "menu" : undefined}
             aria-expanded={hasDrawer ? expanded : undefined}
             aria-controls={hasDrawer ? "mega-drawer" : undefined}
@@ -547,10 +546,11 @@ export const MobileNavToggle = ({
   isOpen: boolean;
   onClick: () => void;
 }) => {
+  const t = useTranslations("nav");
   return (
     <button
       onClick={onClick}
-      aria-label={isOpen ? "Close menu" : "Open menu"}
+      aria-label={isOpen ? t("closeMenu") : t("openMenu")}
       style={{
         display: "grid",
         placeItems: "center",

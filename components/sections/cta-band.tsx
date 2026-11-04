@@ -12,9 +12,11 @@ import {
 } from "@/components/ui";
 import { useMagnetic } from "@/hooks";
 import { Link } from "@/i18n/navigation";
+import { useCompany } from "@/lib/site-content/use-site";
 
 export function CTABand() {
   const t = useTranslations("home.cta");
+  const { salesEmail } = useCompany();
   const cta = useMagnetic<HTMLAnchorElement>(0.3, 100);
   return (
     <Section dark mesh py="clamp(80px, 9vw, 160px)">
@@ -125,7 +127,7 @@ export function CTABand() {
                 {t("scheduleCall")} <Arrow />
               </Link>
               <a
-                href="mailto:sales@spibermed.com"
+                href={`mailto:${salesEmail}`}
                 style={{
                   marginTop: 8,
                   fontSize: 14,
@@ -135,7 +137,7 @@ export function CTABand() {
                   gap: 8,
                 }}
               >
-                {t("emailPrefix")} · sales@spibermed.com →
+                {t("emailPrefix")} · {salesEmail} →
               </a>
             </div>
           </Reveal>

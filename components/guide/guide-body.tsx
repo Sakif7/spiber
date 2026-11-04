@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { Info, TriangleAlert } from "lucide-react";
 import type { Guide, GuideBlock, GuideSection } from "@/lib/guide/types";
 import { cn } from "@/lib/cn";
@@ -22,11 +23,12 @@ export function GuideBody({
   tone?: "site" | "admin";
 }) {
   const t = tokens(tone);
+  const labels = useTranslations("pages.guide");
 
   return (
     <div className={t.root}>
-      <nav aria-label="Contents" className={t.tocWrap}>
-        <p className={t.tocTitle}>On this page</p>
+      <nav aria-label={labels("contents")} className={t.tocWrap}>
+        <p className={t.tocTitle}>{labels("onThisPage")}</p>
         <ol className={t.tocList}>
           {guide.sections.map((s, i) => (
             <li key={s.id}>

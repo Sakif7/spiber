@@ -29,6 +29,9 @@ import type { Lean } from "@/lib/models/_shared";
 import { getSetting } from "@/lib/repositories/settings.repo";
 import { getMailer } from "@/lib/mailer";
 import { salesEmails } from "./sales-emails";
+import { proposalPageUrl } from "./proposal-response.service";
+import { advanceLead } from "./sales-lead.service";
+import { syncRequestStatus } from "@/lib/repositories/quotations.repo";
 import { renderEmail } from "@/lib/mailer/templates/email-layout";
 import {
   getSalesOrderById,
@@ -406,6 +409,14 @@ export async function generateProposal(
     authorId: actor.sub,
     body: `Proposal v${version} generated`,
   });
+  await advanceLead(String(order.leadId), "proposal_sent").catch((e) =>
+    logger.warn("could not move the lead on", e),
+  );
+  if (order.sourceRequest?.id) {
+    await syncRequestStatus(order.sourceRequest.id, "proposal_generated").catch(
+      (e) => logger.warn("could not update the website request", e),
+    );
+  }
 
   return done({ version, documentId });
 }
@@ -503,7 +514,7 @@ export async function generateInvoice(
   // A price offer may go out before the figure is agreed; a bill may not.
   // Nothing downstream — the report, payroll, the client's own ledger —
   // can tell an invoice that is genuinely free from one nobody priced.
-  if (equipment && order.totalMinor <= 0) return fail("no_price");
+  if (order.totalMinor <= 0) return fail("no_price");
   const tpl = await getCurrentTemplate(
     equipment ? "equipmentInvoice" : "invoice",
   );
@@ -978,6 +989,12 @@ export async function sendDocument(
   if (!rendered.ok) return rendered;
 
   const { teamInbox, mdEmail } = await salesEmails();
+  // A website customer answers on the proposal's own page; a hospital that
+  // marks up the printed copy never sees this button.
+  const answerUrl =
+    kind === "proposal" && order.customerAccess?.token
+      ? proposalPageUrl(order.customerAccess)
+      : null;
   const { html, text, attachments } = renderEmail({
     heading: input.subject,
     greetingName: order.leadSnapshot.contactName,
@@ -990,6 +1007,9 @@ export async function sendDocument(
           : []),
       ],
     },
+    ...(answerUrl
+      ? { button: { label: "Review and accept online", url: answerUrl } }
+      : {}),
   });
 
   await getMailer().send({

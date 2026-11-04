@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Star } from "lucide-react";
 
 /** Read-only star rating (server-safe). Renders 5 stars filled to `value`. */
@@ -12,11 +13,12 @@ export function RatingStars({
   size?: number;
   showCount?: boolean;
 }) {
+  const t = useTranslations("reviews");
   const rounded = Math.round(value * 2) / 2; // nearest half
   return (
     <span
       style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
-      aria-label={`${value.toFixed(1)} out of 5`}
+      aria-label={t("outOfFive", { value: value.toFixed(1) })}
     >
       <span style={{ display: "inline-flex", gap: 1 }} aria-hidden>
         {[1, 2, 3, 4, 5].map((i) => {

@@ -162,6 +162,7 @@ function AuthModalView({
   const tr = useTranslations("auth.register");
   const tf = useTranslations("auth.forgot");
   const ts = useTranslations("auth.reset");
+  const tm = useTranslations("auth.modal");
   const qc = useQueryClient();
   const router = useRouter();
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -348,12 +349,15 @@ function AuthModalView({
                     color: "white",
                   }}
                 >
-                  Spiber <span style={{ color: "var(--orange-300)" }}>Med</span>
+                  {tm("brandName")}{" "}
+                  <span style={{ color: "var(--orange-300)" }}>
+                    {tm("brandAccent")}
+                  </span>
                 </span>
                 <button
                   type="button"
                   onClick={close}
-                  aria-label="Close"
+                  aria-label={tm("close")}
                   className="auth-close"
                   style={{
                     display: "grid",
@@ -397,7 +401,7 @@ function AuthModalView({
               {tab !== null && (
                 <div
                   role="tablist"
-                  aria-label="Authentication"
+                  aria-label={tm("tabsLabel")}
                   style={{
                     position: "relative",
                     display: "grid",

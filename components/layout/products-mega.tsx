@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { Arrow } from "@/components/ui";
@@ -42,6 +42,7 @@ export function ProductsMega({
   onNavigate?: () => void;
 }) {
   const locale = useLocale();
+  const t = useTranslations("nav");
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const division = divisions[active] ?? divisions[0];
@@ -98,7 +99,7 @@ export function ProductsMega({
       label: c.name,
       kind: "category",
       href: `/medtrade/${c.slug}`,
-      group: "By category",
+      group: t("byCategory"),
       loadChildren: () => {
         if (c.children.length) {
           return Promise.resolve(
@@ -129,12 +130,12 @@ export function ProductsMega({
       label: b.name,
       kind: "brand",
       href: `/medtrade?brand=${b.id}`,
-      group: "By brand",
+      group: t("byBrand"),
       loadChildren: () =>
         loadCatalogProducts(locale, `brandId=${b.id}`, "/medtrade/product"),
     }));
     return [...catNodes, ...brandNodes];
-  }, [isSystems, systems, nav, locale]);
+  }, [isSystems, systems, nav, locale, t]);
 
   const loading =
     (!isSystems && nav === null) || (isSystems && systems === null);

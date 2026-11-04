@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Cascade, type CascadeNode } from "@/components/layout/cascade/cascade";
 import { loadCatalogProducts } from "@/components/layout/cascade/load-products";
 
@@ -16,6 +16,7 @@ type Cat = { id: string; slug: string; name: string; children: Sub[] };
  */
 export function MarketplaceMega({ onNavigate }: { onNavigate?: () => void }) {
   const locale = useLocale();
+  const t = useTranslations("nav");
   const [cats, setCats] = useState<Cat[] | null>(null);
 
   useEffect(() => {
@@ -67,13 +68,13 @@ export function MarketplaceMega({ onNavigate }: { onNavigate?: () => void }) {
     return [
       {
         id: "all",
-        label: "Shop all products",
+        label: t("shopAll"),
         kind: "link",
         href: "/kart/shop",
       },
       ...catNodes,
     ];
-  }, [cats, locale]);
+  }, [cats, locale, t]);
 
   return (
     <div

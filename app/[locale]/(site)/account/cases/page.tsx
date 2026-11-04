@@ -36,6 +36,7 @@ export default async function AccountCasesPage({
   setRequestLocale(locale);
   const l = locale as Locale;
   const t = await getTranslations({ locale, namespace: "tourism.account" });
+  const a = await getTranslations({ locale, namespace: "account" });
   const st = await getTranslations({
     locale,
     namespace: "tourism.status.case",
@@ -51,7 +52,7 @@ export default async function AccountCasesPage({
       <PageHeader
         title={t("title")}
         breadcrumbs={[
-          { label: "Account", href: "/account" },
+          { label: a("breadcrumb"), href: "/account" },
           { label: t("title") },
         ]}
       />
@@ -97,7 +98,7 @@ export default async function AccountCasesPage({
                   <tr>
                     <th style={th}>{t("reference")}</th>
                     <th style={th}>{t("submitted")}</th>
-                    <th style={th}>Status</th>
+                    <th style={th}>{a("status")}</th>
                   </tr>
                 </thead>
                 <tbody>

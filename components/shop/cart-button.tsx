@@ -14,10 +14,14 @@ const MotionLink = motion.create(Link);
  */
 export function CartButton({
   storefront = "marketplace",
+  extraCount = 0,
 }: {
   storefront?: CartStorefront;
+  /** Items in the same cart page that live in another list. */
+  extraCount?: number;
 } = {}) {
-  const { count } = useCart(storefront);
+  const { count: inCart } = useCart(storefront);
+  const count = inCart + extraCount;
   const label =
     count > 0 ? `Cart, ${count} item${count === 1 ? "" : "s"}` : "Cart";
 

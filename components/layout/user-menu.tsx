@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { ChevronDown, Package, LayoutDashboard, LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useSession, workspaceFor } from "@/components/auth/use-session";
 import { useAuthModal } from "@/components/auth/auth-modal";
 
 /** Desktop navbar account control: "Login" when signed out, a name + menu when signed in. */
 export function UserMenu() {
+  const t = useTranslations("nav");
   const { user, isLoading, signOut } = useSession();
   const { open: openAuth } = useAuthModal();
   const [open, setOpen] = useState(false);
@@ -28,7 +30,7 @@ export function UserMenu() {
           fontFamily: "inherit",
         }}
       >
-        Login
+        {t("login")}
       </button>
     );
   }
@@ -151,7 +153,7 @@ export function UserMenu() {
               onClick={() => setOpen(false)}
               className="user-menu-item"
             >
-              <Package size={15} /> My orders
+              <Package size={15} /> {t("myOrders")}
             </Link>
             {workspace && (
               <Link
@@ -160,7 +162,8 @@ export function UserMenu() {
                 onClick={() => setOpen(false)}
                 className="user-menu-item"
               >
-                <LayoutDashboard size={15} /> {workspace.label}
+                <LayoutDashboard size={15} />{" "}
+                {t(`workspace.${workspace.labelKey}`)}
               </Link>
             )}
             <button
@@ -180,7 +183,7 @@ export function UserMenu() {
                 color: "var(--color-error)",
               }}
             >
-              <LogOut size={15} /> Sign out
+              <LogOut size={15} /> {t("signOut")}
             </button>
           </div>
         </>
