@@ -15,16 +15,17 @@ import { siteConfig } from "@/lib/site-config";
 import { Providers } from "@/app/providers";
 import "../globals.css";
 
+// A variable font is asked for whole, never by listing weights: for a list,
+// Google now and then answers with /l/font?kit=…&skey=… addresses, which
+// Turbopack cannot read, and the build fails (CLAUDE.md).
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 const instrumentSerif = Instrument_Serif({
@@ -37,7 +38,6 @@ const instrumentSerif = Instrument_Serif({
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 const hind = Hind_Siliguri({
@@ -51,7 +51,6 @@ const hind = Hind_Siliguri({
 const notoSansJp = Noto_Sans_JP({
   variable: "--font-jp",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
   preload: false,
 });

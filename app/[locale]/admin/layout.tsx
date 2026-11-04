@@ -19,6 +19,9 @@ import { SessionKeepAlive } from "@/components/auth/session-keep-alive";
  * small sizes a dense table needs, and its Mono companion sets the reference
  * numbers and money columns so figures line up down the column.
  */
+// The one variable font still asked for by a list (see app/[locale]/layout.tsx):
+// asked for whole, its real 700 would make the admin's bold heavier than the 600
+// it renders at today.
 const plexSans = IBM_Plex_Sans({
   variable: "--font-admin",
   subsets: ["latin"],

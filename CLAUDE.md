@@ -522,12 +522,18 @@ tests`, `npm test`, and the browser pass above. Then `git status`.
   start, without deleting again, fixed it (2026-10-27). So does a local
   `next build` before `next dev` (2026-10-28: every route handler 404,
   a POST-only route not 405) — same cure.
-- The first `next dev` after `rm -rf .next` can 500 every page on
-  `next/font/google queries have exactly one entry` (Noto Sans JP, Turbopack).
-  Stop it and start again — the second clean start served normally. A
-  `next build` whose Google-font download failed ("issue requesting
-  fonts.gstatic.com") leaves the same error in the cache: `rm -rf .next`,
-  then build again.
+- **`next/font/google queries have exactly one entry` is Google's reply, not our
+  code** (failed the 2026-11-04 deploy; reproduced with
+  `NEXT_FONT_GOOGLE_MOCKED_RESPONSES`). For a variable font asked for by a **list
+  of weights**, Google now and then answers `/l/font?kit=…&skey=…` instead of
+  `/s/….woff2` (measured from the server, about 3–8 % per font), and Turbopack
+  cannot read a font address with `&` in it. So **a variable font is asked for
+  whole, with no `weight`** (0 of 520 such requests). That keeps the look only while
+  nothing names a weight above the old list. **IBM Plex Sans stays a list on
+  purpose**: whole, the admin's `font-bold` and `<strong>` would go from the 600 they
+  render at to a real 700. That leaves about 4 % per build: redeploy; for a dev
+  server, stop it, `rm -rf .next`, start. A `next build` whose download failed
+  ("issue requesting fonts.gstatic.com"): `rm -rf .next`, then build again.
 - **`dev:sandbox` inherits `.env.local`**, including `EMAIL_PROVIDER=smtp`:
   employee invites go out over real SMTP (2026-10-26 they failed auth, so
   nothing was sent). Set `EMAIL_PROVIDER=console` in the shell for a sandbox
@@ -842,6 +848,12 @@ clip }` that makes body the sticky containing block: a menu inside a sticky
 "chromium"]`, added 2026-09-14) with `DOCS_CHROME_PATH=chromium` in the
   Coolify env; without a browser Preview PDF and File version answer 503
   `print_failed` (filed versions still open — they are vault bytes).
+- **Follow a deploy from Coolify's record, never by polling the site** (owner,
+  2026-11-04), so a failure shows at once. On `spiber-vps`:
+  `docker exec coolify-db psql -U coolify -d coolify -At -c "select deployment_uuid,
+status, left(commit,7) from application_deployment_queues order by id desc limit 3"`.
+  The `logs` column holds the build log; read only filtered error lines. A failed
+  build leaves the old container serving.
 - Scheduled (Coolify › Scheduled Tasks, run inside the app container):
   `/api/cron/low-stock-digest` daily at 03:00 UTC via `curl` with
   `Authorization: Bearer $CRON_SECRET` (runtime-only env, since 2026-10-18).
