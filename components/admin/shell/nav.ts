@@ -387,6 +387,13 @@ export const COMPANY_NAV_GROUPS: NavGroup[] = [
         LayoutDashboard,
         "Company dashboard",
       ),
+      superItem(
+        "company.audit-log",
+        "/admin/company/audit-log",
+        "Audit log",
+        History,
+        "Company audit log",
+      ),
     ],
   },
   {
